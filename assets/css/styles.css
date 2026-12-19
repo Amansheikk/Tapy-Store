@@ -2000,4 +2000,509 @@ html.kk-intro-locking body {
   .kk-map-pin-ring { animation: none !important; }
   .kk-hcollect-panel:hover { transform: none !important; }
   .kk-tilt, .kk-magnetic { transform: none !important; }
+  .kk-hero-float, .kk-scroll-cue-dot, .kk-kala-mandala { animation: none !important; }
+}
+
+/* ==========================================================================
+   FROM EARTH TO ART — Homepage Luxury Editorial Architecture
+   ========================================================================== */
+:root {
+  --kk-sandstone: #E8D9C5;
+  --kk-earth-dark: #1B211E;
+}
+
+/* Hero — Centered Monumental Vessel + Multi-layer Depth */
+.kk-hero-ea {
+  position: relative;
+  min-height: calc(100svh - 104px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 3.5vh, 48px) 0 clamp(56px, 6vh, 78px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%, #FAF6EE 0%, var(--kk-ivory) 55%, var(--kk-sandstone) 100%);
+}
+.kk-hero-particles-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.kk-hero-sunray {
+  position: absolute;
+  top: -18%;
+  right: -8%;
+  width: min(70vw, 860px);
+  height: min(115vh, 920px);
+  background: linear-gradient(218deg, rgba(255, 244, 218, 0.72) 0%, rgba(184, 155, 99, 0.14) 42%, transparent 72%);
+  transform: rotate(-10deg);
+  pointer-events: none;
+  z-index: 1;
+}
+.kk-hero-botanical {
+  position: absolute;
+  left: -4%;
+  bottom: -6%;
+  width: min(44vw, 480px);
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 1;
+  filter: blur(2px);
+}
+.kk-hero-ea-grid {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(24px, 3vh, 36px);
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .kk-hero-ea-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.9fr) minmax(0, 0.72fr);
+    gap: clamp(20px, 2.5vw, 40px);
+  }
+}
+.kk-hero-ea-title {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 6.2vw, 96px);
+  line-height: 0.94;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--kk-forest);
+  margin: 0;
+}
+.kk-hero-center-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.kk-hero-arch-frame {
+  position: relative;
+  width: min(74vw, 390px);
+  aspect-ratio: 3 / 4;
+  max-height: 62vh;
+  border-top-left-radius: 999px;
+  border-top-right-radius: 999px;
+  border: 1px solid rgba(184, 155, 99, 0.55);
+  background: var(--kk-cream);
+  box-shadow: 0 38px 90px rgba(27, 33, 30, 0.18), 0 0 0 10px rgba(248, 245, 239, 0.65);
+  overflow: hidden;
+  z-index: 2;
+}
+.kk-hero-arch-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kk-hero-float {
+  animation: kkHeroFloat 6.5s ease-in-out infinite;
+}
+@keyframes kkHeroFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.kk-hero-arch-halo {
+  position: absolute;
+  width: min(78vw, 430px);
+  aspect-ratio: 3 / 4;
+  max-height: 65vh;
+  border-top-left-radius: 999px;
+  border-top-right-radius: 999px;
+  border: 1px dashed rgba(184, 92, 56, 0.35);
+  transform: translate(14px, 14px);
+  pointer-events: none;
+  z-index: 1;
+}
+.kk-hero-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.kk-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--kk-mist-cream);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.kk-scroll-cue-pill {
+  width: 22px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1.5px solid var(--kk-forest);
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+.kk-scroll-cue-dot {
+  width: 4px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--kk-terracotta-deep);
+  animation: kkCueDrop 1.8s var(--ease-out) infinite;
+}
+@keyframes kkCueDrop {
+  0% { transform: translateY(0); opacity: 1; }
+  80% { transform: translateY(12px); opacity: 0.15; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+/* Signature Pinned Section — The Birth of a Craft (100vh Viewport-Fitted) */
+.kk-birth-section {
+  position: relative;
+  background: radial-gradient(circle at 34% 48%, #262B27 0%, var(--kk-earth-dark) 72%, #111513 100%);
+  color: var(--kk-ivory);
+  overflow: hidden;
+  padding: 56px 0;
+}
+@media (min-width: 1024px) {
+  .kk-birth-section {
+    height: 100vh;
+    height: 100dvh;
+    padding: 72px 0 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+.kk-birth-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: clamp(14px, 2.2vh, 24px);
+}
+.kk-birth-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .kk-birth-grid {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: clamp(24px, 3.2vw, 48px);
+  }
+}
+.kk-birth-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 56vh, 520px);
+  border-radius: 20px;
+  border: 1px solid rgba(216, 199, 162, 0.24);
+  background: #141816;
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+}
+.kk-birth-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 420ms var(--ease-out), transform 650ms var(--ease-out);
+  pointer-events: none;
+}
+.kk-birth-layer.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+.kk-birth-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kk-birth-layer-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(17, 21, 19, 0.85) 0%, rgba(17, 21, 19, 0.15) 48%, transparent 100%);
+}
+.kk-birth-canvas-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.72;
+}
+.kk-birth-stage-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 6;
+}
+.kk-birth-stage-caption {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 18px;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+.kk-birth-cards {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.1vh, 12px);
+}
+.kk-birth-card {
+  width: 100%;
+  text-align: left;
+  padding: clamp(10px, 1.5vh, 16px) 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 245, 239, 0.12);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--kk-ivory);
+  cursor: pointer;
+  transition: border-color 240ms, background-color 240ms, transform 240ms;
+}
+.kk-birth-card.active {
+  border-color: rgba(184, 155, 99, 0.65);
+  background: rgba(184, 92, 56, 0.2);
+  transform: translateX(4px);
+}
+.kk-birth-card-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--kk-gold-light);
+}
+.kk-birth-card-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.15;
+  margin-top: 2px;
+}
+.kk-birth-card-desc {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: rgba(248, 245, 239, 0.78);
+  line-height: 1.45;
+}
+.kk-birth-footer-bar {
+  margin-top: clamp(10px, 1.4vh, 16px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .kk-birth-footer-bar {
+    padding-right: 68px;
+  }
+}
+
+/* Eight Traditions — Horizontal Gallery with Dynamic Section Color */
+.kk-traditions-section {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--tradition-bg, #253D35);
+  color: var(--kk-ivory);
+  padding: 64px 0;
+  transition: background-color 520ms var(--ease-out);
+}
+@media (min-width: 1024px) {
+  .kk-traditions-section {
+    height: 100vh;
+    height: 100dvh;
+    padding: 72px 0 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+.kk-traditions-track {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 8px 0 12px;
+}
+@media (min-width: 1024px) {
+  .kk-traditions-track.is-pinned-ready {
+    overflow: visible;
+    width: max-content;
+    padding-right: 120px;
+  }
+}
+.kk-tradition-panel {
+  flex: 0 0 84vw;
+  max-width: 440px;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-rows: minmax(220px, 42vh) auto;
+  border-radius: 18px;
+  border: 1px solid rgba(216, 199, 162, 0.25);
+  background: rgba(248, 245, 239, 0.06);
+  overflow: hidden;
+  transition: transform 360ms var(--ease-out), border-color 300ms;
+}
+.kk-tradition-panel.is-active,
+.kk-tradition-panel:hover {
+  border-color: var(--kk-gold-light);
+  transform: translateY(-4px);
+}
+.kk-tradition-media {
+  position: relative;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.2);
+}
+.kk-tradition-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-out);
+}
+.kk-tradition-panel:hover .kk-tradition-media img {
+  transform: scale(1.06);
+}
+
+/* The Living Thread SVG Divider & Scroll Spine */
+.kk-living-thread-divider {
+  width: 100%;
+  height: 54px;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Interactive Artisan Storytelling — Behind Every Creation */
+.kk-creators-section {
+  background: var(--kk-sandstone);
+  color: var(--kk-charcoal);
+}
+.kk-creators-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .kk-creators-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 48px;
+  }
+}
+.kk-creator-stage {
+  border-radius: 20px;
+  border: 1px solid var(--kk-linen);
+  background: var(--kk-surface);
+  padding: clamp(22px, 3vw, 36px);
+  box-shadow: var(--shadow-lg);
+}
+.kk-creator-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.kk-creator-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--kk-linen);
+  background: rgba(255, 253, 249, 0.72);
+  text-align: left;
+  cursor: pointer;
+  transition: all 220ms var(--ease-out);
+}
+.kk-creator-pill.active,
+.kk-creator-pill:hover {
+  background: var(--kk-forest);
+  color: var(--kk-ivory);
+  border-color: var(--kk-forest);
+  transform: translateY(-2px);
+}
+.kk-creator-pill.active .kk-cp-meta,
+.kk-creator-pill:hover .kk-cp-meta {
+  color: var(--kk-gold-light);
+}
+
+/* Apple-Inspired Asymmetrical Product Showcase */
+.kk-showcase-asym {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+@media (min-width: 1024px) {
+  .kk-showcase-asym {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 28px;
+  }
+}
+.kk-showcase-feature {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  border-radius: 20px;
+  border: 1px solid var(--kk-linen);
+  background: var(--kk-surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+@media (min-width: 768px) {
+  .kk-showcase-feature {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+}
+
+/* Ask Kala Woven Mandala Identity */
+.kk-kala-mandala {
+  width: 150px;
+  height: 150px;
+  animation: kkSlowSpin 28s linear infinite;
+}
+@keyframes kkSlowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Cinematic Homepage Finale */
+.kk-finale-band {
+  position: relative;
+  min-height: 76vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--kk-earth-dark);
+  color: var(--kk-ivory);
+  padding: 80px 0;
+}
+.kk-finale-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.54;
+}
+.kk-finale-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(27, 33, 30, 0.35) 0%, rgba(17, 21, 19, 0.86) 88%);
 }

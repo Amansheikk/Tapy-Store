@@ -252,6 +252,42 @@
       "cropped": false,
       "cropNote": "Generated 3:4 studio craft object artwork; labelled Illustrative.",
       "attributionText": "Original generated illustrative still-life artwork for Tapy store (Home Décor)."
+    },
+    {
+      "slot": "Birth of a Craft Stage 1 — Earth",
+      "file": "assets/images/story/earth-raw-clay.jpg",
+      "title": "Generated raw river-bank terracotta clay & cotton still life",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/story/earth-raw-clay.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 macro still life; labelled Illustrative.",
+      "attributionText": "Original generated illustrative raw-earth macro artwork for Tapy store (From Earth to Art)."
+    },
+    {
+      "slot": "Birth of a Craft Stage 3 — The Details",
+      "file": "assets/images/story/craft-slip-details.jpg",
+      "title": "Generated terracotta mineral slip & wheel-ridge detail",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/story/craft-slip-details.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 detail macro; labelled Illustrative.",
+      "attributionText": "Original generated illustrative craft detail artwork for Tapy store (From Earth to Art)."
+    },
+    {
+      "slot": "Homepage Finale studio composition",
+      "file": "assets/images/story/finale-crafts.jpg",
+      "title": "Generated multi-craft Indian studio table composition",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/story/finale-crafts.jpg",
+      "cropped": false,
+      "cropNote": "Generated 16:9 golden-hour studio table artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative studio finale composition for Tapy store."
     }
   ]
 }

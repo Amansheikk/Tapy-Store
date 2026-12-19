@@ -10,6 +10,6 @@
       <circle cx="300" cy="365" r="28" fill="#B89B63"/>
       <circle cx="300" cy="365" r="10" fill="#242321"/>
     
-  <text x="300" y="654" text-anchor="middle" fill="#242321" font-family="Georgia, serif" font-size="22" letter-spacing="2">BASTAR WAX & BRASS</text>
+  <text x="300" y="654" text-anchor="middle" fill="#242321" font-family="Georgia, serif" font-size="22" letter-spacing="2">BASTAR WAX &amp; BRASS</text>
   <text x="300" y="694" text-anchor="middle" fill="#6B6A64" font-family="sans-serif" font-size="13" letter-spacing="3">ILLUSTRATIVE STUDIO EMBLEM</text>
 </svg>

@@ -214,6 +214,33 @@
     "hasAvif": false,
     "widths": [640, 1024],
     "blur": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAACQBQCdASoYACAAPq1GnEmmJCKhMAwAwBWJYgC7ABukgMhNNq5Bf6BWP9PpGlmGth1ssXs9QAD+7edtN/t06OaL3GiWRLuXEib3CDy6v6YvGV2JMiKhiHmn9hUw+dJx/U357d9QhnLgPDUa7ebqGaK2v3d+vrXmKV40vu5263K1Fh3OM8tvTyO6S06JiJ42hfuVvXgeZBTHZ0FMn+K2h9VwMPd+p4QsbrQL7a8GuAT9kBSBDPGAf0Py8iZoiF2eqe9rr/MYrQwEK+BD4AA="
+  },
+  "story/earth-raw-clay.jpg": {
+    "base": "assets/images/story/earth-raw-clay",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRh4BAABXRUJQVlA4IBIBAAAwBgCdASoYACAAPrVOnkunJCKhqA1Q4BaJQBb+MZSmaysb24d4IZ3pxCZAqY/BGL4ctgUFFvpp0UgAAP79AubIrvpfoY6lXFDfL8LYX+MP9ecf8e/HlAT6HdFXzaRGF7MuUuOefS4iN6bZJTYztjMGwO9O0nfF/jLMaEsBgAO8ae8W59FsfNYxGa1j3/ImireXUM6xvnGuEjOZUsdtWKmqE2pVBPfkE1AKie+ZlhVebTVqnOJg3EQ3BZyinWQht/YgETov7dNiVp71X4gulDrdGR+GtzRc9D/vps3i/O7sFLVgE79j1fWMH/ylp4wEBtxZn65yk3LMBYvqZ36hFC9CKyuL5iT1BGDnpq8Ug+NknAAA"
+  },
+  "story/craft-slip-details.jpg": {
+    "base": "assets/images/story/craft-slip-details",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAABQBgCdASoYACAAPrVSok0nJKMiKAgA4BaJQBOmUI+h+LA8ttTGi7+BF3VkgqXznQQqNoUsChVS6/gsAAD++FIfPG5m0JyC9V5txut/AM7UrmhJH2wEBjaplcePDk0/LNY208SwLyev5a5RodJVdszy2YNn067JWx0oErT7wD4Gn9jzWf0WTzIyASgJihJIuCv9xkTKF63c13UHrd5OCdXqkZ53n6HJKzT8zJYdnpAcqre7hqsZZkR+gtuDpb1nCQ7BCoXaBvY0cITAAAA="
+  },
+  "story/finale-crafts.jpg": {
+    "base": "assets/images/story/finale-crafts",
+    "width": 1600,
+    "height": 900,
+    "aspect": 1.7778,
+    "hasAvif": false,
+    "widths": [640, 1024, 1600],
+    "blur": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAADwAwCdASoYAA0APrVInkmnJCKhMAgA4BaJYgCdIExCMtswt3/pw5LeAP4Ylyc6kdvR43RGa1jukfT96Pf1UIJ1FLSL5W5HOaxR771WZ03ta2qL1QRe0PvfSsPjZrzlbcxocXdBjebi/s5Pk9WuaX9CrRx6/88du+MmDt7iif0b1zHAPAk/PGzWytUyHgAA"
   }
 };
 

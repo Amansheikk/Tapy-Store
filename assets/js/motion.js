@@ -17,6 +17,7 @@
   let resizeTimer = null;
   let gsapContext = null;
   let craftEngine = null;
+  let heroParticles = null;
 
   function initLenis() {
     if (lenis || prefersReduced() || !window.Lenis || !window.gsap || !window.ScrollTrigger) {
@@ -55,7 +56,7 @@
         e.preventDefault();
         if (lenis) {
           lenis.scrollTo(target, {
-            offset: -76,
+            offset: 0,
             duration: 1.25,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
           });
@@ -95,6 +96,10 @@
       craftEngine.destroy();
       craftEngine = null;
     }
+    if (heroParticles) {
+      heroParticles.destroy();
+      heroParticles = null;
+    }
   }
 
   function initSX1ThreadProgress() {
@@ -119,63 +124,203 @@
     update();
   }
 
-  function initSX2WorkshopExpand(gsap) {
-    const band = document.getElementById("workshop-band");
-    const frame = document.getElementById("workshop-frame");
-    const mask = document.getElementById("workshop-arch-mask");
-    if (!band || !frame) return;
-    if (prefersReduced()) {
-      frame.style.transform = "none";
-      if (mask) mask.style.opacity = "0";
-      return;
+  // Hero subtle particles & layered parallax
+  function initHeroEffects(gsap) {
+    const canvas = document.getElementById("hero-particles");
+    if (canvas && window.TapyHeroParticles && !prefersReduced()) {
+      heroParticles = new window.TapyHeroParticles(canvas);
     }
 
-    const startScale = window.innerWidth >= 1024 ? 0.72 : 0.92;
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: band,
-        start: "top 88%",
-        end: "top 15%",
-        scrub: true,
-        invalidateOnRefresh: true
-      }
-    });
-    tl.fromTo(frame, { scale: startScale }, { scale: 1, ease: "none" }, 0);
-    if (mask) {
-      tl.fromTo(mask, { opacity: 0.85 }, { opacity: 0, ease: "none" }, 0);
+    const hero = document.getElementById("hero");
+    const jali = document.querySelector(".kk-hero-jali");
+    const sunray = document.querySelector(".kk-hero-sunray");
+    const archHalo = document.querySelector(".kk-hero-arch-halo");
+    if (!hero || prefersReduced() || window.innerWidth < 1024) return;
+
+    if (jali) {
+      const t1 = gsap.to(jali, {
+        yPercent: -10,
+        ease: "none",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true }
+      });
+      if (t1.scrollTrigger) triggers.push(t1.scrollTrigger);
     }
-    timelines.push(tl);
-    if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
+    if (sunray) {
+      const t2 = gsap.to(sunray, {
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true }
+      });
+      if (t2.scrollTrigger) triggers.push(t2.scrollTrigger);
+    }
+    if (archHalo) {
+      const t3 = gsap.to(archHalo, {
+        y: -36,
+        ease: "none",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true }
+      });
+      if (t3.scrollTrigger) triggers.push(t3.scrollTrigger);
+    }
   }
 
-  function initSX3StackingCards(gsap) {
-    const cards = Array.from(document.querySelectorAll(".kk-stack-card"));
-    if (cards.length < 2) return;
-    if (prefersReduced()) {
-      cards.forEach((c) => {
-        c.style.transform = "none";
-        const dim = c.querySelector(".kk-stack-dim");
-        if (dim) dim.style.opacity = "0";
+  // Signature Scroll Animation — The Birth of a Craft (100vh Viewport-Fitted)
+  function initBirthOfCraft(ScrollTrigger) {
+    const section = document.getElementById("birth-of-craft");
+    const canvasEl = document.getElementById("birth-canvas-overlay");
+    const layers = Array.from(document.querySelectorAll(".kk-birth-layer"));
+    const cards = Array.from(document.querySelectorAll(".kk-birth-card"));
+    const fill = document.getElementById("birth-progress-fill");
+    const pctEl = document.getElementById("birth-progress-pct");
+    const stageBadge = document.getElementById("birth-stage-badge");
+    const stageHeading = document.getElementById("birth-stage-heading");
+    const ctaBtn = document.getElementById("birth-explore-btn");
+    const slider = document.getElementById("birth-scrubber");
+    if (!section || !layers.length || !cards.length) return;
+
+    const STAGE_META = [
+      { badge: "Stage 01 · Earth", heading: "Every masterpiece begins with the earth." },
+      { badge: "Stage 02 · The Human Touch", heading: "Shaped by generations of knowledge." },
+      { badge: "Stage 03 · The Details", heading: "Imperfection is its own kind of beauty." },
+      { badge: "Stage 04 · The Masterpiece", heading: "From Earth to Art." }
+    ];
+
+    if (canvasEl && window.TapyCraftEngine && !prefersReduced()) {
+      craftEngine = new window.TapyCraftEngine(canvasEl, { initialProgress: 0.08 });
+    }
+
+    function applyProgress(p) {
+      const clamped = Math.max(0, Math.min(1, p));
+      if (craftEngine) craftEngine.setProgress(clamped);
+      const pct = Math.round(clamped * 100);
+      if (fill) fill.style.width = pct + "%";
+      if (pctEl) pctEl.textContent = pct + "%";
+      if (slider) slider.value = String(pct);
+
+      const idx = Math.min(3, Math.floor(clamped * 3.99));
+      layers.forEach((l, i) => l.classList.toggle("is-active", i === idx));
+      cards.forEach((c, i) => {
+        c.classList.toggle("active", i === idx);
+        c.setAttribute("aria-pressed", String(i === idx));
       });
+      if (stageBadge) stageBadge.textContent = STAGE_META[idx].badge;
+      if (stageHeading) stageHeading.textContent = STAGE_META[idx].heading;
+      if (ctaBtn) {
+        ctaBtn.style.opacity = idx === 3 ? "1" : "0.78";
+        ctaBtn.style.transform = idx === 3 ? "scale(1.03)" : "scale(1)";
+      }
+    }
+
+    cards.forEach((c, idx) => {
+      if (c.dataset.wired) return;
+      c.dataset.wired = "1";
+      c.addEventListener("click", () => applyProgress((idx + 0.45) / 4));
+    });
+
+    if (slider && !slider.dataset.wired) {
+      slider.dataset.wired = "1";
+      slider.addEventListener("input", () => applyProgress(Number(slider.value) / 100));
+    }
+
+    if (prefersReduced()) {
+      applyProgress(0.95);
       return;
     }
 
-    cards.forEach((card, i) => {
-      const nextCard = cards[i + 1];
-      if (!nextCard) return;
-      const dim = card.querySelector(".kk-stack-dim");
-      const tl = gsap.timeline({
+    if (window.innerWidth >= 1024 && ScrollTrigger) {
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "+=1900",
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        onUpdate: (self) => applyProgress(self.progress)
+      });
+      triggers.push(st);
+      applyProgress(0.05);
+    } else if (ScrollTrigger) {
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: "top 75%",
+        end: "bottom 35%",
+        scrub: 0.5,
+        onUpdate: (self) => applyProgress(self.progress)
+      });
+      triggers.push(st);
+      applyProgress(0.05);
+    }
+  }
+
+  // Eight Traditions — Horizontal Gallery with Dynamic Background Transitions
+  function initEightTraditions(gsap, ScrollTrigger) {
+    const section = document.getElementById("eight-traditions");
+    const track = document.getElementById("traditions-track");
+    if (!section || !track) return;
+
+    const panels = Array.from(track.querySelectorAll(".kk-tradition-panel"));
+    const bgPalette = [
+      "#253D35", "#3A2A22", "#2C2824", "#1F2B28",
+      "#3F281E", "#253430", "#322524", "#1E3028"
+    ];
+
+    const setActiveTradition = (idx) => {
+      section.style.setProperty("--tradition-bg", bgPalette[idx] || "#253D35");
+      panels.forEach((p, i) => p.classList.toggle("is-active", i === idx));
+    };
+
+    panels.forEach((p, i) => {
+      p.addEventListener("mouseenter", () => setActiveTradition(i));
+      p.addEventListener("focusin", () => setActiveTradition(i));
+    });
+
+    if (prefersReduced() || window.innerWidth < 1024 || !ScrollTrigger) {
+      setActiveTradition(0);
+      return;
+    }
+
+    track.classList.add("is-pinned-ready");
+    const getDist = () => Math.max(0, track.scrollWidth - (window.innerWidth - 110));
+    if (getDist() <= 60) return;
+
+    const tween = gsap.to(track, {
+      x: () => -getDist(),
+      ease: "none",
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: () => "+=" + getDist(),
+        pin: true,
+        scrub: 0.8,
+        invalidateOnRefresh: true,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          const idx = Math.min(panels.length - 1, Math.floor(self.progress * panels.length));
+          setActiveTradition(idx);
+        }
+      }
+    });
+    if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
+  }
+
+  // The Living Thread — SVG path drawing across sections
+  function initLivingThread(gsap) {
+    if (prefersReduced()) return;
+    document.querySelectorAll(".kk-living-thread-path").forEach((pathEl) => {
+      let len = 1200;
+      try { len = Math.ceil(pathEl.getTotalLength()); } catch {}
+      pathEl.style.strokeDasharray = String(len);
+      pathEl.style.strokeDashoffset = String(len);
+      const t = gsap.to(pathEl, {
+        strokeDashoffset: 0,
+        ease: "none",
         scrollTrigger: {
-          trigger: nextCard,
-          start: "top 88%",
-          end: "top 116px",
-          scrub: true
+          trigger: pathEl,
+          start: "top 90%",
+          end: "bottom 42%",
+          scrub: 0.6
         }
       });
-      tl.to(card, { scale: 0.94, ease: "none" }, 0);
-      if (dim) tl.to(dim, { opacity: 0.1, ease: "none" }, 0);
-      timelines.push(tl);
-      if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
     });
   }
 
@@ -215,12 +360,7 @@
     }
 
     const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: el,
-        start: "top 80%",
-        end: "bottom 46%",
-        scrub: true
-      }
+      scrollTrigger: { trigger: el, start: "top 82%", end: "bottom 48%", scrub: true }
     });
     tl.fromTo(words, { opacity: 0.24 }, { opacity: 1, stagger: 0.08, ease: "none" });
     timelines.push(tl);
@@ -275,105 +415,11 @@
         if (vel > 40) {
           const targetMult = Math.min(3, 1 + vel / 900);
           if (targetMult > speedState.mult) speedState.mult = targetMult;
-          gsap.to(speedState, {
-            mult: 1,
-            duration: 1.2,
-            ease: "power2.out",
-            overwrite: "auto"
-          });
+          gsap.to(speedState, { mult: 1, duration: 1.2, ease: "power2.out", overwrite: "auto" });
         }
       }
     });
     triggers.push(st);
-  }
-
-  function initSX6ToneShifts(gsap) {
-    const sections = Array.from(document.querySelectorAll(".kk-tone-section[data-tone]"));
-    if (!sections.length) return;
-
-    const TONES = {
-      ivory: { bg: "#F8F5EF", fg: "#242321", heading: "#253D35", eyebrow: "#9A4A2B", muted: "#6B6A64" },
-      cream: { bg: "#EFE7DA", fg: "#242321", heading: "#253D35", eyebrow: "#9A4A2B", muted: "#575650" },
-      forest: { bg: "#253D35", fg: "#F8F5EF", heading: "#F8F5EF", eyebrow: "#D8C7A2", muted: "#D8C7A2" }
-    };
-
-    const applyToneVars = (el, t) => {
-      el.style.setProperty("--kk-section-bg", t.bg);
-      el.style.setProperty("--kk-section-fg", t.fg);
-      el.style.setProperty("--kk-section-heading", t.heading);
-      el.style.setProperty("--kk-section-eyebrow", t.eyebrow);
-      el.style.setProperty("--kk-section-muted", t.muted);
-    };
-
-    if (prefersReduced() || window.innerWidth < 768) {
-      sections.forEach((sec) => applyToneVars(sec, TONES[sec.dataset.tone] || TONES.ivory));
-      return;
-    }
-
-    sections.forEach((sec, idx) => {
-      const targetKey = sec.dataset.tone || "ivory";
-      const prevKey = idx > 0 ? (sections[idx - 1].dataset.tone || "ivory") : targetKey;
-      const fromT = TONES[prevKey] || TONES.ivory;
-      const toT = TONES[targetKey] || TONES.ivory;
-
-      if (fromT === toT) {
-        applyToneVars(sec, toT);
-        return;
-      }
-      applyToneVars(sec, fromT);
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: sec, start: "top 82%", end: "top 28%", scrub: true }
-      });
-      tl.fromTo(
-        sec,
-        {
-          "--kk-section-bg": fromT.bg,
-          "--kk-section-fg": fromT.fg,
-          "--kk-section-heading": fromT.heading,
-          "--kk-section-eyebrow": fromT.eyebrow,
-          "--kk-section-muted": fromT.muted
-        },
-        {
-          "--kk-section-bg": toT.bg,
-          "--kk-section-fg": toT.fg,
-          "--kk-section-heading": toT.heading,
-          "--kk-section-eyebrow": toT.eyebrow,
-          "--kk-section-muted": toT.muted,
-          ease: "none"
-        }
-      );
-      timelines.push(tl);
-      if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
-    });
-  }
-
-  function initSX7DepthLayers(gsap) {
-    const hero = document.querySelector(".kk-hero, .kk-hero-cinematic");
-    const jali = document.querySelector(".kk-hero-jali");
-    const plate = document.getElementById("hero-depth-plate");
-    if (!hero || (!jali && !plate)) return;
-    if (prefersReduced() || window.innerWidth < 1024) {
-      if (jali) jali.style.transform = "none";
-      if (plate) plate.style.transform = "none";
-      return;
-    }
-
-    if (jali) {
-      const t1 = gsap.to(jali, {
-        y: -72,
-        ease: "none",
-        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true }
-      });
-      if (t1.scrollTrigger) triggers.push(t1.scrollTrigger);
-    }
-    if (plate) {
-      const t2 = gsap.to(plate, {
-        y: -120,
-        ease: "none",
-        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true }
-      });
-      if (t2.scrollTrigger) triggers.push(t2.scrollTrigger);
-    }
   }
 
   function initSX8MakingTimeline(gsap) {
@@ -433,61 +479,6 @@
     if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
   }
 
-  function initSX9ChapterIndicator(ScrollTrigger) {
-    const nav = document.getElementById("thread-chapter-nav");
-    const chapters = Array.from(document.querySelectorAll(".kk-thread-chapter"));
-    if (!nav || !chapters.length) return;
-    const pills = Array.from(nav.querySelectorAll(".kk-chapter-pill"));
-
-    const activate = (id) => {
-      pills.forEach((p) => {
-        const match = p.dataset.chapterTarget === id;
-        p.classList.toggle("active", match);
-        p.setAttribute("aria-current", match ? "step" : "false");
-      });
-    };
-
-    pills.forEach((p) => {
-      p.addEventListener("click", () => {
-        const target = document.getElementById("thread-ch-" + p.dataset.chapterTarget);
-        if (target) {
-          if (lenis) {
-            lenis.scrollTo(target, { offset: -120, duration: 1.0 });
-          } else {
-            target.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "center" });
-          }
-        }
-      });
-    });
-
-    if (prefersReduced() || !ScrollTrigger) {
-      if ("IntersectionObserver" in window) {
-        const obs = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) activate(entry.target.dataset.chapterId);
-          });
-        }, { threshold: 0.45 });
-        chapters.forEach((ch) => obs.observe(ch));
-        observers.push(obs);
-      } else {
-        activate(chapters[0].dataset.chapterId);
-      }
-      return;
-    }
-
-    chapters.forEach((ch) => {
-      const st = ScrollTrigger.create({
-        trigger: ch,
-        start: "top 62%",
-        end: "bottom 38%",
-        onEnter: () => activate(ch.dataset.chapterId),
-        onEnterBack: () => activate(ch.dataset.chapterId)
-      });
-      triggers.push(st);
-    });
-    activate(chapters[0].dataset.chapterId);
-  }
-
   function initSX10FooterWordmark(gsap) {
     const wm = document.querySelector(".kk-footer-watermark");
     const footer = document.querySelector(".kk-footer");
@@ -495,7 +486,7 @@
 
     if (!wm.dataset.split) {
       wm.dataset.split = "1";
-      const raw = wm.textContent || "Tapy store";
+      const raw = wm.textContent || "TAPY STORE";
       wm.innerHTML = Array.from(raw)
         .map((ch) => `<span class="kk-wm-char">${ch === " " ? "&nbsp;" : ch}</span>`)
         .join("");
@@ -510,11 +501,11 @@
 
     const tween = gsap.fromTo(
       chars,
-      { y: 28, opacity: 0 },
+      { y: 34, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.85,
+        duration: 0.9,
         stagger: 0.04,
         ease: "power3.out",
         scrollTrigger: { trigger: footer, start: "top 92%", once: true }
@@ -523,114 +514,24 @@
     if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
   }
 
-  // Signature Scroll-Controlled Craftsmanship Engine (Wheel & Loom)
-  function initCraftStoryExperience(ScrollTrigger) {
-    const section = document.getElementById("craft-story-section");
-    const stageHost = document.getElementById("craft-story-stage");
-    const fill = document.getElementById("craft-story-fill");
-    const label = document.getElementById("craft-story-pct");
-    const stageItems = Array.from(document.querySelectorAll(".kk-craft-stage-item"));
-    const slider = document.getElementById("craft-story-scrubber");
-    const modeBtns = Array.from(document.querySelectorAll("[data-craft-mode]"));
-    if (!section || !stageHost || !window.TapyCraftEngine) return;
-
-    craftEngine = new window.TapyCraftEngine(stageHost, {
-      mode: "wheel",
-      initialProgress: prefersReduced() ? 0.92 : 0.12
+  function initSectionReveals(gsap) {
+    if (prefersReduced()) return;
+    document.querySelectorAll("[data-reveal]").forEach((el) => {
+      const t = gsap.fromTo(
+        el,
+        { y: 26, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 86%", once: true }
+        }
+      );
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
     });
-
-    function syncProgress(p) {
-      const clamped = Math.max(0, Math.min(1, p));
-      craftEngine.setProgress(clamped);
-      const pct = Math.round(clamped * 100);
-      if (fill) fill.style.width = pct + "%";
-      if (label) label.textContent = pct + "%";
-      if (slider) slider.value = String(pct);
-      const idx = Math.min(stageItems.length - 1, Math.floor(clamped * stageItems.length));
-      stageItems.forEach((it, i) => it.classList.toggle("active", i === idx));
-    }
-
-    modeBtns.forEach((btn) => {
-      if (btn.dataset.wired) return;
-      btn.dataset.wired = "1";
-      btn.addEventListener("click", () => {
-        const mode = btn.getAttribute("data-craft-mode");
-        modeBtns.forEach((b) => b.classList.toggle("active", b === btn));
-        craftEngine.setMode(mode);
-      });
-    });
-
-    stageItems.forEach((item, idx) => {
-      if (item.dataset.wired) return;
-      item.dataset.wired = "1";
-      item.addEventListener("click", () => {
-        const p = (idx + 0.5) / stageItems.length;
-        syncProgress(p);
-      });
-    });
-
-    if (slider && !slider.dataset.wired) {
-      slider.dataset.wired = "1";
-      slider.addEventListener("input", () => {
-        syncProgress(Number(slider.value) / 100);
-      });
-    }
-
-    if (prefersReduced()) {
-      syncProgress(0.92);
-      return;
-    }
-
-    if (window.innerWidth >= 1024 && ScrollTrigger) {
-      const st = ScrollTrigger.create({
-        trigger: section,
-        start: "top 76px",
-        end: "+=1450",
-        pin: true,
-        scrub: true,
-        anticipatePin: 1,
-        onUpdate: (self) => syncProgress(self.progress)
-      });
-      triggers.push(st);
-    } else if (ScrollTrigger) {
-      const st = ScrollTrigger.create({
-        trigger: section,
-        start: "top 75%",
-        end: "bottom 35%",
-        scrub: true,
-        onUpdate: (self) => syncProgress(self.progress)
-      });
-      triggers.push(st);
-    }
   }
 
-  // Horizontal Featured Collection Gallery
-  function initHorizontalCollection(gsap) {
-    const section = document.getElementById("featured-collection");
-    const track = document.getElementById("hc-collection-track");
-    if (!section || !track || prefersReduced() || window.innerWidth < 1024) return;
-
-    track.classList.add("is-pinned-ready");
-    const getScrollDist = () => Math.max(0, track.scrollWidth - (window.innerWidth - 120));
-    if (getScrollDist() <= 60) return;
-
-    const tween = gsap.to(track, {
-      x: () => -getScrollDist(),
-      ease: "none",
-      scrollTrigger: {
-        trigger: section,
-        start: "top 80px",
-        end: () => "+=" + getScrollDist(),
-        pin: true,
-        scrub: 0.8,
-        invalidateOnRefresh: true,
-        anticipatePin: 1
-      }
-    });
-    if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
-  }
-
-  // Pointer interactions: Magnetic buttons & 2.5D tilt (fine pointer desktop only)
   function initPointerMicroInteractions() {
     if (prefersReduced() || !isFinePointer()) return;
 
@@ -697,17 +598,15 @@
     initLenis();
 
     gsapContext = gsap.context(() => {
-      initSX2WorkshopExpand(gsap);
-      initSX3StackingCards(gsap);
+      initHeroEffects(gsap);
+      initBirthOfCraft(ScrollTrigger);
+      initEightTraditions(gsap, ScrollTrigger);
+      initLivingThread(gsap);
       initSX4Manifesto(gsap);
       initSX5Marquee(gsap, ScrollTrigger);
-      initSX6ToneShifts(gsap);
-      initSX7DepthLayers(gsap);
       initSX8MakingTimeline(gsap);
-      initSX9ChapterIndicator(ScrollTrigger);
       initSX10FooterWordmark(gsap);
-      initCraftStoryExperience(ScrollTrigger);
-      initHorizontalCollection(gsap);
+      initSectionReveals(gsap);
     });
 
     const refresh = () => {

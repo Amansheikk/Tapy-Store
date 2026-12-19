@@ -12,19 +12,21 @@
 ### Brand & Visual Assets
 - **8 Museum-Lit Craft Still-Life Visuals:** Generated cohesive `3:4` editorial craft photography (`pottery-vessel`, `handloom-stole`, `dhokra-lamp`, `rosewood-tray`, `lacquer-nesting`, `pattachitra-scroll`, `filigree-jewellery`, `bamboo-lantern`) optimized into responsive `640w`/`1024w` WebP + JPG fallbacks with inline base64 blur placeholders, clearly labelled `Illustrative` in UI and logged in `credits.json`.
 - **8 Faceless Geometric Artisan Studio Emblems:** Redesigned `portrait-1.svg`–`portrait-8.svg` and `artisan-1.svg`–`artisan-8.svg` into bespoke craft-crest medallions (potter's wheel, pit-loom warp, Channapatna lathe rings, dhokra spiral, pattachitra lotus, rosewood inlay, tarakasi filigree, split-bamboo twill) while keeping all artisan portraits strictly faceless per `docs/permissions-needed.md`.
+- **From Earth to Art Story Visuals (`assets/images/story/`):** Added 3 studio craft visuals (`earth-raw-clay`, `craft-slip-details`, `finale-crafts`) exported into responsive WebP (`640w`, `1024w`, and `1600w` for the finale) + JPG fallbacks with inline blur placeholders, mapped in `assets/js/media.js` and documented in `credits.json`.
 - **Interactive India SVG Map (`CC BY-SA 4.0`):** Adapted Wikimedia Commons `States and UTs of India (unlabelled).svg` into `assets/images/brand/india-map.svg` and `assets/js/india-map.js` with 36 state/UT boundaries mapped to all 6 regional craft belts.
 
-### Cinematic Intro & Redesigned Homepage (`index.html`)
-- **Session-Gated Craft Introduction (`#tapy-intro`):** Brief 2.6s SVG loom-thread & potter's wheel stroke animation with `Skip Intro`, `Escape` key support, `?replay=1` replay link in the footer, `sessionStorage` once-per-session gating, and instant bypass under `prefers-reduced-motion`.
-- **Full-Viewport Cinematic Hero (`#hero`):** Giant faint layered display backdrop, curved SVG thread ribbon, pointer-tilted `3:4` Jharokha arch showcase with depth backplate, 5-universe craft switcher (`01 / 05`), magnetic CTAs, and natural-language search bar.
-- **Scroll-Controlled Craftsmanship Study (`#craft-story-section`):** Procedural Canvas2D engine (`assets/js/craft-engine.js`) driven by Lenis + GSAP ScrollTrigger (`0%` → `100%`) with two interactive modes (**Potter's Wheel** and **Pit-Loom Weave**), clickable 5-stage narrative cards, and a manual scrubber slider.
-- **Horizontal Signature Gallery (`#featured-collection`):** Pinned horizontal scroll showcase on desktop (`>=1024px`) highlighting 6 signature pieces with Quick-View and Add-to-Bag controls, degrading cleanly to native horizontal snap scroll on mobile.
-- **Interactive India Craft Map (`#india-map-section`):** Hovering states or clicking regional pills/pulsing studio markers highlights state groups in terracotta and updates the regional studio & product spotlight card.
+### Cinematic Intro & From Earth to Art Homepage (`index.html`)
+- **Session-Gated Craft Introduction (`#tapy-intro`):** Brief SVG loom-thread & potter's wheel intro revealing *"Crafted by Hands. Carried by Stories."* with `Skip Intro`, `Escape` key support, `?replay=1` replay control, `sessionStorage` once-per-session gating, and instant bypass under `prefers-reduced-motion`.
+- **Full-Viewport Cinematic Hero (`#hero`):** Centered architectural composition (`MADE BY HAND. MEANT TO LAST.`) with floating dust particle canvas (`TapyHeroParticles`), layered parallax craft composition, pointer-responsive movement, magnetic CTAs (`Explore the Collection`, `Meet the Makers`), craft provenance pills (`Illustrative · Bhujodi`), and natural-language smart search.
+- **Signature 4-Stage Pinned Story (`#birth-of-craft` — *The Birth of a Craft*):** Viewport-fitted (`100vh`/`100dvh`, verified clean inside `1366×768` with `allFitInViewport: true` and `padding-right: 68px` beside the Kala launcher) ScrollTrigger-pinned transformation from **01 Earth** -> **02 The Human Touch** -> **03 The Details** -> **04 The Masterpiece**, blending high-res craft macro photography, the procedural potter's wheel overlay (`TapyCraftEngine`), clickable stage cards (`[data-bcard]`), and a manual metamorphosis scrubber (`#birth-scrubber`).
+- **Seamless Craft Category Discovery (`#eight-traditions`):** Viewport-fitted pinned horizontal scroll gallery featuring all 8 craft traditions (`Pottery & Terracotta` through `Home Decor`) with dynamic `--tradition-bg` section background shifts and category links.
+- **The Living Thread (`#living-thread` & SVG dividers):** Scroll-drawn terracotta/gold SVG threads connecting sections into the finale and `TAPY STORE` footer wordmark reveal.
+- **Editorial Creators, Asymmetrical Showcase, India Map, Ask Kala & Finale:** Stacked creator stories (`#creators-section`), asymmetric `1+4` featured product showcase (`#asym-showcase-mount`) with Quick-View/Wishlist/Add-to-Bag, interactive 6-region India SVG map (`#india-map-section`), Ask Kala Craft Guide (`#ask-kala-intro`) with animated mandala and 4 interactive starter prompts, and full-width *Not Mass Produced. Made With Meaning.* finale (`#homepage-finale`).
 
 ### Product, Shop, Ask Kala & Portal Upgrades
 - **Product Detail (`product.html`):** Sticky 2.5D pointer-tilted gallery, 3 interactive craft hotspots (`CRAFT_HOTSPOTS`), 2× cursor-panning zoom, material close-up cards, animated variant selector, comparison toggle, pincode estimator, pinned 4-step *The Making* timeline, and Recently Viewed trail.
 - **Shop & Collections (`shop.html`, `craft.html`, `region.html`, `artisans.html`):** GSAP `Flip` grid transitions on filter/sort changes, Quick-View modal (`kk-qv-modal`), Side-by-Side Comparison bar & table modal (`kk-compare-modal`, up to 3 items), active filter pills, empty-state resets, and craft/region quick-switcher tabs.
-- **Global Shell & Accessibility (`app.js`, `styles.css`):** Zero-CLS pre-paint header reservation (`cls: 0.0762`), focus trapping & focus restoration on all dialogs/drawers, smart sticky header scroll behavior, SVG favicon across all 22 HTML pages, and `overflow-x: clip` layout safety.
+- **Global Shell & Accessibility (`app.js`, `styles.css`):** Zero-CLS pre-paint header reservation (`cls: 0.0019`), focus trapping & focus restoration on all dialogs/drawers, smart sticky header scroll behavior, SVG favicon across all 22 HTML pages, and `overflow-x: clip` layout safety.
 - **Ask Kala (`kala.html` & Drawer):** Expanded deterministic intent parser (room queries, budget ranges, material synonyms), typing feedback, conversation reset, and drag-and-drop 5 MB simulated Visual Craft Search with explicit honest-intelligence labels.
 - **Artisan & Admin Dashboards (`artisan.html`, `admin.html`):** Mobile topbars and tab navigation (`<1024px`), executive KPI stat cards, SVG inquiry bar chart, live product card preview in the listing wizard, searchable inventory & audit tables, order status updater, confirmation dialog for rejections, and CSV export.
 
@@ -39,6 +41,7 @@
 - `assets/js/vendor/lenis.min.js`, `assets/js/vendor/lenis.css` — Lenis `1.3.32` (MIT)
 - `assets/js/vendor/Flip.min.js` — GSAP Flip `3.15.1` (GSAP Standard No-Charge License)
 - `assets/images/craft/{pottery-vessel,handloom-stole,dhokra-lamp,rosewood-tray,lacquer-nesting,pattachitra-scroll,filigree-jewellery,bamboo-lantern}{.jpg,-640.webp,-1024.webp}` — 24 responsive craft still-life image files
+- `assets/images/story/{earth-raw-clay,craft-slip-details}{.jpg,-640.webp,-1024.webp}` and `assets/images/story/finale-crafts{.jpg,-640.webp,-1024.webp,-1600.webp}` — 10 responsive From Earth to Art storytelling & finale image files
 - `REDESIGN_REPORT.md` — This report
 
 ### Modified Files
@@ -71,7 +74,7 @@
 | **GSAP + ScrollTrigger + Flip** | `3.15.1` | GSAP Standard No-Charge Licence | `assets/js/vendor/{gsap,ScrollTrigger,Flip}.min.js` |
 | **Lenis** | `1.3.32` | MIT Licence | `assets/js/vendor/lenis.min.js`, `lenis.css` |
 | **India States & UTs SVG** | — | `CC BY-SA 4.0` (Saravask & KCVelaga) | `assets/images/brand/india-map.svg`, `assets/js/india-map.js` |
-| **Craft Still-Life Artwork** | — | Own / Generated (Illustrative) | `assets/images/craft/*` (documented in `credits.json`) |
+| **Craft & Story Artwork** | — | Own / Generated (Illustrative) | `assets/images/craft/*`, `assets/images/story/*` (documented in `credits.json`) |
 
 ---
 
@@ -80,6 +83,7 @@
 Baseline (`before_shots/`) and transformed (`after_shots/`) captures were recorded via headless Google Chrome (`1440×900` desktop and `390×844` mobile) in the conversation scratch directory:
 - `before_shots/home-desktop.png`, `before_shots/home-mobile.png`, `before_shots/product-desktop.png`
 - `after_shots/home-desktop.png`, `after_shots/home-mobile.png`, `after_shots/craft-engine.png`, `after_shots/india-map.png`, `after_shots/shop-desktop.png`, `after_shots/product-desktop.png`, `after_shots/artisan-desktop.png`, `after_shots/admin-desktop.png`
+- From Earth to Art `1366×768` / `1440×900` / `390×844` captures: `after_shots/ea-intro-1366.png`, `after_shots/ea-hero-1366.png`, `after_shots/ea-birth-1366.png`, `after_shots/ea-traditions-1366.png`, `after_shots/ea-creators-1440.png`, `after_shots/ea-showcase-1440.png`, `after_shots/ea-kala-1440.png`, `after_shots/ea-finale-1440.png`, `after_shots/ea-hero-mobile.png`
 
 ---
 
@@ -87,25 +91,25 @@ Baseline (`before_shots/`) and transformed (`after_shots/`) captures were record
 
 Tested in headless Google Chrome (`127.0.0.1:4173`) on `index.html`, `shop.html`, and `product.html` across all 10 requested widths:
 - `320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1366px`, `1440px`, `1920px`, `2560px`
-- **Result:** `0` horizontal overflow issues (`document.documentElement.scrollWidth <= window.innerWidth` across all 30 viewport/page checks).
+- **Result:** `0` horizontal overflow issues (`overflowIssues: []`), plus verified laptop `1366×768` pinned-section fit (`allFitInViewport: true`, `#birth-of-craft` `card4Bottom: 691`, `footerBarBottom: 724`; `#eight-traditions` `fitsIn1366x768: true`).
 
 ---
 
 ## 8. Performance & Core Web Vitals (Measured in Headless Chrome)
 
 Measured via Chrome `PerformanceObserver` on `http://127.0.0.1:4173/index.html` (`1440×900`):
-- **LCP (Largest Contentful Paint):** `188 ms` (target `<= 2500 ms`)
-- **CLS (Cumulative Layout Shift):** `0.0762` (target `<= 0.10`)
+- **LCP (Largest Contentful Paint):** `136 ms` (target `<= 2500 ms`)
+- **CLS (Cumulative Layout Shift):** `0.0019` (target `<= 0.10`)
 - *(Note: Standalone Lighthouse CLI audit was not run separately; LCP and CLS were measured directly in Chromium via `PerformanceObserver`.)*
 
 ---
 
 ## 9. Functional Testing Results (Automated Playwright Suite)
 
-All 22 HTML pages (`index.html` through `credits.html`) loaded with **`0` console errors** and **`0` failed HTTP requests**:
+All 22 HTML pages (`index.html` through `credits.html`) loaded with **`0` console/page errors**, **`0` broken images**, and **`0` failed HTTP requests**:
 - Intro curtain (`?replay=1`), `Skip Intro`, and `sessionStorage` replay flag verified (`introVisible: true`, `introSeenFlag: "1"`).
 - Lenis smooth scroll initialized (`lenisActive: true`) and disabled under `prefers-reduced-motion: reduce` (`lenisNull: true`, `introPresent: false`).
-- Interactive Craft Engine (`Potter's Wheel` / `Pit-Loom Weave` toggle + manual scrubber) and India Regional Map (`west-india` click -> `"West India"`) verified.
+- Interactive *The Birth of a Craft* stage selection (`[data-bcard="2"]` + `#birth-scrubber` at `68%`), *Eight Traditions* horizontal track, and India Regional Map (`west-india` click -> `"West India"`) verified.
 - Shop smart search (`"brass lamp under ₹3,000"` -> `Interpreted as` chips, `"Showing 3 pieces"`), Quick-View modal + Escape close, and 2-item Side-by-Side Comparison modal verified.
 - Product detail hotspot inspection (`Detail 02 · Geru Mineral Slip`), 2× zoom, variant switch (`₹1,790`), pincode estimator (`560001`), and Add-to-Bag verified.
 - Demo Customer login -> Bag -> Test-Mode Checkout (`VERIFIED`) -> `checkout-result.html` -> Account order tracking verified.

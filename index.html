@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tapy store — Crafted by Hands. Connected by Stories.</title>
-  <meta name="description" content="AI-powered multi-vendor marketplace celebrating traditional Indian artisans and handmade craft studios. VTU Community Project.">
+  <title>Tapy Store — From Earth to Art | Indian Artisan Marketplace</title>
+  <meta name="description" content="From Earth to Art. Discover India's extraordinary craftsmanship, where every handmade creation carries the story of its maker. VTU Community Project.">
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="assets/images/craft/pottery-vessel-640.webp" imagesrcset="assets/images/craft/pottery-vessel-640.webp 640w, assets/images/craft/pottery-vessel-1024.webp 1024w" imagesizes="(min-width:1024px) 42vw, 92vw">
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="assets/images/craft/pottery-vessel-640.webp" imagesrcset="assets/images/craft/pottery-vessel-640.webp 640w, assets/images/craft/pottery-vessel-1024.webp 1024w" imagesizes="(min-width:1024px) 390px, 74vw">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>
@@ -34,244 +34,266 @@
   <script defer src="assets/js/app.js"></script>
 </head>
 <body data-shell="public">
-  <!-- Brief Session-Gated Craft Introduction -->
-  <div id="tapy-intro" class="kk-intro-curtain" role="dialog" aria-modal="true" aria-label="Tapy store introduction" style="display:none">
+  <!-- 1. Cinematic Opening Sequence (2.5s, Skippable, Session-Gated) -->
+  <div id="tapy-intro" class="kk-intro-curtain" role="dialog" aria-modal="true" aria-label="Tapy Store opening sequence" style="display:none">
     <div class="kk-intro-glow" aria-hidden="true"></div>
     <button type="button" id="intro-skip-btn" class="kk-intro-skip">Skip Intro</button>
-    <svg class="kk-intro-loom-svg" viewBox="0 0 280 200" fill="none" aria-hidden="true">
-      <circle cx="140" cy="100" r="76" stroke="#B89B63" stroke-width="1.4" stroke-dasharray="480" stroke-dashoffset="480" id="intro-ring-1"/>
-      <circle cx="140" cy="100" r="56" stroke="#B85C38" stroke-width="1.8" stroke-dasharray="360" stroke-dashoffset="360" id="intro-ring-2"/>
-      <path d="M40 100 C 90 42, 190 158, 240 100" stroke="#D8C7A2" stroke-width="1.6" stroke-dasharray="280" stroke-dashoffset="280" id="intro-thread-1"/>
-      <path d="M40 100 C 90 158, 190 42, 240 100" stroke="#2F7C74" stroke-width="1.6" stroke-dasharray="280" stroke-dashoffset="280" id="intro-thread-2"/>
-      <path d="M122 140 C122 118, 108 104, 108 86 C108 68, 124 58, 140 58 C156 58, 172 68, 172 86 C172 104, 158 118, 158 140 Z" stroke="#F8F5EF" stroke-width="1.8" stroke-dasharray="320" stroke-dashoffset="320" id="intro-vessel"/>
+    <svg class="kk-intro-loom-svg" viewBox="0 0 320 220" fill="none" aria-hidden="true">
+      <!-- Converging golden & terracotta craft threads -->
+      <path d="M20 110 C 80 30, 240 190, 300 110" stroke="#B89B63" stroke-width="1.5" stroke-dasharray="360" stroke-dashoffset="360" id="intro-t1"/>
+      <path d="M20 110 C 80 190, 240 30, 300 110" stroke="#B85C38" stroke-width="1.6" stroke-dasharray="360" stroke-dashoffset="360" id="intro-t2"/>
+      <!-- Traditional Indian Jharokha & 8-petal Lotus Mandala -->
+      <circle cx="160" cy="110" r="82" stroke="rgba(216,199,162,0.55)" stroke-width="1.2" stroke-dasharray="520" stroke-dashoffset="520" id="intro-mandala-outer"/>
+      <path d="M160 44 C176 74, 176 94, 160 110 C144 94, 144 74, 160 44 Z M160 176 C176 146, 176 126, 160 110 C144 126, 144 146, 160 176 Z M94 110 C124 94, 144 94, 160 110 C144 126, 124 126, 94 110 Z M226 110 C196 94, 176 94, 160 110 C176 126, 196 126, 226 110 Z" stroke="#D8C7A2" stroke-width="1.4" stroke-dasharray="480" stroke-dashoffset="480" id="intro-lotus"/>
+      <path d="M126 168 V96 C126 70, 194 70, 194 96 V168 Z" stroke="#F8F5EF" stroke-width="1.7" stroke-dasharray="360" stroke-dashoffset="360" id="intro-arch"/>
     </svg>
     <div class="kk-intro-brand">
       <div class="kk-intro-wordmark" id="intro-wordmark" style="opacity:0;transform:translateY(14px)">
-        <span>Tapy</span><span class="sub">store</span>
+        <span>Tapy</span><span class="sub">Store</span>
       </div>
       <p class="kk-intro-tagline" id="intro-tagline" style="opacity:0;transform:translateY(10px)">
-        Crafted by Hands · Connected by Stories
+        Crafted by Hands. Carried by Stories.
       </p>
     </div>
   </div>
 
   <main id="main-content">
-    <!-- 1. Cinematic Full-Viewport Hero -->
-    <section class="kk-hero-cinematic" id="hero">
+    <!-- 2. Full-Screen Cinematic Hero -->
+    <section class="kk-hero-ea" id="hero">
+      <canvas id="hero-particles" class="kk-hero-particles-canvas" aria-hidden="true"></canvas>
+      <div class="kk-hero-sunray" aria-hidden="true"></div>
       <div class="kk-hero-jali kk-jali-ivory-edge" aria-hidden="true"></div>
-      <div id="hero-bg-display" class="kk-hero-bg-display" aria-hidden="true">Terracotta</div>
-      <svg class="kk-hero-ribbon" viewBox="0 0 1200 360" fill="none" aria-hidden="true">
-        <path id="hero-ribbon-path" d="M -40 240 C 260 60, 510 320, 780 140 C 980 10, 1120 250, 1240 120" stroke="#B89B63" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+      <!-- Subtle Botanical Shadow SVG -->
+      <svg class="kk-hero-botanical" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+        <path d="M30 350 C90 260, 120 180, 220 90 C160 160, 145 240, 240 270 C170 275, 110 300, 30 350 Z" fill="#253D35"/>
+        <path d="M70 340 C120 230, 200 180, 310 140 C240 190, 210 255, 290 310 C210 295, 140 310, 70 340 Z" fill="#253D35"/>
       </svg>
 
-      <div class="kk-container" style="position:relative;z-index:2">
-        <div class="kk-hero-grid">
+      <div class="kk-container">
+        <div class="kk-hero-ea-grid">
+          <!-- Left Editorial Typography -->
           <div>
-            <p class="text-eyebrow" id="hero-eyebrow" style="margin-bottom:12px">01 / 05 · Bhujodi Terracotta · West India</p>
-            <h1 class="text-display-xl" style="color:var(--kk-forest)">
-              Crafted by Hands.
-              <span class="font-display" style="display:block;font-style:italic;color:var(--kk-terracotta-deep)">Connected by Stories.</span>
+            <p class="text-eyebrow" style="margin-bottom:12px">From Earth to Art · Indian Craftsmanship</p>
+            <h1 class="kk-hero-ea-title">
+              MADE BY HAND.
+              <span class="font-display" style="display:block;font-style:italic;color:var(--kk-terracotta-deep)">MEANT TO LAST.</span>
             </h1>
-
-            <!-- Mobile Arch -->
-            <div id="hero-mobile-arch" style="margin-top:24px" class="lg-hide">
-              <div class="kk-arch kk-arch-4-5" style="border:1px solid var(--kk-linen);box-shadow:var(--shadow-md);background-color:var(--kk-ivory)">
-                <img id="hero-img-m" src="assets/images/craft/pottery-vessel.jpg" alt="Wheel-thrown terracotta surahi jug with mineral slip bands on travertine" width="1024" height="1365" loading="eager" fetchpriority="high" decoding="sync" style="width:100%;height:100%;object-fit:cover">
-              </div>
-              <div class="kk-hero-caption-pill">
-                <span id="hero-cap-m" style="font-size:12px;font-weight:500">River Clay &amp; Slip · Bhujodi Terracotta</span>
-                <a id="hero-tag-m" href="credits.html" class="kk-tag" style="white-space:nowrap;flex-shrink:0">Illustrative</a>
-              </div>
-            </div>
-
-            <p id="hero-quote-copy" style="margin:20px 0 0;max-width:460px;font-size:17px;line-height:1.65;color:var(--kk-charcoal)">
-              Discover authentic objects shaped in small Indian workshops—where every piece carries its maker's name, town, and craft lineage.
+            <p style="margin:18px 0 0;max-width:440px;font-size:17px;line-height:1.65;color:var(--kk-charcoal)">
+              Discover India's extraordinary craftsmanship, where every creation carries the story of its maker.
             </p>
-
             <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px">
-              <a href="shop.html" class="kk-btn kk-btn-primary kk-btn-lg kk-magnetic">Explore the Crafts</a>
-              <a id="hero-universe-link" href="craft.html?slug=pottery-terracotta" class="kk-btn kk-btn-secondary kk-btn-lg kk-magnetic">Inspect Tradition</a>
+              <a href="shop.html" class="kk-btn kk-btn-primary kk-btn-lg kk-magnetic">Explore the Collection</a>
+              <a href="#creators-section" data-scroll="#creators-section" class="kk-btn kk-btn-secondary kk-btn-lg kk-magnetic">Meet the Makers</a>
+            </div>
+          </div>
+
+          <!-- Center Monumental Handcrafted Vessel -->
+          <div class="kk-hero-center-stage">
+            <div class="kk-hero-arch-halo" aria-hidden="true"></div>
+            <div class="kk-hero-arch-frame kk-tilt kk-hero-float">
+              <img src="assets/images/craft/pottery-vessel.jpg" alt="Hand-thrown Bhujodi terracotta water surahi vessel with mineral slip bands" width="1024" height="1365" loading="eager" fetchpriority="high" decoding="sync">
+              <span class="kk-tag" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap">Illustrative · Bhujodi</span>
+            </div>
+          </div>
+
+          <!-- Right Provenance Context & Quick Search -->
+          <div class="kk-hero-aside">
+            <div class="kk-card" style="background:rgba(255,253,249,0.86);backdrop-filter:blur(8px);padding:18px 20px">
+              <span class="text-eyebrow" style="color:var(--kk-loom)">Living Provenance</span>
+              <p class="font-display" style="margin:6px 0 4px;font-size:24px;line-height:1.15;color:var(--kk-forest)">Bhujodi Slip-Painted Surahi</p>
+              <p style="margin:0;font-size:13px;color:var(--kk-mist)">Alluvial river clay · Thrown &amp; cured in low-smoke kilns · Named studio lineage.</p>
+              <a href="product.html?slug=bhujodi-terracotta-water-jug" style="display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">Inspect piece →</a>
             </div>
 
-            <!-- Craft Universe Selector -->
-            <div class="kk-hero-universe-bar" id="hero-universe-dots" role="tablist" aria-label="Featured craft showcases"></div>
-
-            <form id="hero-search-form" style="margin-top:24px">
-              <label for="hero-search-input" style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-loom)">
-                Ask by craft, budget, or room
+            <form id="hero-search-form" class="kk-card" style="background:rgba(255,253,249,0.86);padding:16px 18px">
+              <label for="hero-search-input" style="display:block;margin-bottom:8px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-loom)">
+                Search by craft, town, or budget
               </label>
-              <div style="display:flex;flex-wrap:wrap;gap:8px">
-                <input id="hero-search-input" type="search" class="kk-input" style="flex:1;min-width:220px" placeholder="a brass lamp for a reading corner under ₹3,000">
-                <button type="submit" class="kk-btn kk-btn-forest kk-magnetic">Search</button>
+              <div style="display:flex;gap:8px">
+                <input id="hero-search-input" type="search" class="kk-input" style="min-height:42px;font-size:14px" placeholder="brass lamp under ₹3,000">
+                <button type="submit" class="kk-btn kk-btn-forest kk-btn-sm kk-magnetic">Find</button>
               </div>
             </form>
           </div>
-
-          <div aria-hidden="true"></div>
-
-          <!-- Desktop 3:4 Stage Arch (SX7 Parallax + 2.5D Tilt) -->
-          <div id="hero-desktop-arch" class="kk-hero-depth-wrap" style="display:none">
-            <div id="hero-depth-plate" class="kk-hero-backplate" aria-hidden="true"></div>
-            <div class="kk-hero-stage-card kk-tilt">
-              <div class="kk-arch kk-arch-3-4" style="border:1px solid var(--kk-linen);box-shadow:var(--shadow-xl);background-color:var(--kk-ivory)">
-                <img id="hero-img-d" src="assets/images/craft/pottery-vessel.jpg" alt="Wheel-thrown terracotta surahi jug with mineral slip bands on travertine" width="1024" height="1365" loading="eager" fetchpriority="high" decoding="sync" style="width:100%;height:100%;object-fit:cover;transition:opacity 320ms var(--ease-out)">
-              </div>
-              <div class="kk-hero-caption-pill">
-                <div>
-                  <strong id="hero-cap-title" class="font-display" style="font-size:20px;color:var(--kk-forest);display:block;line-height:1.1">River Clay &amp; Slip</strong>
-                  <span id="hero-cap-sub" style="font-size:12px;color:var(--kk-mist)">“Good clay remembers the river long after the kiln has cooled.”</span>
-                </div>
-                <a id="hero-tag-d" href="credits.html" class="kk-tag" style="white-space:nowrap;flex-shrink:0">Illustrative</a>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
+
+      <button type="button" class="kk-scroll-cue" data-scroll="#birth-of-craft" aria-label="Scroll to The Birth of a Craft">
+        <span class="kk-scroll-cue-pill"><span class="kk-scroll-cue-dot"></span></span>
+        <span>From Earth to Art</span>
+      </button>
     </section>
 
-    <!-- 2. Word-fill Manifesto (SX4) -->
-    <section class="kk-section-pad kk-tone-section" data-tone="ivory" id="manifesto-band" style="padding-block:72px">
+    <!-- 3. Word-fill Manifesto & Craft Marquee -->
+    <section class="kk-section-pad" id="manifesto-band" style="padding-block:64px;background:var(--kk-ivory)">
       <div class="kk-container">
-        <p class="text-eyebrow kk-tone-eyebrow" style="margin-bottom:16px">The Provenance Promise</p>
+        <p class="text-eyebrow" style="margin-bottom:14px">The Provenance Promise</p>
         <p id="manifesto-text" class="kk-manifesto-text">
-          Every object here has <em style="font-style:italic;color:var(--kk-terracotta-deep)">a pair of hands behind it.</em> Meet the maker before you buy. Each piece carries its village, kiln, or loom into your home.
+          Every object here begins in <em style="font-style:italic;color:var(--kk-terracotta-deep)">raw Indian earth, river silt, and rain-fed cotton</em>—shaped by human memory before it ever reaches your shelf.
         </p>
       </div>
     </section>
 
-    <!-- 3. Velocity Marquee (SX5) -->
     <section class="kk-marquee-band" id="craft-marquee" aria-label="Eight traditional craft categories">
       <div class="kk-marquee-viewport">
         <div class="kk-marquee-track" id="craft-marquee-track"></div>
       </div>
     </section>
 
-    <!-- 4. Signature Scroll-Controlled Craftsmanship Engine (The Wheel & The Loom) -->
-    <section class="kk-craft-story" id="craft-story-section" aria-label="Interactive scroll-controlled craft making sequence">
+    <!-- 4. The Living Thread Divider #1 -->
+    <svg class="kk-living-thread-divider" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true" style="background:var(--kk-ivory)">
+      <path class="kk-living-thread-path" d="M 0 28 C 240 4, 480 50, 720 28 C 960 6, 1200 50, 1440 24" fill="none" stroke="#B89B63" stroke-width="1.8"/>
+    </svg>
+
+    <!-- 5. Signature Scroll Animation — The Birth of a Craft (100vh Viewport-Fitted) -->
+    <section class="kk-birth-section" id="birth-of-craft" aria-label="The Birth of a Craft scroll transformation">
       <div class="kk-container">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:28px">
+        <div class="kk-birth-header">
           <div>
-            <p class="text-eyebrow" style="color:var(--kk-gold-light)">Scroll-Driven Study · Procedural Craft Sequence</p>
-            <h2 class="text-h2" style="margin-top:6px;color:var(--kk-ivory)">From Raw Earth to Heirloom</h2>
+            <p class="text-eyebrow" style="color:var(--kk-gold-light)">Signature Journey · Scroll to Shape</p>
+            <h2 class="font-display" style="margin:4px 0 0;font-size:clamp(30px,3.6vw,48px);line-height:1.05;color:var(--kk-ivory)">The Birth of a Craft</h2>
           </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
-            <div class="kk-craft-mode-tabs" role="group" aria-label="Select craft simulation">
-              <button type="button" class="kk-craft-mode-btn active" data-craft-mode="wheel">Potter's Wheel</button>
-              <button type="button" class="kk-craft-mode-btn" data-craft-mode="loom">Pit-Loom Weave</button>
-            </div>
-            <span class="kk-tag" style="background:rgba(248,245,239,0.1);color:var(--kk-gold-light);border-color:rgba(216,199,162,0.3)">Interactive Simulation</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="kk-tag" style="background:rgba(248,245,239,0.1);color:var(--kk-gold-light);border-color:rgba(216,199,162,0.3)">Illustrative Process</span>
+            <a id="birth-explore-btn" href="craft.html?slug=pottery-terracotta" class="kk-btn kk-btn-primary kk-btn-sm kk-magnetic" style="transition:opacity 280ms, transform 280ms">Explore Pottery →</a>
           </div>
         </div>
 
-        <div class="kk-craft-story-grid">
+        <div class="kk-birth-grid">
+          <!-- Left Layered Visual Transformation Stage -->
+          <div class="kk-birth-stage">
+            <div class="kk-birth-layer is-active" data-stage="0">
+              <img src="assets/images/story/earth-raw-clay.jpg" alt="Raw wet river clay mound, mineral slip bowl, and dryland cotton bolls" width="1024" height="1365" loading="eager">
+              <div class="kk-birth-layer-scrim"></div>
+            </div>
+            <div class="kk-birth-layer" data-stage="1">
+              <img src="assets/images/craft/pottery-hands.jpg" alt="Potter hands shaping raw clay on a spinning wheel" width="2400" height="3600" loading="eager">
+              <div class="kk-birth-layer-scrim"></div>
+            </div>
+            <div class="kk-birth-layer" data-stage="2">
+              <img src="assets/images/story/craft-slip-details.jpg" alt="Macro detail of white geru mineral slip rings and wheel-throwing ridges" width="1024" height="1365" loading="eager">
+              <div class="kk-birth-layer-scrim"></div>
+            </div>
+            <div class="kk-birth-layer" data-stage="3">
+              <img src="assets/images/craft/pottery-vessel.jpg" alt="Completed handcrafted terracotta surahi jug in warm studio light" width="1024" height="1365" loading="eager">
+              <div class="kk-birth-layer-scrim"></div>
+            </div>
+
+            <canvas id="birth-canvas-overlay" class="kk-birth-canvas-overlay" aria-hidden="true"></canvas>
+
+            <span id="birth-stage-badge" class="kk-tag kk-birth-stage-badge" style="background:rgba(27,33,30,0.85);color:var(--kk-gold-light);border-color:rgba(216,199,162,0.4)">Stage 01 · Earth</span>
+
+            <div class="kk-birth-stage-caption">
+              <h3 id="birth-stage-heading" class="font-display" style="margin:0;font-size:clamp(22px,2.4vw,32px);line-height:1.1;color:var(--kk-ivory)">Every masterpiece begins with the earth.</h3>
+            </div>
+          </div>
+
+          <!-- Right 4-Stage Interactive Narrative -->
           <div>
-            <div class="kk-craft-stage" id="craft-story-stage"></div>
-            <div class="kk-craft-progress-wrap">
-              <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-gold-light)">Progress</span>
-              <div class="kk-craft-progress-track">
-                <div class="kk-craft-progress-fill" id="craft-story-fill"></div>
+            <div class="kk-birth-cards" id="birth-cards">
+              <button type="button" class="kk-birth-card active" data-bcard="0" aria-pressed="true">
+                <span class="kk-birth-card-eyebrow">Stage 01 · Earth</span>
+                <span class="kk-birth-card-title">Every masterpiece begins with the earth.</span>
+                <span class="kk-birth-card-desc">Alluvial river-bank clay is soaked, foot-kneaded, and rested beside bowls of natural mineral slip.</span>
+              </button>
+              <button type="button" class="kk-birth-card" data-bcard="1" aria-pressed="false">
+                <span class="kk-birth-card-eyebrow">Stage 02 · The Human Touch</span>
+                <span class="kk-birth-card-title">Shaped by generations of knowledge.</span>
+                <span class="kk-birth-card-desc">Between damp thumb and palm, spinning inertia lifts the vessel wall without factory moulds.</span>
+              </button>
+              <button type="button" class="kk-birth-card" data-bcard="2" aria-pressed="false">
+                <span class="kk-birth-card-eyebrow">Stage 03 · The Details</span>
+                <span class="kk-birth-card-title">Imperfection is its own kind of beauty.</span>
+                <span class="kk-birth-card-desc">Brushed white geru slip bands and river-stone burnishing mark the subtle rhythm of the hand.</span>
+              </button>
+              <button type="button" class="kk-birth-card" data-bcard="3" aria-pressed="false">
+                <span class="kk-birth-card-eyebrow">Stage 04 · The Masterpiece</span>
+                <span class="kk-birth-card-title">From Earth to Art.</span>
+                <span class="kk-birth-card-desc">Cured in low-smoke kilns into a breathable heirloom carrying its village and maker's name.</span>
+              </button>
+            </div>
+
+            <div class="kk-birth-footer-bar">
+              <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:200px">
+                <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-gold-light)">Metamorphosis</span>
+                <div class="kk-craft-progress-track"><div class="kk-craft-progress-fill" id="birth-progress-fill"></div></div>
+                <span id="birth-progress-pct" class="text-price" style="font-size:13px;min-width:36px;text-align:right">0%</span>
               </div>
-              <span id="craft-story-pct" class="text-price" style="font-size:13px;color:var(--kk-ivory);min-width:40px;text-align:right">0%</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <label for="birth-scrubber" style="font-size:11px;color:rgba(216,199,162,0.8)">Scrub:</label>
+                <input id="birth-scrubber" type="range" min="0" max="100" value="5" style="width:120px;accent-color:var(--kk-terracotta)">
+              </div>
             </div>
-            <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
-              <label for="craft-story-scrubber" style="font-size:12px;color:rgba(216,199,162,0.75)">Scrub manually:</label>
-              <input id="craft-story-scrubber" type="range" min="0" max="100" value="12" style="flex:1;accent-color:var(--kk-terracotta)">
-            </div>
-          </div>
-
-          <div class="kk-craft-stage-list" id="craft-story-steps">
-            <button type="button" class="kk-craft-stage-item active" style="text-align:left;color:inherit">
-              <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-gold-light)">01 · Raw Material</span>
-              <strong class="font-display" style="display:block;font-size:24px;margin-top:2px">River Silt &amp; Unbleached Fibre</strong>
-              <span style="font-size:14px;color:rgba(248,245,239,0.76)">Clay is soaked and foot-kneaded; rain-fed cotton warps are sized in rice starch.</span>
-            </button>
-            <button type="button" class="kk-craft-stage-item" style="text-align:left;color:inherit">
-              <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-gold-light)">02 · Wheel &amp; Warp</span>
-              <strong class="font-display" style="display:block;font-size:24px;margin-top:2px">Centring Motion &amp; Tension</strong>
-              <span style="font-size:14px;color:rgba(248,245,239,0.76)">Stone flywheels spin steadily while warp threads align across the pit loom.</span>
-            </button>
-            <button type="button" class="kk-craft-stage-item" style="text-align:left;color:inherit">
-              <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-gold-light)">03 · Hand Shaping</span>
-              <strong class="font-display" style="display:block;font-size:24px;margin-top:2px">Belly, Neck &amp; Shuttle Rhythm</strong>
-              <span style="font-size:14px;color:rgba(248,245,239,0.76)">Thumbs lift the surahi shoulder as wooden shuttles interlace terracotta borders.</span>
-            </button>
-            <button type="button" class="kk-craft-stage-item" style="text-align:left;color:inherit">
-              <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-gold-light)">04 · Ornament &amp; Kiln</span>
-              <strong class="font-display" style="display:block;font-size:24px;margin-top:2px">Geru Slip &amp; Low-Smoke Ember</strong>
-              <span style="font-size:14px;color:rgba(248,245,239,0.76)">White mineral slip rings and natural indigo vats lock colour without synthetics.</span>
-            </button>
-            <button type="button" class="kk-craft-stage-item" style="text-align:left;color:inherit">
-              <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-gold-light)">05 · Studio Provenance</span>
-              <strong class="font-display" style="display:block;font-size:24px;margin-top:2px">Finished Piece Ready for Home</strong>
-              <span style="font-size:14px;color:rgba(248,245,239,0.76)">Inspected by hand and dispatched with its maker's name, town, and care note.</span>
-            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. Craft Atlas -->
-    <section class="kk-section-pad kk-tone-section" data-tone="cream">
+    <!-- 6. Seamless Craft Category Discovery — Eight Traditions. Endless Stories. -->
+    <section class="kk-traditions-section" id="eight-traditions" aria-label="Eight Craft Traditions horizontal gallery">
       <div class="kk-container">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px">
           <div>
-            <p class="text-eyebrow kk-tone-eyebrow">Craft Atlas</p>
-            <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">Eight Crafts, One Shelf</h2>
+            <p class="text-eyebrow" style="color:var(--kk-gold-light)">Craft Atlas · Horizontal Worlds</p>
+            <h2 class="text-h2" style="margin-top:4px;color:var(--kk-ivory)">Eight Traditions. Endless Stories.</h2>
           </div>
-          <a href="shop.html" style="font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">Browse full catalogue</a>
+          <a href="shop.html" class="kk-btn kk-btn-secondary kk-btn-sm" style="border-color:var(--kk-gold-light);color:var(--kk-ivory)">Browse All 24 Pieces →</a>
         </div>
-        <div class="kk-bento" id="home-craft-atlas"></div>
+        <div class="kk-traditions-track" id="traditions-track"></div>
       </div>
     </section>
 
-    <!-- 6. Expanding Workshop Band (SX2) -->
-    <section class="kk-workshop-band kk-tone-section" data-tone="ivory" id="workshop-band">
-      <div class="kk-container" style="margin-bottom:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
-        <div>
-          <p class="text-eyebrow kk-tone-eyebrow">Workshop</p>
-          <h2 class="text-h2 kk-tone-heading" style="margin-top:6px">From the wheel to the table</h2>
-        </div>
-        <span class="kk-tag">Illustrative</span>
-      </div>
-      <div class="kk-workshop-frame" id="workshop-frame">
-        <div class="kk-workshop-arch-inner" id="workshop-arch-inner"></div>
-      </div>
-    </section>
+    <!-- 7. The Living Thread Divider #2 -->
+    <svg class="kk-living-thread-divider" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true" style="background:var(--kk-sandstone)">
+      <path class="kk-living-thread-path" d="M 0 18 C 360 52, 720 4, 1080 38 C 1260 52, 1380 18, 1440 28" fill="none" stroke="#9A4A2B" stroke-width="1.8"/>
+    </svg>
 
-    <!-- 7. Stacking Featured Crafts (SX3) -->
-    <section class="kk-section-pad kk-tone-section" data-tone="cream" id="featured-crafts">
+    <!-- 8. Interactive Artisan Storytelling — Behind Every Creation, A Creator. -->
+    <section class="kk-section-pad kk-creators-section" id="creators-section" style="padding-block:88px">
       <div class="kk-container">
-        <div style="margin-bottom:36px">
-          <p class="text-eyebrow kk-tone-eyebrow">Featured Crafts</p>
-          <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">Three Living Traditions</h2>
-        </div>
-        <div class="kk-stack-list" id="home-featured-stack"></div>
-      </div>
-    </section>
-
-    <!-- 8. Horizontal Featured Collection Gallery -->
-    <section class="kk-hcollect-section" id="featured-collection" aria-label="Curated horizontal gallery">
-      <div class="kk-container">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:28px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px" data-reveal>
           <div>
-            <p class="text-eyebrow" style="color:var(--kk-gold-light)">Museum Gallery</p>
-            <h2 class="text-h2" style="margin-top:6px;color:var(--kk-ivory)">Signature Objects of India</h2>
+            <p class="text-eyebrow">Maker Provenance · Sample Studios</p>
+            <h2 class="text-h2" style="margin-top:6px;color:var(--kk-forest)">Behind Every Creation, A Creator.</h2>
           </div>
-          <a href="shop.html" class="kk-btn kk-btn-secondary" style="border-color:var(--kk-gold-light);color:var(--kk-ivory)">Shop All 24 Pieces →</a>
+          <a href="artisans.html" class="kk-btn kk-btn-secondary kk-magnetic">All 8 Artisan Studios →</a>
         </div>
-        <div class="kk-hcollect-track" id="hc-collection-track"></div>
+
+        <div class="kk-creators-layout">
+          <div class="kk-creator-stage" id="creator-spotlight"></div>
+          <div>
+            <p style="margin:0 0 14px;font-size:15px;color:var(--kk-mist-cream)">Select a workshop below to read their lineage, region, and craft quote. Faceless studio emblems remain in place until real participating artisans sign portrait consent.</p>
+            <div class="kk-creator-list" id="creator-pills"></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 9. Interactive SVG India Regional Craft Discovery -->
-    <section class="kk-section-pad kk-tone-section" data-tone="ivory" id="india-map-section">
+    <!-- 9. Apple-Inspired Featured Product Showcase (Asymmetrical Editorial Layout) -->
+    <section class="kk-section-pad" id="featured-showcase" style="background:var(--kk-ivory);padding-block:96px">
       <div class="kk-container">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:32px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px" data-reveal>
           <div>
-            <p class="text-eyebrow kk-tone-eyebrow">Regional Roots · Interactive Atlas</p>
-            <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">Craft by Region</h2>
+            <p class="text-eyebrow">Curated Editions</p>
+            <h2 class="text-h2" style="margin-top:6px;color:var(--kk-forest)">Signature Pieces from the Shelf</h2>
           </div>
-          <p class="kk-tone-muted" style="margin:0;max-width:440px;font-size:15px">Select any region or state on the map to explore six regional Indian craft belts and studio clusters.</p>
+          <a href="shop.html" style="font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">Explore full catalogue →</a>
+        </div>
+
+        <div id="asym-showcase-mount"></div>
+      </div>
+    </section>
+
+    <!-- 10. Discover India Through Craft — One Country. A Thousand Creative Stories. -->
+    <section class="kk-section-pad" id="india-map-section" style="background:var(--kk-cream);padding-block:96px">
+      <div class="kk-container">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:32px" data-reveal>
+          <div>
+            <p class="text-eyebrow">Regional Atlas</p>
+            <h2 class="text-h2" style="margin-top:6px;color:var(--kk-forest)">One Country. A Thousand Creative Stories.</h2>
+          </div>
+          <p style="margin:0;max-width:440px;font-size:15px;color:var(--kk-mist-cream)">Select any state or pulsing studio cluster on the map to explore six regional Indian craft belts.</p>
         </div>
 
         <div class="kk-map-layout">
@@ -291,127 +313,82 @@
       </div>
     </section>
 
-    <!-- 10. Recently Added -->
-    <section class="kk-section-pad kk-tone-section" data-tone="cream">
+    <!-- 11. Ask Kala Introduction — Meet Kala. Your Personal Craft Guide. -->
+    <section class="kk-section-pad kk-bg-charcoal kk-jali-charcoal" id="ask-kala-intro" style="padding-block:96px">
       <div class="kk-container">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;align-items:center">
           <div>
-            <p class="text-eyebrow kk-tone-eyebrow">Fresh from the studios</p>
-            <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">Recently Added</h2>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px">
-            <button type="button" id="recent-prev" class="kk-icon-btn kk-icon-btn-surface" aria-label="Previous pieces">←</button>
-            <button type="button" id="recent-next" class="kk-icon-btn kk-icon-btn-surface" aria-label="Next pieces">→</button>
-            <a href="shop.html" style="margin-left:8px;font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">View all</a>
-          </div>
-        </div>
-        <div class="kk-carousel-track" id="home-recent-track"></div>
-      </div>
-    </section>
-
-    <!-- 11. The Hands Behind It -->
-    <section class="kk-section-pad kk-tone-section" data-tone="ivory">
-      <div class="kk-container">
-        <div style="display:grid;grid-template-columns:1fr;gap:36px" id="hands-grid">
-          <div>
-            <p class="text-eyebrow kk-tone-eyebrow">Maker Provenance</p>
-            <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">The Hands Behind It</h2>
-            <p style="margin:14px 0 20px;max-width:460px;font-size:16px">
-              Every piece on Tapy store is linked to its workshop. Below are sample studio profiles using illustrative craft crests until real participating artisans sign portrait consent forms.
+            <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px">
+              <svg class="kk-kala-mandala" style="width:76px;height:76px;flex-shrink:0" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" stroke="#B89B63" stroke-width="1.2" stroke-dasharray="4 4"/>
+                <circle cx="60" cy="60" r="36" stroke="#2F7C74" stroke-width="1.6"/>
+                <path d="M60 16 L72 48 L104 60 L72 72 L60 104 L48 72 L16 60 L48 48 Z" stroke="#D8C7A2" stroke-width="1.4"/>
+                <circle cx="60" cy="60" r="8" fill="#B85C38"/>
+              </svg>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.16em;color:#9AD0C8">Ask Kala</span>
+                  <span class="kk-tag kk-tag-ai">Catalogue-Grounded</span>
+                </div>
+                <h2 class="text-h2" style="margin-top:6px;color:var(--kk-ivory)">Meet Kala. Your Personal Craft Guide.</h2>
+              </div>
+            </div>
+            <p style="margin:0 0 20px;font-size:16px;color:rgba(248,245,239,0.82)">
+              Ask Kala in plain words to match traditions, budgets, or gifts directly against our 24 studio pieces—or test simulated visual craft matching with a photo.
             </p>
-            <a href="artisans.html" style="font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">All 8 sample studios →</a>
-          </div>
-          <div id="home-artisans-track" style="display:flex;gap:20px;overflow-x:auto;padding-bottom:10px"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 12. Ask Kala Preview -->
-    <section class="kk-section-pad kk-bg-charcoal kk-jali-charcoal">
-      <div class="kk-container">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px">
-          <div>
-            <div style="display:flex;align-items:center;gap:10px">
-              <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.16em;color:#9AD0C8">Ask Kala</span>
-              <span class="kk-tag kk-tag-ai">Deterministic Guide</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px" id="kala-intro-prompts">
+              <button type="button" class="kk-chip kk-chip-ai" data-kala-sample="Find handmade pottery under ₹1,500">Find handmade pottery under ₹1,500</button>
+              <button type="button" class="kk-chip kk-chip-ai" data-kala-sample="Discover traditional crafts from Rajasthan">Discover traditional crafts from Rajasthan</button>
+              <button type="button" class="kk-chip kk-chip-ai" data-kala-sample="Find a meaningful handmade gift">Find a meaningful handmade gift</button>
+              <button type="button" class="kk-chip kk-chip-ai" data-kala-sample="Explore sustainable home décor">Explore sustainable home décor</button>
             </div>
-            <h2 class="text-h2" style="margin-top:8px;color:var(--kk-ivory)">Describe it. Or show it.</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:12px">
+              <a href="kala.html" class="kk-btn kk-btn-primary kk-magnetic">Open Kala Assistant →</a>
+              <a href="kala.html?mode=visual" class="kk-btn kk-btn-secondary" style="border-color:var(--kk-gold-light);color:var(--kk-ivory)">Visual Craft Search</a>
+            </div>
           </div>
-          <a href="kala.html" class="kk-btn kk-btn-primary kk-magnetic">Open Kala assistant</a>
-        </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px">
-          <div style="border-radius:14px;border:1px solid rgba(248,245,239,0.16);background:#1B1A18;padding:24px">
+          <div style="border-radius:16px;border:1px solid rgba(248,245,239,0.16);background:#1B1A18;padding:24px">
             <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(248,245,239,0.12);padding-bottom:12px">
-              <span style="font-size:14px;color:#9AD0C8">Natural-language query</span>
-              <button type="button" id="kala-demo-next" style="background:none;border:0;color:var(--kk-gold-light);font-size:12px;text-decoration:underline;cursor:pointer">Next sample</button>
+              <span style="font-size:13px;color:#9AD0C8">Live Deterministic Match</span>
+              <span class="kk-tag" style="color:var(--kk-charcoal)">Sample Output</span>
             </div>
-            <p id="kala-demo-query" class="font-display" style="margin:18px 0 14px;padding:14px;border-radius:10px;border:1px solid rgba(248,245,239,0.15);background:var(--kk-charcoal);font-size:24px"></p>
-            <div id="kala-demo-chips" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px"></div>
+            <p id="kala-demo-query" class="font-display" style="margin:16px 0 12px;padding:12px 14px;border-radius:10px;border:1px solid rgba(248,245,239,0.15);background:var(--kk-charcoal);font-size:22px;color:var(--kk-ivory)"></p>
+            <div id="kala-demo-chips" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px"></div>
             <div id="kala-demo-results" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px"></div>
           </div>
-
-          <div style="border-radius:14px;border:1px dashed rgba(248,245,239,0.28);background:#1D1C1A;padding:24px;display:flex;flex-direction:column;justify-content:space-between">
-            <div>
-              <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:#9AD0C8">Visual Craft Search (Simulated)</span>
-              <h3 class="font-display" style="margin:10px 0 0;font-size:32px;color:var(--kk-ivory)">Have a photo of a vessel, weave, or lamp?</h3>
-              <p style="margin:12px 0 0;font-size:15px;color:rgba(248,245,239,0.82)">
-                Upload a photograph (JPG, PNG, WEBP up to 5 MB). Kala previews detected colour, material, and form tags locally in browser memory—editable before matching catalogue pieces.
-              </p>
-            </div>
-            <div style="margin:24px 0;padding:28px 18px;border-radius:12px;border:1px solid rgba(248,245,239,0.15);background:var(--kk-charcoal);text-align:center">
-              <p style="margin:0 0 14px;font-weight:600">Drop a craft photograph to test visual matching</p>
-              <a href="kala.html?mode=visual" class="kk-btn kk-btn-secondary" style="border-color:var(--kk-gold-light);color:var(--kk-ivory)">Try visual search →</a>
-            </div>
-            <p style="margin:0;font-size:12px;color:rgba(248,245,239,0.68)">Honest intelligence: Kala uses deterministic catalogue filters (not an external LLM) and clearly labels sample output.</p>
-          </div>
         </div>
       </div>
     </section>
 
-    <!-- 13. The Thread (with SX9 Chapter Indicator) -->
-    <section class="kk-section-pad kk-tone-section" data-tone="cream" id="thread-section">
-      <div class="kk-container">
-        <p class="text-eyebrow kk-tone-eyebrow">The Thread</p>
-        <h2 class="text-h2 kk-tone-heading" style="margin:8px 0 24px">Earth. Hand. Home.</h2>
-        <nav id="thread-chapter-nav" class="kk-chapter-indicator" aria-label="Story chapters">
-          <button type="button" class="kk-chapter-pill active" data-chapter-target="earth">01 Earth</button>
-          <span aria-hidden="true">·</span>
-          <button type="button" class="kk-chapter-pill" data-chapter-target="hand">02 Hand</button>
-          <span aria-hidden="true">·</span>
-          <button type="button" class="kk-chapter-pill" data-chapter-target="home">03 Home</button>
-        </nav>
-        <div id="home-thread-chapters" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px"></div>
-      </div>
-    </section>
-
-    <!-- 14. In Their Words (SX6 shifts to forest) -->
-    <section class="kk-section-pad kk-tone-section" data-tone="forest">
-      <div class="kk-container">
-        <div style="max-width:680px;margin:0 auto;padding:48px 0;border-top:1px solid rgba(216,199,162,0.28);border-bottom:1px solid rgba(216,199,162,0.28);text-align:center">
-          <p class="text-eyebrow kk-tone-eyebrow">In Their Words</p>
-          <h2 class="font-display kk-tone-heading" style="margin:18px 0 0;font-style:italic;font-size:clamp(28px,3.2vw,40px)">
-            Reviews from customers and artisans appear here.
-          </h2>
-          <p class="kk-tone-muted" style="margin:14px auto 22px;max-width:500px;font-size:15px">
-            We publish only verified customer reviews and consenting artisan reflections—no invented ratings or unverified testimonials.
-          </p>
-          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
-            <a href="shop.html" class="kk-btn kk-btn-secondary kk-btn-sm">Explore pieces</a>
-            <a href="sell.html" class="kk-btn kk-btn-ghost kk-btn-sm">Partner as an artisan</a>
-          </div>
+    <!-- 12. Cinematic Homepage Finale — Not Mass Produced. Made With Meaning. -->
+    <section class="kk-finale-band" id="homepage-finale">
+      <img src="assets/images/story/finale-crafts.jpg" alt="Curated collection of Indian terracotta, handloom cotton, dhokra brass, inlaid rosewood, and bamboo lantern on a warm workshop table" class="kk-finale-bg" width="1600" height="900" loading="eager">
+      <div class="kk-finale-scrim" aria-hidden="true"></div>
+      <div class="kk-container" style="position:relative;z-index:3;text-align:center;max-width:780px" data-reveal>
+        <span class="kk-tag" style="background:rgba(248,245,239,0.14);color:var(--kk-gold-light);border-color:rgba(216,199,162,0.35);margin-bottom:16px">Illustrative Studio Composition</span>
+        <h2 class="kk-hero-ea-title" style="color:var(--kk-ivory);font-size:clamp(42px,6.4vw,88px)">
+          Not Mass Produced.
+          <span class="font-display" style="display:block;font-style:italic;color:var(--kk-gold-light)">Made With Meaning.</span>
+        </h2>
+        <p style="margin:20px auto 30px;max-width:520px;font-size:18px;color:rgba(248,245,239,0.88)">
+          Celebrate the hands, traditions and stories behind every creation.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px">
+          <a href="shop.html" class="kk-btn kk-btn-primary kk-btn-lg kk-magnetic">Explore Tapy Store</a>
+          <a href="sell.html" class="kk-btn kk-btn-secondary kk-btn-lg" style="border-color:var(--kk-gold-light);color:var(--kk-ivory)">Partner as a Maker</a>
         </div>
       </div>
     </section>
 
-    <!-- 15. Letters from the Workshop -->
-    <section class="kk-bg-forest kk-jali-forest" style="padding:72px 0;color:var(--kk-ivory)">
+    <!-- 13. Workshop Dispatches (Preserved Newsletter) -->
+    <section class="kk-bg-forest kk-jali-forest" style="padding:56px 0;color:var(--kk-ivory);border-bottom:1px solid rgba(216,199,162,0.18)">
       <div class="kk-container" style="max-width:660px;text-align:center">
         <p style="margin:0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.16em;color:var(--kk-gold-light)">Studio Dispatches</p>
         <h2 class="text-h2" style="margin-top:8px;color:var(--kk-ivory)">Letters from the Workshop</h2>
-        <p style="margin:12px 0 28px;color:rgba(216,199,162,0.9)">Seasonal studio visits, craft notes, and newly onboarded makers—sent thoughtfully.</p>
+        <p style="margin:10px 0 22px;color:rgba(216,199,162,0.9)">Seasonal studio visits, craft notes, and newly onboarded makers—sent thoughtfully.</p>
 
-        <form id="newsletter-form" style="text-align:left;display:flex;flex-direction:column;gap:14px" novalidate>
+        <form id="newsletter-form" style="text-align:left;display:flex;flex-direction:column;gap:12px" novalidate>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
             <label for="newsletter-email" class="sr-only">Email address</label>
             <input id="newsletter-email" type="email" class="kk-input" style="flex:1;min-width:220px" placeholder="you@example.com">
@@ -427,20 +404,13 @@
     </section>
   </main>
 
-  <style>
-    @media (min-width: 1024px) {
-      #hero-mobile-arch { display: none !important; }
-      #hero-desktop-arch { display: block !important; }
-      #hands-grid { grid-template-columns: 4fr 8fr !important; align-items: start; }
-    }
-  </style>
-
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      const { CRAFTS, PRODUCTS, ARTISANS, REGIONS, THREAD_CHAPTERS, HERO_UNIVERSES } = window.TapyData;
+      const { CRAFTS, PRODUCTS, ARTISANS, REGIONS } = window.TapyData;
       const { formatPaise, renderProductCardHTML, wireProductCardEvents, pic } = window.TapyApp;
+      const { parseSearchIntent, matchProductsWithIntent } = window.TapyAI;
 
-      // 1. Brief Session-Gated Intro Curtain
+      // 1. Cinematic Opening Sequence (2.4s, Skippable, Session-Gated)
       (function initIntro() {
         const curtain = document.getElementById("tapy-intro");
         const skipBtn = document.getElementById("intro-skip-btn");
@@ -453,11 +423,9 @@
           document.documentElement.classList.remove("kk-intro-locking");
           if (curtain) {
             curtain.classList.add("is-leaving");
-            setTimeout(() => { curtain.remove(); }, 650);
+            setTimeout(() => curtain.remove(), 650);
           }
-          if (window.TapyMotion && window.TapyMotion.getLenis && window.TapyMotion.getLenis()) {
-            try { window.TapyMotion.getLenis().start(); } catch {}
-          }
+          if (window.TapyMotion && window.TapyMotion.startLenis) window.TapyMotion.startLenis();
         }
 
         if (!curtain || reduce || seen || !window.gsap) {
@@ -475,69 +443,27 @@
           }
         });
 
-        const tl = window.gsap.timeline({
-          onComplete: () => finishIntro()
-        });
-        tl.to(["#intro-ring-1", "#intro-ring-2", "#intro-thread-1", "#intro-thread-2", "#intro-vessel"], {
-          strokeDashoffset: 0,
-          duration: 1.15,
-          stagger: 0.1,
-          ease: "power2.inOut"
-        })
-          .to("#intro-wordmark", { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, "-=0.55")
-          .to("#intro-tagline", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, "-=0.3")
-          .to({}, { duration: 0.55 });
+        window.gsap.timeline({ onComplete: finishIntro })
+          .to(["#intro-t1", "#intro-t2", "#intro-mandala-outer", "#intro-lotus", "#intro-arch"], {
+            strokeDashoffset: 0,
+            duration: 1.05,
+            stagger: 0.08,
+            ease: "power2.inOut"
+          })
+          .to("#intro-wordmark", { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.45")
+          .to("#intro-tagline", { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, "-=0.28")
+          .to({}, { duration: 0.45 });
       })();
 
-      // 2. Cinematic Hero Universe Switcher
-      let uIdx = 0;
-      const dotsWrap = document.getElementById("hero-universe-dots");
-      const heroEyebrow = document.getElementById("hero-eyebrow");
-      const heroBg = document.getElementById("hero-bg-display");
-      const heroImgD = document.getElementById("hero-img-d");
-      const heroImgM = document.getElementById("hero-img-m");
-      const heroCapTitle = document.getElementById("hero-cap-title");
-      const heroCapSub = document.getElementById("hero-cap-sub");
-      const heroCapM = document.getElementById("hero-cap-m");
-      const heroTagD = document.getElementById("hero-tag-d");
-      const heroTagM = document.getElementById("hero-tag-m");
-      const heroLink = document.getElementById("hero-universe-link");
-
-      function renderUniverse(idx) {
-        uIdx = idx;
-        const u = HERO_UNIVERSES[idx];
-        heroEyebrow.textContent = `${u.index} / 0${HERO_UNIVERSES.length} · ${u.subtitle}`;
-        heroBg.textContent = u.name.split(" ")[0];
-        heroCapTitle.textContent = u.name;
-        heroCapSub.textContent = "“" + u.quote + "”";
-        heroCapM.textContent = `${u.name} · ${u.subtitle}`;
-        heroTagD.textContent = u.tagLabel;
-        heroTagM.textContent = u.tagLabel;
-        heroLink.href = `craft.html?slug=${u.craftSlug}`;
-        [heroImgD, heroImgM].forEach((img) => {
-          img.style.opacity = "0.25";
-          setTimeout(() => {
-            img.src = u.image;
-            img.alt = u.imageAlt;
-            img.style.opacity = "1";
-          }, 120);
-        });
-        dotsWrap.querySelectorAll(".kk-hero-dot").forEach((d, i) => {
-          d.classList.toggle("active", i === idx);
-          d.setAttribute("aria-selected", String(i === idx));
-        });
-      }
-
-      dotsWrap.innerHTML = HERO_UNIVERSES.map((u, i) => `
-        <button type="button" class="kk-hero-dot ${i === 0 ? "active" : ""}" role="tab" aria-selected="${i === 0}" data-u="${i}">
-          <span>${u.index}</span><span>${u.name}</span>
-        </button>
-      `).join("");
-      dotsWrap.querySelectorAll("[data-u]").forEach((btn) => {
-        btn.addEventListener("click", () => renderUniverse(Number(btn.getAttribute("data-u"))));
+      // Hero search
+      const heroInp = document.getElementById("hero-search-input");
+      document.getElementById("hero-search-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = heroInp.value.trim() || "brass lamp under ₹3,000";
+        window.location.href = "shop.html?q=" + encodeURIComponent(q);
       });
 
-      // SX5. Velocity marquee items
+      // Marquee
       document.getElementById("craft-marquee-track").innerHTML = CRAFTS.map((c) => `
         <a href="craft.html?slug=${c.slug}" class="kk-marquee-item">
           <span>${c.name}</span>
@@ -545,68 +471,112 @@
         </a>
       `).join("");
 
-      // SX2. Workshop expanding image
-      document.getElementById("workshop-arch-inner").innerHTML =
-        pic("assets/images/craft/pottery-hands.jpg", {
-          alt: "Hands shaping a clay vessel on a spinning pottery wheel",
-          sizes: "100vw",
-          eager: true
-        }) +
-        '<div id="workshop-arch-mask" class="kk-workshop-arch-mask" aria-hidden="true"></div>';
+      // Eight Traditions Horizontal Gallery
+      document.getElementById("traditions-track").innerHTML = CRAFTS.map((c, idx) => `
+        <article class="kk-tradition-panel ${idx === 0 ? "is-active" : ""}">
+          <div class="kk-tradition-media">
+            <a href="craft.html?slug=${c.slug}">
+              ${pic(c.image, { alt: c.imageAlt, sizes: "(min-width:1024px) 440px, 84vw", eager: idx < 3 })}
+            </a>
+            <span class="kk-tag" style="position:absolute;top:12px;left:12px;color:var(--kk-charcoal)">${c.tagLabel || "Illustrative"}</span>
+          </div>
+          <div style="padding:20px 22px;display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-gold-light)">0${idx + 1} / 08 · ${c.subCrafts[0]}</span>
+            <h3 class="font-display" style="margin:0;font-size:30px;line-height:1.1;color:var(--kk-ivory)">${c.name}</h3>
+            <p style="margin:0;font-size:14px;color:rgba(248,245,239,0.8)">${c.shortNote}</p>
+            <div style="margin-top:auto;padding-top:10px">
+              <a href="craft.html?slug=${c.slug}" class="kk-btn kk-btn-sm kk-btn-primary">Explore ${c.name} →</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
 
-      // SX3. Stacking featured crafts
-      const featuredSlugs = ["pottery-terracotta", "handloom-textiles", "lacquer-toys"];
-      document.getElementById("home-featured-stack").innerHTML = featuredSlugs.map((slug, idx) => {
-        const c = CRAFTS.find((item) => item.slug === slug);
-        return `
-          <article class="kk-stack-card">
-            <div class="kk-stack-dim" aria-hidden="true"></div>
-            <div style="position:relative;z-index:2">
-              <span class="kk-tag">${c.tagLabel || "Illustrative"}</span>
-              <p class="text-eyebrow" style="margin-top:14px">0${idx + 1} · Featured Tradition</p>
-              <h3 class="text-h2" style="margin:8px 0 14px;color:var(--kk-forest)">${c.name}</h3>
-              <p style="margin:0 0 18px;font-size:17px;max-width:480px">${c.story[0]}</p>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px">
-                ${c.subCrafts.map((sc) => `<span class="kk-chip">${sc}</span>`).join("")}
+      // Interactive Artisan Storytelling — Behind Every Creation, A Creator.
+      const spotlightEl = document.getElementById("creator-spotlight");
+      const pillsEl = document.getElementById("creator-pills");
+      let activeArtisanIdx = 0;
+
+      function renderCreator(idx) {
+        activeArtisanIdx = idx;
+        const a = ARTISANS[idx];
+        const studioImg = (PRODUCTS.find((p) => p.artisanId === a.id) || PRODUCTS[0]).images[0];
+        spotlightEl.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;align-items:center">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="kk-arch kk-arch-3-4" style="position:relative;border:1px solid var(--kk-linen)">
+                <img src="${a.portrait}" alt="${a.portraitAlt}" style="width:100%;height:100%;object-fit:cover">
+                <span class="kk-tag" style="position:absolute;top:10px;left:10px;font-size:9px">Demo profile</span>
               </div>
-              <a href="craft.html?slug=${c.slug}" class="kk-btn kk-btn-primary kk-magnetic">Explore ${c.name} →</a>
+              <div class="kk-arch kk-arch-3-4" style="position:relative;border:1px solid var(--kk-linen);margin-top:20px">
+                ${pic(studioImg, { alt: a.craft + " studio piece", sizes: "200px", style: "width:100%;height:100%;object-fit:cover" })}
+                <span class="kk-tag" style="position:absolute;top:10px;left:10px;font-size:9px">Illustrative</span>
+              </div>
             </div>
-            <div class="kk-arch kk-arch-3-4" style="position:relative;z-index:2;max-width:400px;width:100%;margin-inline:auto;border:1px solid var(--kk-linen)">
-              ${pic(c.image, { alt: c.imageAlt, sizes: "(min-width:1024px) 36vw, 86vw", style: "width:100%;height:100%;object-fit:cover" })}
+            <div>
+              <span class="text-eyebrow">${a.craft} · ${a.town}, ${a.state}</span>
+              <h3 class="font-display" style="margin:6px 0 10px;font-size:34px;line-height:1.08;color:var(--kk-forest)">${a.name}</h3>
+              <p class="font-display" style="margin:0 0 14px;font-style:italic;font-size:21px;color:var(--kk-terracotta-deep)">“${a.quote}”</p>
+              <p style="margin:0 0 18px;font-size:15px;color:var(--kk-charcoal)">${a.story[1] || a.story[0]}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px">
+                <a href="artisan-profile.html?slug=${a.slug}" class="kk-btn kk-btn-primary kk-btn-sm">Read Studio Story</a>
+                <a href="store.html?slug=${a.storeSlug}" class="kk-btn kk-btn-secondary kk-btn-sm">Visit Storefront</a>
+              </div>
             </div>
-          </article>
+          </div>
         `;
-      }).join("");
-
-      // Horizontal Featured Collection
-      const signatureIds = ["prod-01", "prod-04", "prod-10", "prod-07", "prod-16", "prod-22"];
-      const hcTrack = document.getElementById("hc-collection-track");
-      hcTrack.innerHTML = signatureIds.map((id) => {
-        const p = PRODUCTS.find((item) => item.id === id);
-        return `
-          <article class="kk-hcollect-panel">
-            <div class="kk-hcollect-media">
-              <a href="product.html?slug=${encodeURIComponent(p.slug)}">
-                ${pic(p.images[0], { alt: p.name, sizes: "(min-width:1024px) 440px, 82vw" })}
-              </a>
-              <span class="kk-tag" style="position:absolute;top:12px;left:12px;color:var(--kk-charcoal)">Illustrative</span>
+        pillsEl.innerHTML = ARTISANS.map((item, i) => `
+          <button type="button" class="kk-creator-pill ${i === idx ? "active" : ""}" data-creator="${i}">
+            <img src="${item.portrait}" alt="" style="width:44px;height:54px;object-fit:cover;border-radius:8px;flex-shrink:0">
+            <div style="min-width:0">
+              <strong style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</strong>
+              <span class="kk-cp-meta" style="font-size:11px;color:var(--kk-mist)">${item.town} · ${item.craft}</span>
             </div>
-            <div style="padding:22px;display:flex;flex-direction:column;gap:8px;flex:1">
-              <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-gold-light)">${p.artisanName} · ${p.artisanTown}</span>
-              <a href="product.html?slug=${encodeURIComponent(p.slug)}" class="font-display" style="font-size:28px;line-height:1.15;color:var(--kk-ivory)">${p.name}</a>
-              <p style="margin:0;font-size:14px;color:rgba(248,245,239,0.78)">${p.description}</p>
-              <div style="margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center">
-                <span class="text-price" style="font-size:20px;color:var(--kk-gold-light)">${formatPaise(p.pricePaise)}</span>
-                <div style="display:flex;gap:8px">
-                  <button type="button" data-qv="${p.id}" class="kk-btn kk-btn-sm" style="background:rgba(248,245,239,0.12);color:var(--kk-ivory)">Quick view</button>
-                  <button type="button" data-add="${p.id}" class="kk-btn kk-btn-sm kk-btn-primary">Add</button>
+          </button>
+        `).join("");
+        pillsEl.querySelectorAll("[data-creator]").forEach((b) => {
+          b.addEventListener("click", () => renderCreator(Number(b.getAttribute("data-creator"))));
+        });
+      }
+      renderCreator(0);
+
+      // Apple-Inspired Asymmetrical Featured Product Showcase
+      const heroProd = PRODUCTS[3]; // Ilkal Pit-Loom Cotton Stole
+      const sideProds = [PRODUCTS[9], PRODUCTS[6], PRODUCTS[21], PRODUCTS[18]]; // Dhokra Lamp, Rosewood Tray, Assam Bamboo Pendant, Tarakasi Filigree Earrings
+      const showcaseMount = document.getElementById("asym-showcase-mount");
+      showcaseMount.innerHTML = `
+        <div class="kk-showcase-asym">
+          <article class="kk-showcase-feature" style="align-self:stretch">
+            <div style="position:relative;aspect-ratio:4/5;background:var(--kk-cream);overflow:hidden">
+              <a href="product.html?slug=${encodeURIComponent(heroProd.slug)}">
+                ${pic(heroProd.images[0], { alt: heroProd.name, sizes: "(min-width:1024px) 32vw, 90vw", style: "width:100%;height:100%;object-fit:cover" })}
+              </a>
+              <span class="kk-tag" style="position:absolute;top:14px;left:14px">Featured Edition · Illustrative</span>
+            </div>
+            <div style="padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+              <div>
+                <p class="text-eyebrow" style="color:var(--kk-loom)">${heroProd.artisanName} · ${heroProd.artisanTown}</p>
+                <a href="product.html?slug=${encodeURIComponent(heroProd.slug)}" class="font-display" style="display:block;margin:8px 0 10px;font-size:34px;line-height:1.08;color:var(--kk-forest)">${heroProd.name}</a>
+                <p style="margin:0;font-size:15px;color:var(--kk-charcoal)">${heroProd.description}</p>
+                <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px">
+                  ${heroProd.materials.map((m) => `<span class="kk-chip">${m}</span>`).join("")}
+                </div>
+              </div>
+              <div>
+                <p class="text-price" style="margin:0 0 12px;font-size:24px;color:var(--kk-forest)">${formatPaise(heroProd.pricePaise)}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:10px">
+                  <button type="button" data-add="${heroProd.id}" class="kk-btn kk-btn-primary kk-magnetic" style="flex:1">Add to bag</button>
+                  <button type="button" data-wish="${heroProd.id}" class="kk-btn kk-btn-secondary" aria-label="Save ${heroProd.name}">Save</button>
                 </div>
               </div>
             </div>
           </article>
-        `;
-      }).join("");
-      wireProductCardEvents(hcTrack);
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+            ${sideProds.map((p) => renderProductCardHTML(p, { showCompare: true })).join("")}
+          </div>
+        </div>
+      `;
+      wireProductCardEvents(showcaseMount);
 
       // Interactive SVG India Regional Map
       const mapMount = document.getElementById("india-map-mount");
@@ -646,9 +616,7 @@
             hoverLabel.textContent = stPath.getAttribute("data-name") + " · " + (REGIONS.find((x) => x.slug === stPath.getAttribute("data-region"))?.name || "");
             stPath.classList.add("is-state-hover");
           });
-          stPath.addEventListener("mouseleave", () => {
-            stPath.classList.remove("is-state-hover");
-          });
+          stPath.addEventListener("mouseleave", () => stPath.classList.remove("is-state-hover"));
           stPath.addEventListener("click", () => {
             const rSlug = stPath.getAttribute("data-region");
             if (rSlug) selectRegion(rSlug);
@@ -676,9 +644,9 @@
         });
 
         regionCard.innerHTML = `
-          <div style="display:grid;grid-template-columns:1fr;gap:20px">
+          <div style="display:grid;grid-template-columns:1fr;gap:18px">
             <div style="display:flex;gap:16px;align-items:center">
-              <div style="width:96px;aspect-ratio:4/5;flex-shrink:0;overflow:hidden;border:1px solid var(--kk-linen);background:var(--kk-cream)">
+              <div style="width:92px;aspect-ratio:4/5;flex-shrink:0;overflow:hidden;border:1px solid var(--kk-linen);background:var(--kk-cream)">
                 ${pic(r.image, { alt: r.imageAlt, sizes: "120px", style: "width:100%;height:100%;object-fit:cover" })}
               </div>
               <div>
@@ -710,98 +678,28 @@
       }
       selectRegion(activeRegionSlug);
 
-      // Hero rotating search placeholder
-      const examples = [
-        "a brass lamp for a reading corner under ₹3,000",
-        "a handloom cotton stole gift for my mother under ₹2,000",
-        "terracotta water jug shaped in Kutch",
-        "Channapatna wooden toys dyed with turmeric lac"
-      ];
-      let exIdx = 0;
-      const heroInp = document.getElementById("hero-search-input");
-      setInterval(() => {
-        exIdx = (exIdx + 1) % examples.length;
-        heroInp.placeholder = examples[exIdx];
-      }, 4000);
-      document.getElementById("hero-search-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const q = heroInp.value.trim() || examples[exIdx];
-        window.location.href = "shop.html?q=" + encodeURIComponent(q);
-      });
-
-      // Craft Atlas
-      document.getElementById("home-craft-atlas").innerHTML = CRAFTS.map((c) => `
-        <a href="craft.html?slug=${c.slug}" class="kk-bento-tile">
-          ${pic(c.image, { alt: c.imageAlt, sizes: "(min-width:1024px) 25vw, 48vw" })}
-          <div class="kk-bento-scrim" aria-hidden="true"></div>
-          <div class="kk-bento-content">
-            <span class="kk-tag">${c.tagLabel || "Illustrative"}</span>
-            <h3 class="font-display" style="margin:8px 0 0;font-size:30px;font-weight:500;line-height:1.1;color:var(--kk-forest)">${c.name}</h3>
-            <span class="kk-bento-line"></span>
-          </div>
-        </a>
-      `).join("");
-
-      // Recently Added
-      const recentTrack = document.getElementById("home-recent-track");
-      recentTrack.innerHTML = PRODUCTS.slice(0, 8).map((p) => `<div class="kk-carousel-slide">${renderProductCardHTML(p)}</div>`).join("");
-      wireProductCardEvents(recentTrack);
-      document.getElementById("recent-prev").addEventListener("click", () => recentTrack.scrollBy({ left: -320, behavior: "smooth" }));
-      document.getElementById("recent-next").addEventListener("click", () => recentTrack.scrollBy({ left: 320, behavior: "smooth" }));
-
-      // The Hands Behind It
-      document.getElementById("home-artisans-track").innerHTML = ARTISANS.map((a) => `
-        <a href="artisan-profile.html?slug=${a.slug}" style="flex:0 0 260px;display:block">
-          <div class="kk-arch kk-arch-3-4" style="position:relative;border:1px solid var(--kk-linen)">
-            <img src="${a.portrait}" alt="${a.portraitAlt}" width="600" height="800" loading="lazy" style="width:100%;height:100%;object-fit:cover">
-            <span class="kk-tag" style="position:absolute;top:12px;left:12px">Demo profile</span>
-          </div>
-          <p style="margin:12px 0 0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--kk-mist-cream)">${a.craft} · ${a.town}</p>
-          <h3 class="font-display" style="margin:4px 0 0;font-size:26px;color:var(--kk-forest)">${a.name}</h3>
-          <p class="font-display" style="margin:6px 0 0;font-style:italic;font-size:18px;color:var(--kk-charcoal)">“${a.quote}”</p>
-        </a>
-      `).join("");
-
-      // Ask Kala preview demo
-      const scenarios = [
-        { query: "Show me handmade gifts for my mother under ₹1,500.", chips: ["Gift intent", "Under ₹1,500", "Handmade textiles"], ids: ["prod-05", "prod-20", "prod-18"] },
-        { query: "A brass lamp for a reading corner under ₹3,000.", chips: ["Metalwork", "Brass & lighting", "Under ₹3,000"], ids: ["prod-10", "prod-12", "prod-22"] }
-      ];
-      let scIdx = 0;
-      function renderKalaScenario() {
-        const sc = scenarios[scIdx];
-        document.getElementById("kala-demo-query").textContent = "“" + sc.query + "”";
+      // Ask Kala Interactive Intro Prompts
+      function renderKalaSample(queryText) {
+        const intent = parseSearchIntent(queryText);
+        const { results } = matchProductsWithIntent(intent);
+        const top = results.slice(0, 3);
+        document.getElementById("kala-demo-query").textContent = "“" + queryText + "”";
         document.getElementById("kala-demo-chips").innerHTML =
           `<span style="font-size:12px;text-transform:uppercase;color:var(--kk-gold-light)">Interpreted as:</span>` +
-          sc.chips.map((c) => `<span class="kk-chip kk-chip-ai" style="min-height:30px;font-size:12px">${c}</span>`).join("");
-        document.getElementById("kala-demo-results").innerHTML = sc.ids.map((id) => {
-          const p = PRODUCTS.find((item) => item.id === id);
-          return `
-            <a href="product.html?slug=${encodeURIComponent(p.slug)}" style="display:block;border-radius:10px;border:1px solid rgba(248,245,239,0.16);background:var(--kk-charcoal);padding:10px">
-              <img src="${p.images[0]}" alt="${p.name}" style="width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--kk-cream)">
-              <div style="margin-top:8px;font-size:11px;text-transform:uppercase;color:var(--kk-gold-light)">${p.artisanName}</div>
-              <div class="font-display" style="font-size:18px;color:var(--kk-ivory)">${p.name}</div>
-              <div class="text-price" style="font-size:14px">${formatPaise(p.pricePaise)}</div>
-            </a>
-          `;
-        }).join("");
+          (intent.chips.length ? intent.chips : [{ label: "Catalogue Match" }]).map((c) => `<span class="kk-chip kk-chip-ai" style="min-height:30px;font-size:12px">${c.label}</span>`).join("");
+        document.getElementById("kala-demo-results").innerHTML = top.map((p) => `
+          <a href="product.html?slug=${encodeURIComponent(p.slug)}" style="display:block;border-radius:10px;border:1px solid rgba(248,245,239,0.16);background:var(--kk-charcoal);padding:10px">
+            <img src="${p.images[0]}" alt="${p.name}" style="width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--kk-cream)">
+            <div style="margin-top:8px;font-size:11px;text-transform:uppercase;color:var(--kk-gold-light)">${p.artisanName}</div>
+            <div class="font-display" style="font-size:18px;color:var(--kk-ivory)">${p.name}</div>
+            <div class="text-price" style="font-size:14px">${formatPaise(p.pricePaise)}</div>
+          </a>
+        `).join("");
       }
-      renderKalaScenario();
-      document.getElementById("kala-demo-next").addEventListener("click", () => { scIdx = (scIdx + 1) % scenarios.length; renderKalaScenario(); });
-      setInterval(() => { scIdx = (scIdx + 1) % scenarios.length; renderKalaScenario(); }, 6000);
-
-      // The Thread chapters
-      document.getElementById("home-thread-chapters").innerHTML = THREAD_CHAPTERS.map((ch) => `
-        <article id="thread-ch-${ch.id}" class="kk-thread-chapter" data-chapter-id="${ch.id}" style="border-left:2px solid var(--kk-terracotta-deep);padding-left:20px">
-          <div class="kk-arch kk-arch-4-5" style="position:relative;margin-bottom:18px;border:1px solid var(--kk-linen);max-width:300px">
-            ${pic(ch.image, { alt: ch.imageAlt, sizes: "(min-width:1024px) 22vw, 80vw", eager: true, style: "width:100%;height:100%;object-fit:cover" })}
-            <span class="kk-tag" style="position:absolute;top:12px;left:12px">${ch.tagLabel || "Illustrative"}</span>
-          </div>
-          <p class="text-eyebrow kk-tone-eyebrow">${ch.chapter}</p>
-          <h3 class="font-display kk-tone-heading" style="margin:6px 0 8px;font-size:28px">${ch.title}</h3>
-          <p style="margin:0;font-size:16px">${ch.summary}</p>
-        </article>
-      `).join("");
+      renderKalaSample("Find handmade pottery under ₹1,500");
+      document.querySelectorAll("[data-kala-sample]").forEach((btn) => {
+        btn.addEventListener("click", () => renderKalaSample(btn.getAttribute("data-kala-sample")));
+      });
 
       // Newsletter
       document.getElementById("newsletter-form").addEventListener("submit", (e) => {

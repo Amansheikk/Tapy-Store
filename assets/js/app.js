@@ -913,7 +913,7 @@
               </div>
             </div>
           </div>
-          <div class="kk-footer-watermark" aria-hidden="true">Tapy store</div>
+          <div class="kk-footer-watermark" aria-hidden="true">TAPY STORE</div>
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid rgba(216,199,162,0.18);padding-top:20px;font-size:13px;color:rgba(216,199,162,0.82)">
             <span>VTU Community Project · Local Artisan and Handicraft Marketplace</span>
             <span>Demo listings &amp; illustrative craft assets clearly labelled throughout.</span>

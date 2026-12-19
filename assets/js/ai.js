@@ -32,6 +32,7 @@
       if (
         q.includes(region.name.toLowerCase()) ||
         q.includes(short) ||
+        (region.slug === "north-india" && (q.includes("rajasthan") || q.includes("jaipur") || q.includes("moradabad") || q.includes("saharanpur"))) ||
         (region.slug === "west-india" && (q.includes("kutch") || q.includes("gujarat") || q.includes("bhuj"))) ||
         (region.slug === "south-india" && (q.includes("karnataka") || q.includes("mysuru") || q.includes("ilkal") || q.includes("channapatna"))) ||
         (region.slug === "east-india" && (q.includes("odisha") || q.includes("cuttack") || q.includes("raghurajpur") || q.includes("mithila"))) ||
