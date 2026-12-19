@@ -61,10 +61,14 @@
 html {
   background-color: var(--kk-ivory);
   color: var(--kk-charcoal);
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   width: 100%;
   max-width: 100vw;
   overflow-x: clip;
+}
+html.lenis,
+html.lenis body {
+  scroll-behavior: auto !important;
 }
 
 body {

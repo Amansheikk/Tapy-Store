@@ -29,11 +29,13 @@
     lenis = new window.Lenis({
       lerp: 0.085,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.35,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.4,
+      anchors: { offset: -84 },
       autoRaf: false,
       respectReducedMotion: true
     });
+    window.lenis = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
     lenisTickerFn = (time) => {
@@ -709,7 +711,10 @@
     });
 
     const refresh = () => {
-      try { ScrollTrigger.refresh(); } catch {}
+      try {
+        if (lenis) lenis.resize();
+        ScrollTrigger.refresh();
+      } catch {}
     };
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(refresh);
@@ -730,10 +735,18 @@
   window.addEventListener("pagehide", killAll);
   window.addEventListener("beforeunload", killAll);
 
+  document.addEventListener("DOMContentLoaded", () => {
+    if (document.body && document.body.dataset.shell === "none") {
+      initAll();
+    }
+  });
+
   window.TapyMotion = {
     init: initAll,
     destroy: killAll,
     getLenis: () => lenis,
+    stopLenis: () => { if (lenis) try { lenis.stop(); } catch {} },
+    startLenis: () => { if (lenis) try { lenis.start(); } catch {} },
     flipContainer
   };
 })();

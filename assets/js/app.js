@@ -497,13 +497,13 @@
     const holder = document.createElement("div");
     holder.innerHTML = `
       <div class="kk-modal" id="kk-qv-modal" role="dialog" aria-modal="true" aria-label="Quick view product">
-        <div class="kk-modal-dialog" id="kk-qv-dialog"></div>
+        <div class="kk-modal-dialog" id="kk-qv-dialog" data-lenis-prevent></div>
       </div>
       <div class="kk-modal" id="kk-compare-modal" role="dialog" aria-modal="true" aria-label="Compare handmade pieces">
-        <div class="kk-modal-dialog" id="kk-compare-dialog" style="max-width:960px"></div>
+        <div class="kk-modal-dialog" id="kk-compare-dialog" data-lenis-prevent style="max-width:960px"></div>
       </div>
       <div class="kk-modal" id="kk-confirm-modal" role="dialog" aria-modal="true" aria-label="Confirm action">
-        <div class="kk-modal-dialog" id="kk-confirm-dialog" style="max-width:440px"></div>
+        <div class="kk-modal-dialog" id="kk-confirm-dialog" data-lenis-prevent style="max-width:440px"></div>
       </div>
       <div class="kk-compare-bar" id="kk-compare-bar" aria-live="polite"></div>
     `;
@@ -517,6 +517,7 @@
     });
     const backdrop = document.getElementById("kk-backdrop");
     if (backdrop) backdrop.classList.remove("open");
+    if (window.TapyMotion && window.TapyMotion.startLenis) window.TapyMotion.startLenis();
     releaseTrap();
   }
 
@@ -571,6 +572,7 @@
     });
     const backdrop = document.getElementById("kk-backdrop");
     if (backdrop) backdrop.classList.add("open");
+    if (window.TapyMotion && window.TapyMotion.stopLenis) window.TapyMotion.stopLenis();
     modal.classList.add("open");
     engageTrap(dlg);
   }
@@ -641,6 +643,7 @@
     dlg.querySelector("#kk-cmp-close").addEventListener("click", closeGlobalModals);
     const backdrop = document.getElementById("kk-backdrop");
     if (backdrop) backdrop.classList.add("open");
+    if (window.TapyMotion && window.TapyMotion.stopLenis) window.TapyMotion.stopLenis();
     modal.classList.add("open");
     engageTrap(dlg);
   }
@@ -664,6 +667,7 @@
     });
     const backdrop = document.getElementById("kk-backdrop");
     if (backdrop) backdrop.classList.add("open");
+    if (window.TapyMotion && window.TapyMotion.stopLenis) window.TapyMotion.stopLenis();
     modal.classList.add("open");
     engageTrap(dlg);
   }
@@ -796,10 +800,10 @@
           <h2 class="font-display" style="margin:0;font-size:28px;color:var(--kk-forest)">Your Bag</h2>
           <button type="button" class="kk-icon-btn" id="kk-close-bag" aria-label="Close bag">${ICONS.close}</button>
         </div>
-        <div id="kk-cart-drawer-body" style="flex:1;overflow-y:auto;padding:24px"></div>
+        <div id="kk-cart-drawer-body" data-lenis-prevent style="flex:1;overflow-y:auto;padding:24px"></div>
       </aside>
 
-      <aside class="kk-drawer left" id="kk-mobmenu-drawer" role="dialog" aria-modal="true" aria-label="Mobile menu">
+      <aside class="kk-drawer left" id="kk-mobmenu-drawer" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Mobile menu">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--kk-linen)">
           <h2 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">Explore Tapy store</h2>
           <button type="button" class="kk-icon-btn" id="kk-close-mobmenu" aria-label="Close menu">${ICONS.close}</button>
@@ -836,7 +840,7 @@
             <button type="button" class="kk-icon-btn" id="kk-close-kala" style="color:var(--kk-ivory)" aria-label="Close Kala">${ICONS.close}</button>
           </div>
         </div>
-        <div id="kk-kala-messages" aria-live="polite" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px"></div>
+        <div id="kk-kala-messages" data-lenis-prevent aria-live="polite" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px"></div>
         <form id="kk-kala-form" style="display:flex;gap:8px;padding:12px;border-top:1px solid var(--kk-linen);background:var(--kk-surface)">
           <input type="text" id="kk-kala-input" class="kk-input" placeholder="Ask about crafts or budgets..." style="min-height:42px">
           <button type="submit" class="kk-btn kk-btn-primary" style="padding:0 18px">Ask</button>
@@ -987,6 +991,7 @@
       closeAll();
       backdrop.classList.add("open");
       searchOverlay.classList.add("open");
+      if (window.TapyMotion && window.TapyMotion.stopLenis) window.TapyMotion.stopLenis();
       engageTrap(searchOverlay);
     };
     document.getElementById("kk-open-search-d").addEventListener("click", openSearch);
@@ -1004,6 +1009,7 @@
       renderCartDrawerBody();
       backdrop.classList.add("open");
       cartDrawer.classList.add("open");
+      if (window.TapyMotion && window.TapyMotion.stopLenis) window.TapyMotion.stopLenis();
       engageTrap(cartDrawer);
     });
     document.getElementById("kk-close-bag").addEventListener("click", closeAll);
@@ -1012,6 +1018,7 @@
       closeAll();
       backdrop.classList.add("open");
       mobDrawer.classList.add("open");
+      if (window.TapyMotion && window.TapyMotion.stopLenis) window.TapyMotion.stopLenis();
       engageTrap(mobDrawer);
     });
     document.getElementById("kk-close-mobmenu").addEventListener("click", closeAll);
