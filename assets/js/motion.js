@@ -1,7 +1,13 @@
 (function () {
+  "use strict";
+
   const prefersReduced = () =>
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isFinePointer = () =>
+    window.matchMedia && window.matchMedia("(pointer: fine)").matches;
 
+  let lenis = null;
+  let lenisTickerFn = null;
   let triggers = [];
   let timelines = [];
   let observers = [];
@@ -10,6 +16,55 @@
   let scrollFallbackHandler = null;
   let resizeTimer = null;
   let gsapContext = null;
+  let craftEngine = null;
+
+  function initLenis() {
+    if (lenis || prefersReduced() || !window.Lenis || !window.gsap || !window.ScrollTrigger) {
+      return lenis;
+    }
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    gsap.registerPlugin(ScrollTrigger);
+
+    lenis = new window.Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.35,
+      autoRaf: false,
+      respectReducedMotion: true
+    });
+
+    lenis.on("scroll", ScrollTrigger.update);
+    lenisTickerFn = (time) => {
+      if (lenis) lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(lenisTickerFn);
+    gsap.ticker.lagSmoothing(0);
+
+    document.querySelectorAll("[data-scroll]").forEach((btn) => {
+      if (btn.dataset.lenisWired) return;
+      btn.dataset.lenisWired = "1";
+      btn.addEventListener("click", (e) => {
+        const sel = btn.getAttribute("data-scroll");
+        if (!sel) return;
+        const target = document.querySelector(sel);
+        if (!target) return;
+        e.preventDefault();
+        if (lenis) {
+          lenis.scrollTo(target, {
+            offset: -76,
+            duration: 1.25,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+          });
+        } else {
+          target.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    });
+
+    return lenis;
+  }
 
   function killAll() {
     if (gsapContext) {
@@ -34,9 +89,12 @@
       window.removeEventListener("scroll", scrollFallbackHandler);
       scrollFallbackHandler = null;
     }
+    if (craftEngine) {
+      craftEngine.destroy();
+      craftEngine = null;
+    }
   }
 
-  // SX1: CSS scroll-driven animation primary; passive scroll fallback only when unsupported
   function initSX1ThreadProgress() {
     if (prefersReduced()) return;
     if (CSS && CSS.supports && CSS.supports("animation-timeline: scroll()")) return;
@@ -59,8 +117,7 @@
     update();
   }
 
-  // SX2: Expanding workshop image (scrubbed transform inside overflow-hidden wrapper)
-  function initSX2WorkshopExpand(gsap, ScrollTrigger) {
+  function initSX2WorkshopExpand(gsap) {
     const band = document.getElementById("workshop-band");
     const frame = document.getElementById("workshop-frame");
     const mask = document.getElementById("workshop-arch-mask");
@@ -71,26 +128,25 @@
       return;
     }
 
-    const startScale = window.innerWidth >= 1024 ? 0.6 : 0.88;
+    const startScale = window.innerWidth >= 1024 ? 0.72 : 0.92;
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: band,
         start: "top 88%",
-        end: "top 10%",
+        end: "top 15%",
         scrub: true,
         invalidateOnRefresh: true
       }
     });
     tl.fromTo(frame, { scale: startScale }, { scale: 1, ease: "none" }, 0);
     if (mask) {
-      tl.fromTo(mask, { opacity: 1 }, { opacity: 0, ease: "none" }, 0);
+      tl.fromTo(mask, { opacity: 0.85 }, { opacity: 0, ease: "none" }, 0);
     }
     timelines.push(tl);
     if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
   }
 
-  // SX3: Stacking featured crafts (sticky cards + scale 0.94 & 10% dim on covered card)
-  function initSX3StackingCards(gsap, ScrollTrigger) {
+  function initSX3StackingCards(gsap) {
     const cards = Array.from(document.querySelectorAll(".kk-stack-card"));
     if (cards.length < 2) return;
     if (prefersReduced()) {
@@ -121,8 +177,7 @@
     });
   }
 
-  // SX4: Word-fill manifesto
-  function initSX4Manifesto(gsap, ScrollTrigger) {
+  function initSX4Manifesto(gsap) {
     const el = document.getElementById("manifesto-text");
     if (!el) return;
     if (!el.dataset.split) {
@@ -160,17 +215,16 @@
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: el,
-        start: "top 78%",
-        end: "bottom 44%",
+        start: "top 80%",
+        end: "bottom 46%",
         scrub: true
       }
     });
-    tl.fromTo(words, { opacity: 0.25 }, { opacity: 1, stagger: 0.08, ease: "none" });
+    tl.fromTo(words, { opacity: 0.24 }, { opacity: 1, stagger: 0.08, ease: "none" });
     timelines.push(tl);
     if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
   }
 
-  // SX5: Velocity marquee (40px/s base, up to 3x on scroll velocity, 1.2s ease back)
   function initSX5Marquee(gsap, ScrollTrigger) {
     const band = document.getElementById("craft-marquee");
     const track = document.getElementById("craft-marquee-track");
@@ -207,7 +261,7 @@
     marqueeTicker = (time, deltaTime) => {
       if (paused) return;
       const dt = Math.min(0.05, (deltaTime || 16.67) / 1000);
-      x -= 40 * speedState.mult * dt;
+      x -= 42 * speedState.mult * dt;
       if (x <= -halfWidth) x += halfWidth;
       track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
     };
@@ -231,33 +285,14 @@
     triggers.push(st);
   }
 
-  // SX6: Section tone shifts (ivory -> cream -> forest via CSS custom properties)
-  function initSX6ToneShifts(gsap, ScrollTrigger) {
+  function initSX6ToneShifts(gsap) {
     const sections = Array.from(document.querySelectorAll(".kk-tone-section[data-tone]"));
     if (!sections.length) return;
 
     const TONES = {
-      ivory: {
-        bg: "#F8F5EF",
-        fg: "#242321",
-        heading: "#253D35",
-        eyebrow: "#9A4A2B",
-        muted: "#6B6A64"
-      },
-      cream: {
-        bg: "#EFE7DA",
-        fg: "#242321",
-        heading: "#253D35",
-        eyebrow: "#9A4A2B",
-        muted: "#575650"
-      },
-      forest: {
-        bg: "#253D35",
-        fg: "#F8F5EF",
-        heading: "#F8F5EF",
-        eyebrow: "#D8C7A2",
-        muted: "#D8C7A2"
-      }
+      ivory: { bg: "#F8F5EF", fg: "#242321", heading: "#253D35", eyebrow: "#9A4A2B", muted: "#6B6A64" },
+      cream: { bg: "#EFE7DA", fg: "#242321", heading: "#253D35", eyebrow: "#9A4A2B", muted: "#575650" },
+      forest: { bg: "#253D35", fg: "#F8F5EF", heading: "#F8F5EF", eyebrow: "#D8C7A2", muted: "#D8C7A2" }
     };
 
     const applyToneVars = (el, t) => {
@@ -268,31 +303,11 @@
       el.style.setProperty("--kk-section-muted", t.muted);
     };
 
-    if (prefersReduced()) {
+    if (prefersReduced() || window.innerWidth < 768) {
       sections.forEach((sec) => applyToneVars(sec, TONES[sec.dataset.tone] || TONES.ivory));
       return;
     }
 
-    // Mobile (<768px): switch tone at section edges with no scrub
-    if (window.innerWidth < 768) {
-      sections.forEach((sec) => applyToneVars(sec, TONES[sec.dataset.tone] || TONES.ivory));
-      if ("IntersectionObserver" in window) {
-        const obs = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const tone = entry.target.dataset.tone || "ivory";
-            entry.target.classList.toggle("is-forest-tone", tone === "forest");
-            entry.target.classList.toggle("is-cream-tone", tone === "cream");
-            applyToneVars(entry.target, TONES[tone] || TONES.ivory);
-          });
-        }, { threshold: 0.25 });
-        sections.forEach((s) => obs.observe(s));
-        observers.push(obs);
-      }
-      return;
-    }
-
-    // Desktop & tablet (>=768px): scrub CSS custom properties from previous tone -> section tone
     sections.forEach((sec, idx) => {
       const targetKey = sec.dataset.tone || "ivory";
       const prevKey = idx > 0 ? (sections[idx - 1].dataset.tone || "ivory") : targetKey;
@@ -305,12 +320,7 @@
       }
       applyToneVars(sec, fromT);
       const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sec,
-          start: "top 82%",
-          end: "top 28%",
-          scrub: true
-        }
+        scrollTrigger: { trigger: sec, start: "top 82%", end: "top 28%", scrub: true }
       });
       tl.fromTo(
         sec,
@@ -335,9 +345,8 @@
     });
   }
 
-  // SX7: Depth layers (desktop >=1024px only: jali 0.3x + backplate 0.6x)
-  function initSX7DepthLayers(gsap, ScrollTrigger) {
-    const hero = document.querySelector(".kk-hero");
+  function initSX7DepthLayers(gsap) {
+    const hero = document.querySelector(".kk-hero, .kk-hero-cinematic");
     const jali = document.querySelector(".kk-hero-jali");
     const plate = document.getElementById("hero-depth-plate");
     if (!hero || (!jali && !plate)) return;
@@ -357,7 +366,7 @@
     }
     if (plate) {
       const t2 = gsap.to(plate, {
-        y: -144,
+        y: -120,
         ease: "none",
         scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true }
       });
@@ -365,8 +374,7 @@
     }
   }
 
-  // SX8: Pinned making timeline (product page, 1024px+)
-  function initSX8MakingTimeline(gsap, ScrollTrigger) {
+  function initSX8MakingTimeline(gsap) {
     const section = document.getElementById("making-section");
     const wrap = document.getElementById("making-timeline");
     const threadFill = document.getElementById("making-thread-fill");
@@ -386,7 +394,6 @@
       return;
     }
 
-    // Mobile (<1024px): reveal each stacked step on entry
     if (window.innerWidth < 1024) {
       if ("IntersectionObserver" in window) {
         const obs = new IntersectionObserver((entries) => {
@@ -402,7 +409,6 @@
       return;
     }
 
-    // Desktop (>=1024px): pin section while 4 steps advance & gold thread fills
     setActiveStep(0);
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -425,7 +431,6 @@
     if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
   }
 
-  // SX9: Sticky chapter indicator in Earth. Hand. Home.
   function initSX9ChapterIndicator(ScrollTrigger) {
     const nav = document.getElementById("thread-chapter-nav");
     const chapters = Array.from(document.querySelectorAll(".kk-thread-chapter"));
@@ -444,7 +449,11 @@
       p.addEventListener("click", () => {
         const target = document.getElementById("thread-ch-" + p.dataset.chapterTarget);
         if (target) {
-          target.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "center" });
+          if (lenis) {
+            lenis.scrollTo(target, { offset: -120, duration: 1.0 });
+          } else {
+            target.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "center" });
+          }
         }
       });
     });
@@ -477,8 +486,7 @@
     activate(chapters[0].dataset.chapterId);
   }
 
-  // SX10: Footer wordmark rise (40ms stagger, 900ms duration; fade only on reduced motion)
-  function initSX10FooterWordmark(gsap, ScrollTrigger) {
+  function initSX10FooterWordmark(gsap) {
     const wm = document.querySelector(".kk-footer-watermark");
     const footer = document.querySelector(".kk-footer");
     if (!wm || !footer) return;
@@ -494,15 +502,7 @@
     if (!chars.length) return;
 
     if (prefersReduced()) {
-      gsap.fromTo(
-        chars,
-        { opacity: 0.2 },
-        {
-          opacity: 1,
-          duration: 0.16,
-          scrollTrigger: { trigger: footer, start: "top 95%", once: true }
-        }
-      );
+      chars.forEach((c) => { c.style.opacity = "1"; c.style.transform = "none"; });
       return;
     }
 
@@ -512,7 +512,7 @@
       {
         y: 0,
         opacity: 1,
-        duration: 0.9,
+        duration: 0.85,
         stagger: 0.04,
         ease: "power3.out",
         scrollTrigger: { trigger: footer, start: "top 92%", once: true }
@@ -521,25 +521,191 @@
     if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
   }
 
+  // Signature Scroll-Controlled Craftsmanship Engine (Wheel & Loom)
+  function initCraftStoryExperience(ScrollTrigger) {
+    const section = document.getElementById("craft-story-section");
+    const stageHost = document.getElementById("craft-story-stage");
+    const fill = document.getElementById("craft-story-fill");
+    const label = document.getElementById("craft-story-pct");
+    const stageItems = Array.from(document.querySelectorAll(".kk-craft-stage-item"));
+    const slider = document.getElementById("craft-story-scrubber");
+    const modeBtns = Array.from(document.querySelectorAll("[data-craft-mode]"));
+    if (!section || !stageHost || !window.TapyCraftEngine) return;
+
+    craftEngine = new window.TapyCraftEngine(stageHost, {
+      mode: "wheel",
+      initialProgress: prefersReduced() ? 0.92 : 0.12
+    });
+
+    function syncProgress(p) {
+      const clamped = Math.max(0, Math.min(1, p));
+      craftEngine.setProgress(clamped);
+      const pct = Math.round(clamped * 100);
+      if (fill) fill.style.width = pct + "%";
+      if (label) label.textContent = pct + "%";
+      if (slider) slider.value = String(pct);
+      const idx = Math.min(stageItems.length - 1, Math.floor(clamped * stageItems.length));
+      stageItems.forEach((it, i) => it.classList.toggle("active", i === idx));
+    }
+
+    modeBtns.forEach((btn) => {
+      if (btn.dataset.wired) return;
+      btn.dataset.wired = "1";
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-craft-mode");
+        modeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        craftEngine.setMode(mode);
+      });
+    });
+
+    stageItems.forEach((item, idx) => {
+      if (item.dataset.wired) return;
+      item.dataset.wired = "1";
+      item.addEventListener("click", () => {
+        const p = (idx + 0.5) / stageItems.length;
+        syncProgress(p);
+      });
+    });
+
+    if (slider && !slider.dataset.wired) {
+      slider.dataset.wired = "1";
+      slider.addEventListener("input", () => {
+        syncProgress(Number(slider.value) / 100);
+      });
+    }
+
+    if (prefersReduced()) {
+      syncProgress(0.92);
+      return;
+    }
+
+    if (window.innerWidth >= 1024 && ScrollTrigger) {
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: "top 76px",
+        end: "+=1450",
+        pin: true,
+        scrub: true,
+        anticipatePin: 1,
+        onUpdate: (self) => syncProgress(self.progress)
+      });
+      triggers.push(st);
+    } else if (ScrollTrigger) {
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: "top 75%",
+        end: "bottom 35%",
+        scrub: true,
+        onUpdate: (self) => syncProgress(self.progress)
+      });
+      triggers.push(st);
+    }
+  }
+
+  // Horizontal Featured Collection Gallery
+  function initHorizontalCollection(gsap) {
+    const section = document.getElementById("featured-collection");
+    const track = document.getElementById("hc-collection-track");
+    if (!section || !track || prefersReduced() || window.innerWidth < 1024) return;
+
+    track.classList.add("is-pinned-ready");
+    const getScrollDist = () => Math.max(0, track.scrollWidth - (window.innerWidth - 120));
+    if (getScrollDist() <= 60) return;
+
+    const tween = gsap.to(track, {
+      x: () => -getScrollDist(),
+      ease: "none",
+      scrollTrigger: {
+        trigger: section,
+        start: "top 80px",
+        end: () => "+=" + getScrollDist(),
+        pin: true,
+        scrub: 0.8,
+        invalidateOnRefresh: true,
+        anticipatePin: 1
+      }
+    });
+    if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
+  }
+
+  // Pointer interactions: Magnetic buttons & 2.5D tilt (fine pointer desktop only)
+  function initPointerMicroInteractions() {
+    if (prefersReduced() || !isFinePointer()) return;
+
+    document.querySelectorAll(".kk-magnetic").forEach((el) => {
+      if (el.dataset.magWired) return;
+      el.dataset.magWired = "1";
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 12;
+        const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "";
+      });
+    });
+
+    document.querySelectorAll(".kk-tilt").forEach((el) => {
+      if (el.dataset.tiltWired) return;
+      el.dataset.tiltWired = "1";
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const rx = (((e.clientY - rect.top) / rect.height) - 0.5) * -6;
+        const ry = (((e.clientX - rect.left) / rect.width) - 0.5) * 6;
+        el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "";
+      });
+    });
+  }
+
+  function flipContainer(container, mutateFn) {
+    if (!container || typeof mutateFn !== "function") return;
+    if (prefersReduced() || !window.Flip || !window.gsap) {
+      mutateFn();
+      return;
+    }
+    const items = container.children;
+    const state = items.length ? window.Flip.getState(items) : null;
+    mutateFn();
+    if (state && container.children.length) {
+      window.Flip.from(state, {
+        duration: 0.45,
+        ease: "power2.out",
+        stagger: 0.02,
+        scale: true,
+        simple: true
+      });
+    }
+  }
+
   function initAll() {
     killAll();
     initSX1ThreadProgress();
+    initPointerMicroInteractions();
 
     const gsap = window.gsap;
     const ScrollTrigger = window.ScrollTrigger;
     if (!gsap || !ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
+    if (window.Flip) gsap.registerPlugin(window.Flip);
+
+    initLenis();
 
     gsapContext = gsap.context(() => {
-      initSX2WorkshopExpand(gsap, ScrollTrigger);
-      initSX3StackingCards(gsap, ScrollTrigger);
-      initSX4Manifesto(gsap, ScrollTrigger);
+      initSX2WorkshopExpand(gsap);
+      initSX3StackingCards(gsap);
+      initSX4Manifesto(gsap);
       initSX5Marquee(gsap, ScrollTrigger);
-      initSX6ToneShifts(gsap, ScrollTrigger);
-      initSX7DepthLayers(gsap, ScrollTrigger);
-      initSX8MakingTimeline(gsap, ScrollTrigger);
+      initSX6ToneShifts(gsap);
+      initSX7DepthLayers(gsap);
+      initSX8MakingTimeline(gsap);
       initSX9ChapterIndicator(ScrollTrigger);
-      initSX10FooterWordmark(gsap, ScrollTrigger);
+      initSX10FooterWordmark(gsap);
+      initCraftStoryExperience(ScrollTrigger);
+      initHorizontalCollection(gsap);
     });
 
     const refresh = () => {
@@ -564,5 +730,10 @@
   window.addEventListener("pagehide", killAll);
   window.addEventListener("beforeunload", killAll);
 
-  window.TapyMotion = { init: initAll, destroy: killAll };
+  window.TapyMotion = {
+    init: initAll,
+    destroy: killAll,
+    getLenis: () => lenis,
+    flipContainer
+  };
 })();

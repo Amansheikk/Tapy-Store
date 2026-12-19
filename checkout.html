@@ -4,15 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout (Test Mode) | Tapy store</title>
+  <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
   <script defer src="assets/js/vendor/gsap.min.js"></script>
   <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/vendor/Flip.min.js"></script>
+  <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
@@ -58,12 +62,18 @@
       const total = subtotal + shipping;
 
       root.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
           <div>
             <p class="text-eyebrow">Academic Test-Mode Checkout</p>
             <h1 class="text-h1" style="margin-top:4px;color:var(--kk-forest)">Checkout</h1>
           </div>
           <span class="kk-tag kk-tag-warn">Test mode</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px" aria-label="Checkout progress">
+          <span class="kk-badge kk-badge-loom">1. Delivery Address</span>
+          <span class="kk-badge kk-badge-loom">2. Studio Shipping</span>
+          <span class="kk-badge kk-badge-ochre">3. Test-Mode Payment</span>
         </div>
 
         <div id="co-grid" style="display:grid;grid-template-columns:1fr;gap:32px">

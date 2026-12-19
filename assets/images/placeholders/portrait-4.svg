@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
   <rect width="600" height="800" fill="#EFE7DA"/>
-  <circle cx="300" cy="240" r="95" fill="#B89B63" fill-opacity="0.25"/>
-  <path d="M170 720C170 570 220 490 300 490C380 490 430 570 430 720" fill="#242321"/>
-  <circle cx="300" cy="340" r="66" fill="#B85C38"/>
-  <path d="M240 530C275 565 325 565 360 530" stroke="#B89B63" stroke-width="4"/>
-  <text x="300" y="765" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="16" letter-spacing="3">DEMO PROFILE · DHOKRA</text>
+  <path d="M54 800V294C54 158 164 48 300 48C436 48 546 158 546 294V800" fill="#F8F5EF" stroke="#DED3C0" stroke-width="2"/>
+  <path d="M74 780V296C74 171 175 70 300 70C425 70 526 171 526 296V780" fill="none" stroke="#B89B63" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 6"/>
+  
+      <circle cx="300" cy="365" r="142" stroke="#B89B63" stroke-width="2"/>
+      <circle cx="300" cy="365" r="118" stroke="#242321" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <circle cx="300" cy="365" r="88" stroke="#B89B63" stroke-width="2.5"/>
+      <circle cx="300" cy="365" r="58" stroke="#B85C38" stroke-width="2.5"/>
+      <circle cx="300" cy="365" r="28" fill="#B89B63"/>
+      <circle cx="300" cy="365" r="10" fill="#242321"/>
+    
+  <text x="300" y="654" text-anchor="middle" fill="#242321" font-family="Georgia, serif" font-size="22" letter-spacing="2">BASTAR WAX & BRASS</text>
+  <text x="300" y="694" text-anchor="middle" fill="#6B6A64" font-family="sans-serif" font-size="13" letter-spacing="3">ILLUSTRATIVE STUDIO EMBLEM</text>
 </svg>

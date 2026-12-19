@@ -1,8 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
   <rect width="600" height="800" fill="#EFE7DA"/>
-  <circle cx="300" cy="240" r="95" fill="#DED3C0"/>
-  <path d="M170 720C170 570 220 490 300 490C380 490 430 570 430 720" fill="#253D35"/>
-  <circle cx="300" cy="340" r="66" fill="#6D432E"/>
-  <path d="M260 515L300 570L340 515" stroke="#D8C7A2" stroke-width="3"/>
-  <text x="300" y="765" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="16" letter-spacing="3">DEMO PROFILE · WOODCRAFT</text>
+  <path d="M54 800V294C54 158 164 48 300 48C436 48 546 158 546 294V800" fill="#F8F5EF" stroke="#DED3C0" stroke-width="2"/>
+  <path d="M74 780V296C74 171 175 70 300 70C425 70 526 171 526 296V780" fill="none" stroke="#D8C7A2" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 6"/>
+  
+      <rect x="170" y="230" width="260" height="270" rx="18" fill="#4A2B1D"/>
+      <rect x="186" y="246" width="228" height="238" rx="12" fill="none" stroke="#D8C7A2" stroke-width="2"/>
+      <g fill="#EFE7DA">
+        <ellipse cx="300" cy="325" rx="12" ry="34"/>
+        <ellipse cx="300" cy="405" rx="12" ry="34"/>
+        <ellipse cx="260" cy="365" rx="34" ry="12"/>
+        <ellipse cx="340" cy="365" rx="34" ry="12"/>
+      </g>
+      <circle cx="300" cy="365" r="16" fill="#B89B63"/>
+    
+  <text x="300" y="654" text-anchor="middle" fill="#253D35" font-family="Georgia, serif" font-size="22" letter-spacing="2">NANDI INLAY</text>
+  <text x="300" y="694" text-anchor="middle" fill="#6B6A64" font-family="sans-serif" font-size="13" letter-spacing="3">ILLUSTRATIVE STUDIO EMBLEM</text>
 </svg>

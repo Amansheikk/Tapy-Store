@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
   <rect width="600" height="800" fill="#EFE7DA"/>
-  <circle cx="300" cy="240" r="95" fill="#D8C7A2" fill-opacity="0.5"/>
-  <path d="M170 720C170 570 220 490 300 490C380 490 430 570 430 720" fill="#253D35"/>
-  <path d="M230 500L300 580L370 500" stroke="#D8C7A2" stroke-width="3"/>
-  <circle cx="300" cy="340" r="68" fill="#B85C38"/>
-  <path d="M245 310C255 270 345 270 355 310" stroke="#EFE7DA" stroke-width="14" stroke-linecap="round"/>
-  <path d="M225 650C255 620 345 620 375 650" stroke="#B89B63" stroke-width="3"/>
-  <text x="300" y="765" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="16" letter-spacing="3">DEMO PROFILE · POTTERY</text>
+  <path d="M54 800V294C54 158 164 48 300 48C436 48 546 158 546 294V800" fill="#F8F5EF" stroke="#DED3C0" stroke-width="2"/>
+  <path d="M74 780V296C74 171 175 70 300 70C425 70 526 171 526 296V780" fill="none" stroke="#253D35" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 6"/>
+  
+      <circle cx="300" cy="360" r="140" stroke="#B85C38" stroke-width="2" stroke-dasharray="8 6"/>
+      <circle cx="300" cy="360" r="96" stroke="#B89B63" stroke-width="1.5"/>
+      <path d="M250 280 C250 262 350 262 350 280 C350 322 390 365 390 420 C390 475 348 510 300 510 C252 510 210 475 210 420 C210 365 250 322 250 280Z" fill="#B85C38" fill-opacity="0.92"/>
+      <path d="M224 392 Q300 416 376 392" stroke="#F8F5EF" stroke-width="3" fill="none"/>
+      <path d="M214 432 Q300 458 386 432" stroke="#D8C7A2" stroke-width="2.5" fill="none"/>
+    
+  <text x="300" y="654" text-anchor="middle" fill="#B85C38" font-family="Georgia, serif" font-size="22" letter-spacing="2">KUMHAR RIVER KILN</text>
+  <text x="300" y="694" text-anchor="middle" fill="#6B6A64" font-family="sans-serif" font-size="13" letter-spacing="3">ILLUSTRATIVE STUDIO EMBLEM</text>
 </svg>

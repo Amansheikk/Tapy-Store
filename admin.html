@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Console | Tapy store</title>
+  <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,19 +15,28 @@
 </head>
 <body data-shell="none">
   <div id="admin-gate" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px">
-    <div class="kk-card" style="max-width:420px;width:100%;padding:32px">
+    <div class="kk-card" style="max-width:440px;width:100%;padding:32px;box-shadow:var(--shadow-lg)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
         <a href="index.html" class="kk-wordmark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
-        <span class="kk-tag">Demo</span>
+        <span class="kk-tag kk-tag-warn">Demo Gate</span>
       </div>
-      <h1 class="font-display" style="margin:0 0 16px;font-size:34px;color:var(--kk-forest)">Admin Sign-in</h1>
+      <h1 class="font-display" style="margin:0 0 8px;font-size:34px;color:var(--kk-forest)">Admin Sign-in</h1>
+      <p style="margin:0 0 18px;font-size:13px;color:var(--kk-mist)">Client-side academic coordinator console (not production authentication).</p>
       <form id="admin-login-form" style="display:flex;flex-direction:column;gap:12px">
-        <div class="kk-field"><label class="kk-label">Coordinator email</label><input id="adm-email" type="email" class="kk-input" value="admin@tapystore.demo" required></div>
-        <div class="kk-field"><label class="kk-label">Password</label><input id="adm-pass" type="password" class="kk-input" value="TapyAdmin@2026" required></div>
-        <div class="kk-field"><label class="kk-label">2FA Code (Placeholder)</label><input class="kk-input" placeholder="Optional in demo"></div>
+        <div class="kk-field"><label class="kk-label" for="adm-email">Coordinator email</label><input id="adm-email" type="email" class="kk-input" value="admin@tapystore.demo" required></div>
+        <div class="kk-field"><label class="kk-label" for="adm-pass">Password</label><input id="adm-pass" type="password" class="kk-input" value="TapyAdmin@2026" required></div>
+        <div class="kk-field"><label class="kk-label" for="adm-2fa">2FA Code (Placeholder)</label><input id="adm-2fa" class="kk-input" placeholder="Optional in demo"></div>
         <button type="submit" class="kk-btn kk-btn-forest kk-btn-lg kk-btn-full">Sign in to Admin Console</button>
       </form>
     </div>
+  </div>
+
+  <div id="admin-mob-bar" style="display:none">
+    <div class="kk-dash-topbar-mobile" style="background:var(--kk-charcoal);color:var(--kk-ivory)">
+      <a href="index.html" class="kk-wordmark kk-wordmark-dark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
+      <button type="button" id="adm-signout-m" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8">Sign out</button>
+    </div>
+    <nav class="kk-dash-mobile-pills" id="adm-nav-m" aria-label="Admin navigation"></nav>
   </div>
 
   <div class="kk-dash-shell" id="admin-shell" style="display:none">
@@ -36,9 +46,12 @@
           <a href="index.html" class="kk-wordmark kk-wordmark-dark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
           <span class="kk-tag" style="color:var(--kk-charcoal)">Admin</span>
         </div>
-        <nav id="adm-nav" style="display:flex;flex-direction:column;gap:4px"></nav>
+        <nav id="adm-nav" style="display:flex;flex-direction:column;gap:4px" aria-label="Admin workspace"></nav>
       </div>
-      <button type="button" id="adm-signout" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8;justify-content:flex-start">Sign out</button>
+      <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:14px">
+        <a href="index.html" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-gold-light);justify-content:flex-start;width:100%">← Public Storefront</a>
+        <button type="button" id="adm-signout" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8;justify-content:flex-start;width:100%">Sign out</button>
+      </div>
     </aside>
     <main class="kk-dash-main" id="adm-main"></main>
   </div>
@@ -46,19 +59,19 @@
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const { PRODUCTS, CRAFTS } = window.TapyData;
-      const { getState, saveState } = window.TapyApp;
+      const { getState, saveState, showToast, confirmDialog } = window.TapyApp;
       let st = getState();
       let activeTab = "dashboard";
+      let logFilter = "";
+      let modSearch = "";
+      const modState = PRODUCTS.slice(0, 6).map((p) => ({ id: p.id, name: p.name, artisan: p.artisanName, craft: p.craft, img: p.images[0], status: "APPROVED" }));
 
       function checkAuth() {
-        if (!st.user || st.user.role !== "admin") {
-          document.getElementById("admin-gate").style.display = "flex";
-          document.getElementById("admin-shell").style.display = "none";
-          return false;
-        }
-        document.getElementById("admin-gate").style.display = "none";
-        document.getElementById("admin-shell").style.display = "flex";
-        return true;
+        const isAuthed = st.user && st.user.role === "admin";
+        document.getElementById("admin-gate").style.display = isAuthed ? "none" : "flex";
+        document.getElementById("admin-shell").style.display = isAuthed ? "flex" : "none";
+        document.getElementById("admin-mob-bar").style.display = isAuthed ? "block" : "none";
+        return isAuthed;
       }
 
       document.getElementById("admin-login-form").addEventListener("submit", (e) => {
@@ -68,11 +81,13 @@
         if (checkAuth()) render();
       });
 
-      document.getElementById("adm-signout").addEventListener("click", () => {
+      const doSignOut = () => {
         st.user = null;
         saveState();
         checkAuth();
-      });
+      };
+      document.getElementById("adm-signout").addEventListener("click", doSignOut);
+      document.getElementById("adm-signout-m").addEventListener("click", doSignOut);
 
       function render() {
         const tabs = [
@@ -86,33 +101,45 @@
         document.getElementById("adm-nav").innerHTML = tabs.map((t) => `
           <button type="button" data-adtab="${t.id}" class="kk-btn kk-btn-sm" style="justify-content:flex-start;color:var(--kk-ivory);background:${activeTab === t.id ? "var(--kk-terracotta-deep)" : "transparent"}">${t.label}</button>
         `).join("");
+        document.getElementById("adm-nav-m").innerHTML = tabs.map((t) => `
+          <button type="button" data-adtab="${t.id}" class="kk-btn kk-btn-sm ${activeTab === t.id ? "kk-btn-primary" : "kk-btn-ghost"}">${t.label}</button>
+        `).join("");
         document.querySelectorAll("[data-adtab]").forEach((b) => b.addEventListener("click", () => { activeTab = b.getAttribute("data-adtab"); render(); }));
 
         const main = document.getElementById("adm-main");
         if (activeTab === "dashboard") {
           const pending = st.applications.filter((a) => a.status === "PENDING").length;
+          const filteredLogs = st.auditLogs.filter((l) => !logFilter || (l.actor + " " + l.action + " " + l.target).toLowerCase().includes(logFilter.toLowerCase()));
           main.innerHTML = `
-            <h1 class="text-h1" style="margin-bottom:24px;color:var(--kk-forest)">Admin Dashboard</h1>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px">
+              <h1 class="text-h1" style="color:var(--kk-forest)">Admin Dashboard</h1>
+              <span class="kk-tag">Demo Governance Console</span>
+            </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:28px">
-              <div class="kk-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Artisan Approvals</span><div class="font-display" style="font-size:34px">${pending}</div><span class="kk-badge kk-badge-ochre">${pending} pending</span></div>
-              <div class="kk-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Products to Moderate</span><div class="font-display" style="font-size:34px">2</div><span class="kk-badge kk-badge-loom">Checklist active</span></div>
-              <div class="kk-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Flagged Reviews</span><div class="font-display" style="font-size:34px">0</div><span class="kk-badge kk-badge-sage">Healthy</span></div>
-              <div class="kk-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Test Orders</span><div class="font-display" style="font-size:34px">${st.orders.length}</div><span class="kk-badge kk-badge-sage">Operational</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Artisan Approvals</span><div class="font-display" style="font-size:34px">${pending}</div><span class="kk-badge ${pending ? "kk-badge-ochre" : "kk-badge-sage"}">${pending} pending</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Moderated Pieces</span><div class="font-display" style="font-size:34px">${modState.length}</div><span class="kk-badge kk-badge-loom">Checklist active</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Flagged Reviews</span><div class="font-display" style="font-size:34px">0</div><span class="kk-badge kk-badge-sage">Healthy</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Test Orders</span><div class="font-display" style="font-size:34px">${st.orders.length}</div><span class="kk-badge kk-badge-sage">Operational</span></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+              <h2 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">Audit Log</h2>
+              <input type="search" id="adm-log-filter" class="kk-input" style="max-width:260px" placeholder="Filter audit log..." value="${logFilter}">
             </div>
             <div class="kk-table-wrap">
               <table class="kk-table">
                 <thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Date</th></tr></thead>
-                <tbody>${st.auditLogs.map((l) => `<tr><td>${l.actor}</td><td><span class="kk-badge kk-badge-loom">${l.action}</span></td><td>${l.target}</td><td>${l.time}</td></tr>`).join("")}</tbody>
+                <tbody>${filteredLogs.length ? filteredLogs.map((l) => `<tr><td>${l.actor}</td><td><span class="kk-badge kk-badge-loom">${l.action}</span></td><td>${l.target}</td><td>${l.time}</td></tr>`).join("") : `<tr><td colspan="4" style="text-align:center;color:var(--kk-mist);padding:24px">No audit entries match "${logFilter}".</td></tr>`}</tbody>
               </table>
             </div>
           `;
+          document.getElementById("adm-log-filter").addEventListener("input", (e) => { logFilter = e.target.value; render(); });
         } else if (activeTab === "approvals") {
           main.innerHTML = `
             <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Artisan Approvals</h1>
             <div style="display:flex;flex-direction:column;gap:14px">
               ${st.applications.map((a, i) => `
                 <div class="kk-card">
-                  <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
                     <div><h2 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">${a.studioName}</h2><p style="margin:2px 0;font-size:13px;color:var(--kk-mist)">${a.name} · ${a.craft} · ${a.town}</p></div>
                     <span class="kk-badge ${a.status === "APPROVED" ? "kk-badge-sage" : a.status === "REJECTED" ? "kk-badge-brick" : "kk-badge-ochre"}">${a.status}</span>
                   </div>
@@ -129,37 +156,68 @@
           main.querySelectorAll("[data-app]").forEach((b) => b.addEventListener("click", () => {
             const [idx, status] = b.getAttribute("data-app").split("|");
             const app = st.applications[Number(idx)];
-            app.status = status;
-            st.auditLogs.unshift({ actor: st.user.email, action: "ARTISAN_" + status, target: app.studioName, time: new Date().toISOString().slice(0, 10) });
+            const applyStatus = () => {
+              app.status = status;
+              st.auditLogs.unshift({ actor: st.user.email, action: "ARTISAN_" + status, target: app.studioName, time: new Date().toISOString().slice(0, 10) });
+              saveState();
+              showToast(app.studioName + " marked " + status);
+              render();
+            };
+            if (status === "REJECTED") {
+              confirmDialog("Reject Studio Application?", `Reject "${app.studioName}"? This action is logged in the audit trail.`, "Reject application", applyStatus);
+            } else {
+              applyStatus();
+            }
+          }));
+        } else if (activeTab === "moderation") {
+          const rows = modState.filter((m) => !modSearch || (m.name + " " + m.artisan + " " + m.craft).toLowerCase().includes(modSearch.toLowerCase()));
+          main.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
+              <h1 class="text-h1" style="color:var(--kk-forest)">Product Moderation</h1>
+              <input type="search" id="mod-search" class="kk-input" style="max-width:260px" placeholder="Search listings..." value="${modSearch}">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              ${rows.map((p) => {
+                const idx = modState.indexOf(p);
+                return `
+                  <div class="kk-card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+                    <img src="${p.img}" alt="${p.name}" style="width:76px;height:90px;object-fit:cover;background:var(--kk-cream)">
+                    <div style="flex:1;min-width:200px">
+                      <strong class="font-display" style="font-size:22px;color:var(--kk-forest)">${p.name}</strong>
+                      <p style="margin:2px 0;font-size:13px;color:var(--kk-mist)">${p.artisan} · ${p.craft} · Handmade provenance checklist ready</p>
+                    </div>
+                    <span class="kk-badge ${p.status === "APPROVED" ? "kk-badge-sage" : "kk-badge-ochre"}">${p.status}</span>
+                    <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-mod="${idx}">${p.status === "APPROVED" ? "Flag for review" : "Approve"}</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          document.getElementById("mod-search").addEventListener("input", (e) => { modSearch = e.target.value; render(); });
+          main.querySelectorAll("[data-mod]").forEach((b) => b.addEventListener("click", () => {
+            const item = modState[Number(b.getAttribute("data-mod"))];
+            item.status = item.status === "APPROVED" ? "CHANGES_REQUESTED" : "APPROVED";
+            st.auditLogs.unshift({ actor: st.user.email, action: "PRODUCT_" + item.status, target: item.name, time: new Date().toISOString().slice(0, 10) });
             saveState();
             render();
           }));
-        } else if (activeTab === "moderation") {
-          main.innerHTML = `
-            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Product Moderation</h1>
-            <div style="display:flex;flex-direction:column;gap:14px">
-              ${PRODUCTS.slice(0, 3).map((p) => `
-                <div class="kk-card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
-                  <img src="${p.images[0]}" alt="${p.name}" style="width:76px;height:90px;object-fit:cover">
-                  <div style="flex:1;min-width:200px">
-                    <strong class="font-display" style="font-size:22px;color:var(--kk-forest)">${p.name}</strong>
-                    <p style="margin:2px 0;font-size:13px;color:var(--kk-mist)">${p.artisanName} · Handmade provenance checklist ready</p>
-                  </div>
-                  <span class="kk-badge kk-badge-sage">Verified handmade</span>
-                </div>
-              `).join("")}
-            </div>
-          `;
         } else if (activeTab === "categories") {
           main.innerHTML = `
             <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Craft Categories</h1>
-            <div class="kk-card">${CRAFTS.map((c) => `<div style="padding:10px 0;border-bottom:1px solid var(--kk-linen)"><strong>${c.name}</strong> · ${c.subCrafts.join(", ")}</div>`).join("")}</div>
+            <div class="kk-table-wrap">
+              <table class="kk-table">
+                <thead><tr><th>Craft Tradition</th><th>Sub-Crafts</th><th>Active Pieces</th></tr></thead>
+                <tbody>
+                  ${CRAFTS.map((c) => `<tr><td><strong>${c.name}</strong></td><td>${c.subCrafts.join(", ")}</td><td>${PRODUCTS.filter((p) => p.craftSlug === c.slug).length}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
           `;
         } else if (activeTab === "reports") {
           main.innerHTML = `
             <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Reports &amp; CSV Export</h1>
             <div class="kk-card" style="max-width:560px">
-              <p>Download demonstration order &amp; studio summary CSV.</p>
+              <p style="margin-top:0">Download demonstration order &amp; studio summary CSV (${st.orders.length} order(s) recorded).</p>
               <button type="button" id="csv-btn" class="kk-btn kk-btn-primary">Export CSV report</button>
             </div>
           `;
@@ -175,18 +233,18 @@
           main.innerHTML = `
             <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Site Content</h1>
             <form id="site-form" class="kk-card" style="max-width:580px;display:flex;flex-direction:column;gap:14px">
-              <div class="kk-field"><label class="kk-label">Announcement message</label><input id="sc-ann" class="kk-input" value="${st.siteContent.announcement}"></div>
-              <div class="kk-field"><label class="kk-label">Footer project note</label><input id="sc-foot" class="kk-input" value="${st.siteContent.footerLine}"></div>
+              <div class="kk-field"><label class="kk-label" for="sc-ann">Announcement message</label><input id="sc-ann" class="kk-input" value="${st.siteContent.announcement}" required></div>
+              <div class="kk-field"><label class="kk-label" for="sc-foot">Footer project note</label><input id="sc-foot" class="kk-input" value="${st.siteContent.footerLine}" required></div>
               <button type="submit" class="kk-btn kk-btn-primary">Save site content</button>
             </form>
           `;
           document.getElementById("site-form").addEventListener("submit", (e) => {
             e.preventDefault();
-            st.siteContent.announcement = document.getElementById("sc-ann").value;
-            st.siteContent.footerLine = document.getElementById("sc-foot").value;
+            st.siteContent.announcement = document.getElementById("sc-ann").value.trim() || st.siteContent.announcement;
+            st.siteContent.footerLine = document.getElementById("sc-foot").value.trim() || st.siteContent.footerLine;
             st.auditLogs.unshift({ actor: st.user.email, action: "SITE_CONTENT_UPDATED", target: "Banner & Footer", time: new Date().toISOString().slice(0, 10) });
             saveState();
-            window.TapyApp.showToast("Site content saved");
+            showToast("Site content saved");
           });
         }
       }

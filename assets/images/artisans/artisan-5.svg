@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
   <rect width="600" height="800" fill="#EFE7DA"/>
-  <rect x="200" y="140" width="200" height="200" stroke="#B89B63" stroke-width="2" stroke-opacity="0.45"/>
-  <path d="M175 720C175 570 225 495 300 495C375 495 425 570 425 720" fill="#B85C38"/>
-  <circle cx="300" cy="340" r="66" fill="#253D35"/>
-  <path d="M230 620H370" stroke="#F8F5EF" stroke-width="3"/>
-  <text x="300" y="765" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="16" letter-spacing="3">DEMO PROFILE · PAINTING</text>
+  <path d="M54 800V294C54 158 164 48 300 48C436 48 546 158 546 294V800" fill="#F8F5EF" stroke="#DED3C0" stroke-width="2"/>
+  <path d="M74 780V296C74 171 175 70 300 70C425 70 526 171 526 296V780" fill="none" stroke="#253D35" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 6"/>
+  
+      <rect x="175" y="215" width="250" height="290" fill="#F8F5EF" stroke="#9A4A2B" stroke-width="3"/>
+      <rect x="190" y="230" width="220" height="260" fill="none" stroke="#B89B63" stroke-width="1.5"/>
+      <path d="M300 265 C330 305 330 345 300 385 C270 345 270 305 300 265Z" fill="#B85C38"/>
+      <path d="M300 385 C345 350 385 365 380 410 C340 420 315 405 300 385Z" fill="#253D35"/>
+      <path d="M300 385 C255 350 215 365 220 410 C260 420 285 405 300 385Z" fill="#253D35"/>
+      <circle cx="300" cy="438" r="16" fill="#B89B63"/>
+    
+  <text x="300" y="654" text-anchor="middle" fill="#9A4A2B" font-family="Georgia, serif" font-size="22" letter-spacing="2">RAGHURAJPUR CHITRA</text>
+  <text x="300" y="694" text-anchor="middle" fill="#6B6A64" font-family="sans-serif" font-size="13" letter-spacing="3">ILLUSTRATIVE STUDIO EMBLEM</text>
 </svg>

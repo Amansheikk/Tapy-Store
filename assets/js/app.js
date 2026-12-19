@@ -1,5 +1,10 @@
 (function () {
+  "use strict";
+
   const STORAGE_KEY = "tapy_store_static_v1";
+  const RECENT_KEY = "tapy_recently_viewed_v1";
+  const COMPARE_KEY = "tapy_compare_v1";
+
   const inrFormatter = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
@@ -46,7 +51,7 @@
                   name: "Bhujodi Slip-Painted Water Jug",
                   pricePaise: 145000,
                   quantity: 1,
-                  image: "assets/images/crafts/pottery.svg"
+                  image: "assets/images/craft/pottery-vessel.jpg"
                 }
               ]
             }
@@ -101,14 +106,9 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // ignore quota errors
+      // ignore storage quota errors
     }
     updateHeaderBadges();
-    requestAnimationFrame(() => {
-      if (window.TapyMotion && typeof window.TapyMotion.init === "function") {
-        window.TapyMotion.init();
-      }
-    });
   }
 
   const ICONS = {
@@ -117,6 +117,8 @@
     heart: '<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M128 216S28 160 28 92a52 52 0 0 1 100-20 52 52 0 0 1 100 20c0 68-100 124-100 124Z"/></svg>',
     heartFill: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M178 32c-20.65 0-38.73 8.88-50 23.89C116.73 40.88 98.65 32 78 32a62.07 62.07 0 0 0-62 62c0 70 103.79 126.66 108.21 129a8 8 0 0 0 7.58 0C136.21 220.66 240 164 240 94a62.07 62.07 0 0 0-62-62Z"/></svg>',
     bag: '<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="32" y="72" width="192" height="144" rx="8"/><path d="M88 72a40 40 0 0 1 80 0"/></svg>',
+    eye: '<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z"/><circle cx="128" cy="128" r="36"/></svg>',
+    compare: '<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="32" y="48" width="80" height="160" rx="8"/><rect x="144" y="48" width="80" height="160" rx="8"/></svg>',
     menu: '<svg width="22" height="22" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"/><line x1="40" y1="64" x2="216" y2="64"/><line x1="40" y1="192" x2="216" y2="192"/></svg>',
     sparkle: '<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M128 24l24 72 72 24-72 24-24 72-24-72-72-24 72-24 24-72z"/></svg>',
     home: '<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M152 208V160a8 8 0 0 0-8-8h-32a8 8 0 0 0-8 8v48a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V115.54a8 8 0 0 1 2.62-5.92l80-75.54a8 8 0 0 1 10.77 0l80 75.54a8 8 0 0 1 2.61 5.92V208a8 8 0 0 1-8 8h-48a8 8 0 0 1-8-8Z"/></svg>',
@@ -154,7 +156,101 @@
       });
     }
     toast.querySelector("button[aria-label='Dismiss']").addEventListener("click", () => toast.remove());
-    setTimeout(() => toast.remove(), 4000);
+    setTimeout(() => toast.remove(), 4200);
+  }
+
+  // Accessible Focus Trap Helper
+  let lastFocusedBeforeModal = null;
+  let activeTrapHandler = null;
+  function engageTrap(container) {
+    if (!container) return;
+    lastFocusedBeforeModal = document.activeElement;
+    if (activeTrapHandler) document.removeEventListener("keydown", activeTrapHandler);
+    activeTrapHandler = (e) => {
+      if (e.key !== "Tab") return;
+      const focusables = Array.from(
+        container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      ).filter((el) => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", activeTrapHandler);
+    setTimeout(() => {
+      const first = container.querySelector('input, button, a[href], select, textarea');
+      if (first) first.focus();
+    }, 30);
+  }
+
+  function releaseTrap() {
+    if (activeTrapHandler) {
+      document.removeEventListener("keydown", activeTrapHandler);
+      activeTrapHandler = null;
+    }
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+      try { lastFocusedBeforeModal.focus(); } catch {}
+      lastFocusedBeforeModal = null;
+    }
+  }
+
+  // Recently Viewed & Compare Helpers
+  function recordRecentlyViewed(productId) {
+    if (!productId) return;
+    try {
+      const prev = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]").filter((id) => id !== productId);
+      prev.unshift(productId);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(prev.slice(0, 8)));
+    } catch {}
+  }
+
+  function getRecentlyViewed(excludeId) {
+    try {
+      const ids = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      return ids
+        .filter((id) => id !== excludeId)
+        .map((id) => window.TapyData.PRODUCTS.find((p) => p.id === id))
+        .filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+
+  function getCompareIds() {
+    try {
+      return JSON.parse(localStorage.getItem(COMPARE_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function toggleCompare(productId) {
+    let ids = getCompareIds();
+    if (ids.includes(productId)) {
+      ids = ids.filter((id) => id !== productId);
+      showToast("Removed from comparison");
+    } else {
+      if (ids.length >= 3) {
+        ids.shift();
+      }
+      ids.push(productId);
+      showToast("Added to comparison (" + ids.length + "/3)");
+    }
+    try { localStorage.setItem(COMPARE_KEY, JSON.stringify(ids)); } catch {}
+    renderCompareBar();
+    document.querySelectorAll("[data-compare]").forEach((btn) => {
+      const active = ids.includes(btn.getAttribute("data-compare"));
+      btn.setAttribute("aria-pressed", String(active));
+      btn.style.background = active ? "var(--kk-forest)" : "";
+      btn.style.color = active ? "var(--kk-ivory)" : "";
+    });
+    return ids;
   }
 
   function addToCart(productId, variantId, qty) {
@@ -238,22 +334,30 @@
     return `<img src="${src}" alt="${alt}"${cls}${style}${aria} loading="${o.eager ? "eager" : "lazy"}">`;
   }
 
-  function renderProductCardHTML(product) {
+  function renderProductCardHTML(product, opts) {
+    const o = opts || {};
     const saved = isWishlisted(product.id);
+    const compared = getCompareIds().includes(product.id);
     const secondImg = product.images[1] || product.images[0];
     return `
-      <article class="kk-product-card">
+      <article class="kk-product-card" data-product-id="${product.id}">
         <div class="kk-product-media">
           <a href="product.html?slug=${encodeURIComponent(product.slug)}">
             ${pic(product.images[0], { alt: "Illustrative " + product.name, sizes: "(min-width:1024px) 24vw, 46vw" })}
             ${pic(secondImg, { alt: "", className: "secondary", ariaHidden: true, sizes: "(min-width:1024px) 24vw, 46vw" })}
           </a>
           <span class="kk-tag" style="position:absolute;top:10px;left:10px;pointer-events:none">Illustrative</span>
-          <button type="button" class="kk-wishlist-btn" data-wish="${product.id}" aria-label="${saved ? "Remove from saved" : "Save"} ${product.name}" aria-pressed="${saved}" style="color:${saved ? "var(--kk-terracotta-deep)" : "var(--kk-charcoal)"}">
-            ${saved ? ICONS.heartFill : ICONS.heart}
-          </button>
+          <div class="kk-card-actions-top">
+            <button type="button" class="kk-wishlist-btn" data-wish="${product.id}" aria-label="${saved ? "Remove from saved" : "Save"} ${product.name}" aria-pressed="${saved}" style="color:${saved ? "var(--kk-terracotta-deep)" : "var(--kk-charcoal)"}">
+              ${saved ? ICONS.heartFill : ICONS.heart}
+            </button>
+            <button type="button" class="kk-qv-trigger" data-qv="${product.id}" aria-label="Quick view ${product.name}" title="Quick view">
+              ${ICONS.eye}
+            </button>
+            ${o.showCompare ? `<button type="button" class="kk-qv-trigger" data-compare="${product.id}" aria-label="Compare ${product.name}" aria-pressed="${compared}" title="Compare" style="${compared ? "background:var(--kk-forest);color:var(--kk-ivory)" : ""}">${ICONS.compare}</button>` : ""}
+          </div>
           <div class="kk-quickadd-desktop">
-            <button type="button" class="kk-btn kk-btn-forest kk-btn-full" data-add="${product.id}">
+            <button type="button" class="kk-btn kk-btn-forest kk-btn-full kk-magnetic" data-add="${product.id}">
               ${ICONS.bag} <span>Add to bag</span>
             </button>
           </div>
@@ -300,6 +404,27 @@
         btn.innerHTML = nowSaved ? ICONS.heartFill : ICONS.heart;
         btn.setAttribute("aria-pressed", String(nowSaved));
         btn.style.color = nowSaved ? "var(--kk-terracotta-deep)" : "var(--kk-charcoal)";
+        if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          window.gsap.fromTo(btn, { scale: 0.85 }, { scale: 1, duration: 0.35, ease: "back.out(2.2)" });
+        }
+      });
+    });
+
+    (container || document).querySelectorAll("[data-qv]").forEach((btn) => {
+      if (btn.dataset.wired) return;
+      btn.dataset.wired = "1";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openQuickView(btn.getAttribute("data-qv"));
+      });
+    });
+
+    (container || document).querySelectorAll("[data-compare]").forEach((btn) => {
+      if (btn.dataset.wired) return;
+      btn.dataset.wired = "1";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        toggleCompare(btn.getAttribute("data-compare"));
       });
     });
   }
@@ -366,7 +491,185 @@
     });
   }
 
+  // Quick View & Compare Modals
+  function ensureGlobalModals() {
+    if (document.getElementById("kk-qv-modal")) return;
+    const holder = document.createElement("div");
+    holder.innerHTML = `
+      <div class="kk-modal" id="kk-qv-modal" role="dialog" aria-modal="true" aria-label="Quick view product">
+        <div class="kk-modal-dialog" id="kk-qv-dialog"></div>
+      </div>
+      <div class="kk-modal" id="kk-compare-modal" role="dialog" aria-modal="true" aria-label="Compare handmade pieces">
+        <div class="kk-modal-dialog" id="kk-compare-dialog" style="max-width:960px"></div>
+      </div>
+      <div class="kk-modal" id="kk-confirm-modal" role="dialog" aria-modal="true" aria-label="Confirm action">
+        <div class="kk-modal-dialog" id="kk-confirm-dialog" style="max-width:440px"></div>
+      </div>
+      <div class="kk-compare-bar" id="kk-compare-bar" aria-live="polite"></div>
+    `;
+    document.body.appendChild(holder);
+  }
+
+  function closeGlobalModals() {
+    ["kk-qv-modal", "kk-compare-modal", "kk-confirm-modal"].forEach((id) => {
+      const m = document.getElementById(id);
+      if (m) m.classList.remove("open");
+    });
+    const backdrop = document.getElementById("kk-backdrop");
+    if (backdrop) backdrop.classList.remove("open");
+    releaseTrap();
+  }
+
+  function openQuickView(productId) {
+    ensureGlobalModals();
+    const product = window.TapyData.PRODUCTS.find((p) => p.id === productId);
+    if (!product) return;
+    const modal = document.getElementById("kk-qv-modal");
+    const dlg = document.getElementById("kk-qv-dialog");
+    let selVar = product.variants[0];
+
+    dlg.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <span class="text-eyebrow">Quick Inspection · ${product.craft}</span>
+        <button type="button" class="kk-icon-btn" id="kk-qv-close" aria-label="Close quick view">${ICONS.close}</button>
+      </div>
+      <div class="kk-qv-grid">
+        <div style="position:relative;aspect-ratio:4/5;background:var(--kk-cream);overflow:hidden;border:1px solid var(--kk-linen)">
+          ${pic(product.images[0], { alt: product.name, sizes: "(min-width:768px) 360px, 90vw", style: "width:100%;height:100%;object-fit:cover" })}
+          <span class="kk-tag" style="position:absolute;top:12px;left:12px">Illustrative</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <p style="margin:0;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-mist)">${product.artisanName} · ${product.artisanTown}</p>
+          <h2 class="font-display" style="margin:0;font-size:32px;line-height:1.1;color:var(--kk-forest)">${product.name}</h2>
+          <p id="qv-price" class="text-price" style="margin:0;font-size:22px;color:var(--kk-forest)">${formatPaise(selVar.pricePaise)}</p>
+          <p style="margin:0;font-size:15px">${product.description}</p>
+          <div>
+            <p style="margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-mist)">Edition</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px" id="qv-vars">
+              ${product.variants.map((v, i) => `<button type="button" class="kk-chip ${i === 0 ? "active" : ""}" data-qvv="${v.id}">${v.label}</button>`).join("")}
+            </div>
+          </div>
+          <p style="margin:0;font-size:13px;color:var(--kk-mist)"><strong>Materials:</strong> ${product.materials.join(" · ")}<br><strong>Size:</strong> ${product.dimensions}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:12px">
+            <button type="button" id="qv-add" class="kk-btn kk-btn-primary" style="flex:1">Add to bag</button>
+            <a href="product.html?slug=${encodeURIComponent(product.slug)}" class="kk-btn kk-btn-secondary">Full details →</a>
+          </div>
+        </div>
+      </div>
+    `;
+    dlg.querySelector("#kk-qv-close").addEventListener("click", closeGlobalModals);
+    dlg.querySelectorAll("[data-qvv]").forEach((b) => {
+      b.addEventListener("click", () => {
+        selVar = product.variants.find((v) => v.id === b.getAttribute("data-qvv")) || product.variants[0];
+        dlg.querySelectorAll("[data-qvv]").forEach((x) => x.classList.toggle("active", x === b));
+        dlg.querySelector("#qv-price").textContent = formatPaise(selVar.pricePaise);
+      });
+    });
+    dlg.querySelector("#qv-add").addEventListener("click", () => {
+      addToCart(product.id, selVar.id, 1);
+      closeGlobalModals();
+    });
+    const backdrop = document.getElementById("kk-backdrop");
+    if (backdrop) backdrop.classList.add("open");
+    modal.classList.add("open");
+    engageTrap(dlg);
+  }
+
+  function renderCompareBar() {
+    const bar = document.getElementById("kk-compare-bar");
+    if (!bar) return;
+    const ids = getCompareIds();
+    if (ids.length === 0) {
+      bar.classList.remove("open");
+      bar.innerHTML = "";
+      return;
+    }
+    const items = ids.map((id) => window.TapyData.PRODUCTS.find((p) => p.id === id)).filter(Boolean);
+    bar.classList.add("open");
+    bar.innerHTML = `
+      <span style="font-size:13px;font-weight:600">${items.length} selected to compare</span>
+      <button type="button" id="kk-open-compare" class="kk-btn kk-btn-sm" style="background:var(--kk-terracotta-deep);color:#fff" ${items.length < 2 ? "disabled" : ""}>Compare (${items.length}/3)</button>
+      <button type="button" id="kk-clear-compare" style="background:none;border:0;color:var(--kk-gold-light);font-size:12px;text-decoration:underline;cursor:pointer">Clear</button>
+    `;
+    bar.querySelector("#kk-clear-compare").addEventListener("click", () => {
+      try { localStorage.removeItem(COMPARE_KEY); } catch {}
+      renderCompareBar();
+      document.querySelectorAll("[data-compare]").forEach((b) => {
+        b.setAttribute("aria-pressed", "false");
+        b.style.background = "";
+        b.style.color = "";
+      });
+    });
+    const openBtn = bar.querySelector("#kk-open-compare");
+    if (openBtn && items.length >= 2) {
+      openBtn.addEventListener("click", () => openCompareModal(items));
+    }
+  }
+
+  function openCompareModal(items) {
+    ensureGlobalModals();
+    const modal = document.getElementById("kk-compare-modal");
+    const dlg = document.getElementById("kk-compare-dialog");
+    dlg.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span class="text-eyebrow">Side-by-Side Specification</span>
+          <h2 class="font-display" style="margin:4px 0 0;font-size:30px;color:var(--kk-forest)">Compare Craft Pieces</h2>
+        </div>
+        <button type="button" class="kk-icon-btn" id="kk-cmp-close" aria-label="Close comparison">${ICONS.close}</button>
+      </div>
+      <div class="kk-table-wrap">
+        <table class="kk-table">
+          <thead>
+            <tr>
+              <th>Attribute</th>
+              ${items.map((p) => `<th><a href="product.html?slug=${encodeURIComponent(p.slug)}" style="color:var(--kk-forest);text-decoration:underline">${p.name}</a></th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Preview</strong></td>${items.map((p) => `<td><img src="${p.images[0]}" alt="${p.name}" style="width:88px;height:110px;object-fit:cover"></td>`).join("")}</tr>
+            <tr><td><strong>Price</strong></td>${items.map((p) => `<td class="text-price">${formatPaise(p.pricePaise)}</td>`).join("")}</tr>
+            <tr><td><strong>Artisan &amp; Town</strong></td>${items.map((p) => `<td>${p.artisanName}<br><span style="color:var(--kk-mist);font-size:12px">${p.artisanTown}</span></td>`).join("")}</tr>
+            <tr><td><strong>Craft &amp; Region</strong></td>${items.map((p) => `<td>${p.craft} · ${p.region}</td>`).join("")}</tr>
+            <tr><td><strong>Materials</strong></td>${items.map((p) => `<td>${p.materials.join(", ")}</td>`).join("")}</tr>
+            <tr><td><strong>Dimensions &amp; Weight</strong></td>${items.map((p) => `<td>${p.dimensions} · ${p.weightGrams} g</td>`).join("")}</tr>
+            <tr><td><strong>Care</strong></td>${items.map((p) => `<td style="font-size:13px">${p.careNote}</td>`).join("")}</tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+    dlg.querySelector("#kk-cmp-close").addEventListener("click", closeGlobalModals);
+    const backdrop = document.getElementById("kk-backdrop");
+    if (backdrop) backdrop.classList.add("open");
+    modal.classList.add("open");
+    engageTrap(dlg);
+  }
+
+  function confirmDialog(title, message, confirmLabel, onConfirm) {
+    ensureGlobalModals();
+    const modal = document.getElementById("kk-confirm-modal");
+    const dlg = document.getElementById("kk-confirm-dialog");
+    dlg.innerHTML = `
+      <h2 class="font-display" style="margin:0 0 8px;font-size:28px;color:var(--kk-forest)">${title}</h2>
+      <p style="margin:0 0 20px;font-size:15px;color:var(--kk-charcoal)">${message}</p>
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button type="button" id="kk-conf-cancel" class="kk-btn kk-btn-ghost kk-btn-sm">Cancel</button>
+        <button type="button" id="kk-conf-ok" class="kk-btn kk-btn-primary kk-btn-sm">${confirmLabel || "Confirm"}</button>
+      </div>
+    `;
+    dlg.querySelector("#kk-conf-cancel").addEventListener("click", closeGlobalModals);
+    dlg.querySelector("#kk-conf-ok").addEventListener("click", () => {
+      closeGlobalModals();
+      if (typeof onConfirm === "function") onConfirm();
+    });
+    const backdrop = document.getElementById("kk-backdrop");
+    if (backdrop) backdrop.classList.add("open");
+    modal.classList.add("open");
+    engageTrap(dlg);
+  }
+
   function injectPublicShell() {
+    ensureGlobalModals();
     const body = document.body;
     if (body.dataset.shell !== "public") return;
 
@@ -389,7 +692,7 @@
           <span class="kk-wordmark-sub">store</span>
         </a>
         <nav class="kk-nav-links" aria-label="Main navigation">
-          <button type="button" id="kk-mega-toggle" class="kk-nav-link" style="background:none;border:0;cursor:pointer">Shop</button>
+          <button type="button" id="kk-mega-toggle" class="kk-nav-link" aria-expanded="false" aria-controls="kk-megamenu" style="background:none;border:0;cursor:pointer">Shop</button>
           <a href="craft.html?slug=pottery-terracotta" class="kk-nav-link ${page === "craft.html" ? "active" : ""}">Crafts</a>
           <a href="region.html?slug=south-india" class="kk-nav-link ${page === "region.html" ? "active" : ""}">Regions</a>
           <a href="artisans.html" class="kk-nav-link ${page === "artisans.html" ? "active" : ""}">Artisans</a>
@@ -450,8 +753,8 @@
     body.prepend(header);
     body.prepend(announcement);
     body.prepend(skip);
+    body.classList.add("kk-shell-ready");
 
-    // Overlays, Drawers, Footer, Tab Bar, Kala Panel
     const extra = document.createElement("div");
     extra.innerHTML = `
       <div class="kk-thread-progress-desktop" aria-hidden="true">
@@ -513,7 +816,7 @@
         </nav>
       </aside>
 
-      <button type="button" class="kk-kala-fab" id="kk-kala-fab" aria-label="Ask Kala shopping assistant">
+      <button type="button" class="kk-kala-fab kk-magnetic" id="kk-kala-fab" aria-label="Ask Kala shopping assistant">
         <span style="color:#9AD0C8">${ICONS.sparkle}</span>
         <span>Kala</span>
       </button>
@@ -524,27 +827,16 @@
             <span style="color:#9AD0C8">${ICONS.sparkle}</span>
             <div>
               <strong class="font-display" style="font-size:22px;display:block;line-height:1">Ask Kala</strong>
-              <span style="font-size:11px;color:#9AD0C8">Catalogue-grounded assistant</span>
+              <span style="font-size:11px;color:#9AD0C8">Catalogue-grounded guide</span>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" id="kk-kala-reset" style="background:none;border:1px solid rgba(216,199,162,0.35);color:var(--kk-gold-light);border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer">Reset</button>
             <a href="kala.html" style="font-size:12px;color:var(--kk-gold-light);text-decoration:underline">Full view</a>
             <button type="button" class="kk-icon-btn" id="kk-close-kala" style="color:var(--kk-ivory)" aria-label="Close Kala">${ICONS.close}</button>
           </div>
         </div>
-        <div id="kk-kala-messages" aria-live="polite" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
-          <div style="padding:8px 12px;border-radius:10px;border:1px solid rgba(47,124,116,0.3);background:var(--kk-loom-tint);font-size:12px;color:var(--kk-forest)">
-            Kala can make mistakes. Prices and stock come from the catalogue. <span class="kk-tag kk-tag-ai">Sample</span>
-          </div>
-          <div class="kk-card" style="padding:12px 14px;font-size:14px">
-            Namaste. Ask me to find a craft piece, compare two items, or plan a gift within your budget.
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px">
-            ${["Gifts for my mother under ₹1,500", "Brass lamp for a reading corner", "Compare two pieces"].map((c) => `
-              <button type="button" class="kk-chip kk-chip-ai" data-kala-prompt="${c}" style="font-size:12px">${c}</button>
-            `).join("")}
-          </div>
-        </div>
+        <div id="kk-kala-messages" aria-live="polite" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px"></div>
         <form id="kk-kala-form" style="display:flex;gap:8px;padding:12px;border-top:1px solid var(--kk-linen);background:var(--kk-surface)">
           <input type="text" id="kk-kala-input" class="kk-input" placeholder="Ask about crafts or budgets..." style="min-height:42px">
           <button type="submit" class="kk-btn kk-btn-primary" style="padding:0 18px">Ask</button>
@@ -575,6 +867,9 @@
               <p style="margin:14px 0 0;font-size:13px;color:rgba(216,199,162,0.8)">
                 ${state.siteContent.footerLine || "Tapy store is a student project."}
               </p>
+              <div style="margin-top:16px">
+                <a href="index.html?replay=1" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-gold-light);text-decoration:underline">↻ Replay Intro Experience</a>
+              </div>
             </div>
             <div>
               <h3 style="margin:0 0 14px;font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-gold-light)">Marketplace</h3>
@@ -624,14 +919,22 @@
     `;
     body.appendChild(extra);
 
-    // Header scroll transparency on home
-    if (isHome) {
-      const onScroll = () => {
-        if (window.scrollY > 24) header.classList.remove("transparent-top");
-        else header.classList.add("transparent-top");
-      };
-      window.addEventListener("scroll", onScroll, { passive: true });
-    }
+    // Smart Sticky Header scroll behavior
+    let lastScrollY = window.scrollY;
+    const onScrollHeader = () => {
+      const y = window.scrollY;
+      if (isHome) {
+        header.classList.toggle("transparent-top", y <= 24);
+      }
+      header.classList.toggle("is-scrolled", y > 24);
+      if (y > 220 && y > lastScrollY + 12) {
+        header.classList.add("is-hidden");
+      } else if (y < lastScrollY - 8 || y <= 140) {
+        header.classList.remove("is-hidden");
+      }
+      lastScrollY = y;
+    };
+    window.addEventListener("scroll", onScrollHeader, { passive: true });
 
     // Announcement rotation
     let annIdx = 0;
@@ -644,10 +947,15 @@
     // Mega menu
     const megaToggle = document.getElementById("kk-mega-toggle");
     const megaMenu = document.getElementById("kk-megamenu");
-    megaToggle.addEventListener("click", () => megaMenu.classList.toggle("open"));
-    header.addEventListener("mouseleave", () => megaMenu.classList.remove("open"));
+    megaToggle.addEventListener("click", () => {
+      const open = megaMenu.classList.toggle("open");
+      megaToggle.setAttribute("aria-expanded", String(open));
+    });
+    header.addEventListener("mouseleave", () => {
+      megaMenu.classList.remove("open");
+      megaToggle.setAttribute("aria-expanded", "false");
+    });
 
-    // Modal / drawer helpers
     const backdrop = document.getElementById("kk-backdrop");
     const searchOverlay = document.getElementById("kk-search-overlay");
     const cartDrawer = document.getElementById("kk-cart-drawer");
@@ -660,13 +968,18 @@
       cartDrawer.classList.remove("open");
       mobDrawer.classList.remove("open");
       megaMenu.classList.remove("open");
+      megaToggle.setAttribute("aria-expanded", "false");
+      closeGlobalModals();
     }
 
     backdrop.addEventListener("click", closeAll);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeAll();
-        kalaPanel.classList.remove("open");
+        if (kalaPanel.classList.contains("open")) {
+          kalaPanel.classList.remove("open");
+          releaseTrap();
+        }
       }
     });
 
@@ -674,7 +987,7 @@
       closeAll();
       backdrop.classList.add("open");
       searchOverlay.classList.add("open");
-      setTimeout(() => document.getElementById("kk-overlay-search-input").focus(), 40);
+      engageTrap(searchOverlay);
     };
     document.getElementById("kk-open-search-d").addEventListener("click", openSearch);
     document.getElementById("kk-open-search-m").addEventListener("click", openSearch);
@@ -691,6 +1004,7 @@
       renderCartDrawerBody();
       backdrop.classList.add("open");
       cartDrawer.classList.add("open");
+      engageTrap(cartDrawer);
     });
     document.getElementById("kk-close-bag").addEventListener("click", closeAll);
 
@@ -698,53 +1012,85 @@
       closeAll();
       backdrop.classList.add("open");
       mobDrawer.classList.add("open");
+      engageTrap(mobDrawer);
     });
     document.getElementById("kk-close-mobmenu").addEventListener("click", closeAll);
 
     // Kala Panel
+    const msgsEl = document.getElementById("kk-kala-messages");
+    function renderKalaWelcome() {
+      msgsEl.innerHTML = `
+        <div style="padding:8px 12px;border-radius:10px;border:1px solid rgba(47,124,116,0.3);background:var(--kk-loom-tint);font-size:12px;color:var(--kk-forest)">
+          Deterministic catalogue guide (no external LLM). Prices &amp; stock match our demo catalogue. <span class="kk-tag kk-tag-ai">Sample</span>
+        </div>
+        <div class="kk-card" style="padding:12px 14px;font-size:14px">
+          Namaste. Ask me to find a craft piece, compare two items, or plan a gift within your budget.
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${["Gifts for my mother under ₹1,500", "Brass lamp for a reading corner", "Compare two pieces"].map((c) => `
+            <button type="button" class="kk-chip kk-chip-ai" data-kala-prompt="${c}" style="font-size:12px">${c}</button>
+          `).join("")}
+        </div>
+      `;
+      msgsEl.querySelectorAll("[data-kala-prompt]").forEach((btn) => {
+        btn.addEventListener("click", () => sendKala(btn.getAttribute("data-kala-prompt")));
+      });
+    }
+    renderKalaWelcome();
+    document.getElementById("kk-kala-reset").addEventListener("click", renderKalaWelcome);
+
     const openKala = (prefill) => {
       kalaPanel.classList.add("open");
+      engageTrap(kalaPanel);
       if (prefill) sendKala(prefill);
     };
     window.TapyOpenKala = openKala;
     document.getElementById("kk-kala-fab").addEventListener("click", () => openKala());
     const mobKalaBtn = document.getElementById("kk-open-kala-m");
     if (mobKalaBtn) mobKalaBtn.addEventListener("click", () => openKala());
-    document.getElementById("kk-close-kala").addEventListener("click", () => kalaPanel.classList.remove("open"));
+    document.getElementById("kk-close-kala").addEventListener("click", () => {
+      kalaPanel.classList.remove("open");
+      releaseTrap();
+    });
 
     function sendKala(text) {
-      const msgsEl = document.getElementById("kk-kala-messages");
       const userBubble = document.createElement("div");
       userBubble.style.cssText = "align-self:flex-end;max-width:85%;padding:10px 14px;border-radius:12px;background:var(--kk-forest);color:var(--kk-ivory);font-size:14px";
       userBubble.textContent = text;
       msgsEl.appendChild(userBubble);
 
-      const reply = window.TapyAI.answerShopper(text);
-      const botBubble = document.createElement("div");
-      botBubble.className = "kk-card";
-      botBubble.style.cssText = "padding:12px 14px;font-size:14px";
-      const cardsHtml = (reply.productIds || [])
-        .map((id) => window.TapyData.PRODUCTS.find((p) => p.id === id))
-        .filter(Boolean)
-        .map((p) => `
-          <a href="product.html?slug=${encodeURIComponent(p.slug)}" style="display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--kk-linen);border-radius:10px;background:var(--kk-ivory);margin-top:8px">
-            <img src="${p.images[0]}" alt="${p.name}" style="width:48px;height:56px;object-fit:cover">
-            <div style="min-width:0;flex:1">
-              <div style="font-size:11px;text-transform:uppercase;color:var(--kk-mist)">${p.artisanName}</div>
-              <div class="font-display" style="font-size:17px;color:var(--kk-forest)">${p.name}</div>
-              <div class="text-price" style="font-size:13px">${formatPaise(p.pricePaise)}</div>
-            </div>
-          </a>
-        `)
-        .join("");
-      botBubble.innerHTML = `<p style="margin:0 0 6px">${reply.text}</p><p style="margin:0;font-size:11px;color:var(--kk-loom)">Basis: ${reply.basis}</p>${cardsHtml}`;
-      msgsEl.appendChild(botBubble);
+      const typing = document.createElement("div");
+      typing.style.cssText = "font-size:12px;color:var(--kk-loom);padding:4px 8px";
+      typing.textContent = "Kala is checking the catalogue…";
+      msgsEl.appendChild(typing);
       msgsEl.scrollTop = msgsEl.scrollHeight;
+
+      setTimeout(() => {
+        typing.remove();
+        const reply = window.TapyAI.answerShopper(text);
+        const botBubble = document.createElement("div");
+        botBubble.className = "kk-card";
+        botBubble.style.cssText = "padding:12px 14px;font-size:14px";
+        const cardsHtml = (reply.productIds || [])
+          .map((id) => window.TapyData.PRODUCTS.find((p) => p.id === id))
+          .filter(Boolean)
+          .map((p) => `
+            <a href="product.html?slug=${encodeURIComponent(p.slug)}" style="display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--kk-linen);border-radius:10px;background:var(--kk-ivory);margin-top:8px">
+              <img src="${p.images[0]}" alt="${p.name}" style="width:48px;height:56px;object-fit:cover">
+              <div style="min-width:0;flex:1">
+                <div style="font-size:11px;text-transform:uppercase;color:var(--kk-mist)">${p.artisanName}</div>
+                <div class="font-display" style="font-size:17px;color:var(--kk-forest)">${p.name}</div>
+                <div class="text-price" style="font-size:13px">${formatPaise(p.pricePaise)}</div>
+              </div>
+            </a>
+          `)
+          .join("");
+        botBubble.innerHTML = `<p style="margin:0 0 6px">${reply.text}</p><p style="margin:0;font-size:11px;color:var(--kk-loom)">Basis: ${reply.basis}</p>${cardsHtml}`;
+        msgsEl.appendChild(botBubble);
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+      }, 180);
     }
 
-    document.querySelectorAll("[data-kala-prompt]").forEach((btn) => {
-      btn.addEventListener("click", () => sendKala(btn.getAttribute("data-kala-prompt")));
-    });
     document.getElementById("kk-kala-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const inp = document.getElementById("kk-kala-input");
@@ -755,6 +1101,7 @@
     });
 
     updateHeaderBadges();
+    renderCompareBar();
     requestAnimationFrame(() => {
       if (window.TapyMotion && typeof window.TapyMotion.init === "function") {
         window.TapyMotion.init();
@@ -774,6 +1121,12 @@
     isWishlisted,
     renderProductCardHTML,
     wireProductCardEvents,
+    openQuickView,
+    recordRecentlyViewed,
+    getRecentlyViewed,
+    toggleCompare,
+    getCompareIds,
+    confirmDialog,
     pic,
     ICONS
   };

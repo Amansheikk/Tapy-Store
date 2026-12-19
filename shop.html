@@ -4,15 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Explore Crafts | Tapy store</title>
+  <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
   <script defer src="assets/js/vendor/gsap.min.js"></script>
   <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/vendor/Flip.min.js"></script>
+  <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
@@ -28,16 +32,17 @@
           <p class="text-eyebrow">Catalogue &amp; Smart Search</p>
           <h1 class="text-h1" style="margin-top:6px;color:var(--kk-forest)">Explore the Shelf</h1>
         </div>
-        <span class="kk-tag">Demo</span>
+        <span class="kk-tag">Demo · 24 Handcrafted Pieces</span>
       </div>
 
-      <form id="shop-search-form" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <form id="shop-search-form" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px">
         <label for="shop-search-input" class="sr-only">Search crafts naturally</label>
         <input id="shop-search-input" type="search" class="kk-input" style="flex:1;min-width:240px" placeholder="Search by craft, town, material, or e.g. brass lamp under ₹3,000">
-        <button type="submit" class="kk-btn kk-btn-forest">Search</button>
+        <button type="submit" class="kk-btn kk-btn-forest kk-magnetic">Search</button>
       </form>
 
-      <div id="shop-ai-chips" style="display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-radius:12px;border:1px solid rgba(47,124,116,0.35);background:rgba(220,237,232,0.6);margin-bottom:24px"></div>
+      <div id="shop-ai-chips" style="display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-radius:12px;border:1px solid rgba(47,124,116,0.35);background:rgba(220,237,232,0.6);margin-bottom:18px"></div>
+      <div id="shop-active-pills" style="display:none;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:20px"></div>
 
       <div id="shop-layout" style="display:grid;grid-template-columns:1fr;gap:32px">
         <aside id="shop-sidebar" class="kk-card" style="display:none;align-self:start">
@@ -51,7 +56,7 @@
               <button type="button" id="open-mobile-filters" class="kk-btn kk-btn-ghost kk-btn-sm" style="border:1px solid var(--kk-linen)">Filters</button>
               <span id="shop-count" style="font-size:14px;color:var(--kk-mist)"></span>
             </div>
-            <select id="shop-sort" class="kk-select" style="width:200px" aria-label="Sort products">
+            <select id="shop-sort" class="kk-select" style="width:210px" aria-label="Sort products">
               <option value="newest">Recently Added</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
@@ -60,6 +65,12 @@
           <div id="shop-grid" class="kk-product-grid"></div>
         </div>
       </div>
+
+      <section id="shop-recent-section" style="display:none;margin-top:64px;padding-top:40px;border-top:1px solid var(--kk-linen)">
+        <p class="text-eyebrow">Your Trail</p>
+        <h2 class="text-h2" style="margin:6px 0 24px;color:var(--kk-forest)">Recently Viewed</h2>
+        <div id="shop-recent-grid" class="kk-product-grid kk-product-grid-4"></div>
+      </section>
     </div>
   </main>
 
@@ -83,7 +94,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const { CRAFTS, REGIONS, PRODUCTS } = window.TapyData;
-      const { getParam, renderProductCardHTML, wireProductCardEvents } = window.TapyApp;
+      const { getParam, renderProductCardHTML, wireProductCardEvents, getRecentlyViewed } = window.TapyApp;
       const { parseSearchIntent } = window.TapyAI;
 
       let activeQuery = getParam("q");
@@ -122,15 +133,44 @@
             <button type="button" data-f-reset class="kk-btn kk-btn-ghost kk-btn-sm">Reset all filters</button>
           </div>
         `;
-        targetEl.querySelectorAll("[data-f-craft]").forEach((b) => b.addEventListener("click", () => { craftFilter = b.getAttribute("data-f-craft"); activeQuery = ""; renderAll(); }));
-        targetEl.querySelectorAll("[data-f-region]").forEach((b) => b.addEventListener("click", () => { regionFilter = b.getAttribute("data-f-region"); activeQuery = ""; renderAll(); }));
-        targetEl.querySelector("[data-f-price]").addEventListener("input", (e) => { maxRupees = Number(e.target.value); renderAll(); });
-        targetEl.querySelector("[data-f-reset]").addEventListener("click", () => { craftFilter = ""; regionFilter = ""; maxRupees = 5000; activeQuery = ""; searchInp.value = ""; renderAll(); });
+        targetEl.querySelectorAll("[data-f-craft]").forEach((b) => b.addEventListener("click", () => { craftFilter = b.getAttribute("data-f-craft"); activeQuery = ""; renderAll(true); }));
+        targetEl.querySelectorAll("[data-f-region]").forEach((b) => b.addEventListener("click", () => { regionFilter = b.getAttribute("data-f-region"); activeQuery = ""; renderAll(true); }));
+        targetEl.querySelector("[data-f-price]").addEventListener("input", (e) => { maxRupees = Number(e.target.value); renderAll(false); });
+        targetEl.querySelector("[data-f-reset]").addEventListener("click", () => { craftFilter = ""; regionFilter = ""; maxRupees = 5000; activeQuery = ""; searchInp.value = ""; renderAll(true); });
       }
 
-      function renderAll() {
+      function renderActivePills() {
+        const pillsEl = document.getElementById("shop-active-pills");
+        const pills = [];
+        if (craftFilter) {
+          const c = CRAFTS.find((x) => x.slug === craftFilter);
+          if (c) pills.push({ label: c.name, clear: () => { craftFilter = ""; } });
+        }
+        if (regionFilter) {
+          const r = REGIONS.find((x) => x.slug === regionFilter);
+          if (r) pills.push({ label: r.name, clear: () => { regionFilter = ""; } });
+        }
+        if (maxRupees < 5000) {
+          pills.push({ label: "Max ₹" + maxRupees.toLocaleString("en-IN"), clear: () => { maxRupees = 5000; } });
+        }
+        if (!pills.length) {
+          pillsEl.style.display = "none";
+          return;
+        }
+        pillsEl.style.display = "flex";
+        pillsEl.innerHTML = pills.map((p, i) => `<button type="button" class="kk-chip active" data-rm-pill="${i}">${p.label} ×</button>`).join("");
+        pillsEl.querySelectorAll("[data-rm-pill]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pills[Number(btn.getAttribute("data-rm-pill"))].clear();
+            renderAll(true);
+          });
+        });
+      }
+
+      function renderAll(useFlip) {
         renderFacets(document.getElementById("shop-facets-mount"));
         renderFacets(document.getElementById("mobile-facets-mount"));
+        renderActivePills();
 
         const intent = activeQuery.trim() ? parseSearchIntent(activeQuery) : null;
         const chipsBar = document.getElementById("shop-ai-chips");
@@ -139,7 +179,7 @@
           chipsBar.innerHTML = `<span style="font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-forest)">Interpreted as:</span>` +
             intent.chips.map((c) => `<span class="kk-chip kk-chip-ai">${c.label}</span>`).join("") +
             `<button type="button" id="clear-ai-q" class="kk-btn kk-btn-ghost kk-btn-sm">Clear query</button>`;
-          document.getElementById("clear-ai-q").addEventListener("click", () => { activeQuery = ""; searchInp.value = ""; renderAll(); });
+          document.getElementById("clear-ai-q").addEventListener("click", () => { activeQuery = ""; searchInp.value = ""; renderAll(true); });
         } else {
           chipsBar.style.display = "none";
         }
@@ -152,6 +192,7 @@
           if (effCraft && p.craftSlug !== effCraft) return false;
           if (effRegion && p.regionSlug !== effRegion) return false;
           if (p.pricePaise > effMaxPaise) return false;
+          if (intent && intent.minPricePaise && p.pricePaise < intent.minPricePaise) return false;
           if (intent && intent.materialKeyword && !p.materials.some((m) => m.toLowerCase().includes(intent.materialKeyword)) && !p.tags.includes(intent.materialKeyword)) return false;
           return true;
         });
@@ -161,28 +202,48 @@
 
         document.getElementById("shop-count").innerHTML = `Showing <strong>${list.length}</strong> ${list.length === 1 ? "piece" : "pieces"}`;
         const grid = document.getElementById("shop-grid");
-        if (list.length === 0) {
-          grid.innerHTML = `<div class="kk-card" style="grid-column:1/-1;text-align:center;padding:40px">
-            <h3 class="font-display" style="font-size:26px;color:var(--kk-forest)">No pieces match these filters</h3>
-            <p style="color:var(--kk-mist)">Try relaxing your budget or selecting another craft.</p>
-          </div>`;
+        const applyGrid = () => {
+          if (list.length === 0) {
+            grid.innerHTML = `<div class="kk-card" style="grid-column:1/-1;text-align:center;padding:44px">
+              <h3 class="font-display" style="font-size:28px;color:var(--kk-forest)">No pieces match these filters</h3>
+              <p style="color:var(--kk-mist);margin-bottom:18px">Try relaxing your budget or exploring all eight Indian craft traditions.</p>
+              <button type="button" id="empty-reset-btn" class="kk-btn kk-btn-primary">Reset all filters</button>
+            </div>`;
+            document.getElementById("empty-reset-btn").addEventListener("click", () => {
+              craftFilter = ""; regionFilter = ""; maxRupees = 5000; activeQuery = ""; searchInp.value = ""; renderAll(true);
+            });
+          } else {
+            grid.innerHTML = list.map((p) => renderProductCardHTML(p, { showCompare: true })).join("");
+            wireProductCardEvents(grid);
+          }
+        };
+
+        if (useFlip && window.TapyMotion && window.TapyMotion.flipContainer) {
+          window.TapyMotion.flipContainer(grid, applyGrid);
         } else {
-          grid.innerHTML = list.map(renderProductCardHTML).join("");
-          wireProductCardEvents(grid);
+          applyGrid();
         }
+      }
+
+      const recent = getRecentlyViewed("").slice(0, 4);
+      if (recent.length) {
+        document.getElementById("shop-recent-section").style.display = "block";
+        const rg = document.getElementById("shop-recent-grid");
+        rg.innerHTML = recent.map((p) => renderProductCardHTML(p)).join("");
+        wireProductCardEvents(rg);
       }
 
       document.getElementById("shop-search-form").addEventListener("submit", (e) => {
         e.preventDefault();
         activeQuery = searchInp.value.trim();
-        renderAll();
+        renderAll(true);
       });
-      document.getElementById("shop-sort").addEventListener("change", (e) => { sortBy = e.target.value; renderAll(); });
+      document.getElementById("shop-sort").addEventListener("change", (e) => { sortBy = e.target.value; renderAll(true); });
       const mobDrawer = document.getElementById("mobile-filter-drawer");
       document.getElementById("open-mobile-filters").addEventListener("click", () => mobDrawer.classList.add("open"));
       document.getElementById("close-mobile-filters").addEventListener("click", () => mobDrawer.classList.remove("open"));
 
-      renderAll();
+      renderAll(false);
     });
   </script>
 </body>

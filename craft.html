@@ -4,15 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Craft Tradition | Tapy store</title>
+  <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
   <script defer src="assets/js/vendor/gsap.min.js"></script>
   <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/vendor/Flip.min.js"></script>
+  <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
@@ -31,9 +35,14 @@
 
       document.title = craft.name + " | Tapy store";
       document.getElementById("craft-root").innerHTML = `
-        <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:24px">
+        <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:18px">
           <a href="index.html">Home</a> &rsaquo; <a href="shop.html">Shop</a> &rsaquo; <strong style="color:var(--kk-charcoal)">${craft.name}</strong>
         </nav>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px" aria-label="Switch craft tradition">
+          ${CRAFTS.map((c) => `<a href="craft.html?slug=${c.slug}" class="kk-chip ${c.slug === craft.slug ? "active" : ""}">${c.name}</a>`).join("")}
+        </div>
+
         <header style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px;align-items:center;border-bottom:1px solid var(--kk-linen);padding-bottom:44px;margin-bottom:36px">
           <div>
             <span class="kk-tag">${craft.tagLabel || "Illustrative"}</span>
@@ -45,13 +54,13 @@
               ${craft.subCrafts.map((sc) => `<span class="kk-chip">${sc}</span>`).join("")}
             </div>
           </div>
-          <div class="kk-arch kk-arch-4-5" style="max-width:340px;margin:0 auto;border:1px solid var(--kk-linen);box-shadow:var(--shadow-md)">
+          <div class="kk-arch kk-arch-4-5 kk-tilt" style="max-width:340px;margin:0 auto;border:1px solid var(--kk-linen);box-shadow:var(--shadow-lg)">
             ${pic(craft.image, { alt: craft.imageAlt, sizes: "(min-width:1024px) 340px, 90vw", style: "width:100%;height:100%;object-fit:cover" })}
           </div>
         </header>
 
         <div class="kk-product-grid kk-product-grid-4" id="craft-products">
-          ${items.map(renderProductCardHTML).join("")}
+          ${items.map((p) => renderProductCardHTML(p, { showCompare: true })).join("")}
         </div>
 
         ${artisan ? `

@@ -142,6 +142,78 @@
       2400
     ],
     "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQBACdASoYAB4APsVQn0ynpSKiN+gA8BiJYwC06EQ1y0SCJX1as7I4gAD+8C7aTAdT4yODas1WOWfaH+gUtbpaBzEKi34eOnObWc3M8lLYxCWOPGCV9aAA"
+  },
+  "craft/pottery-vessel.jpg": {
+    "base": "assets/images/craft/pottery-vessel",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAAAwBQCdASoYACAAPqlGnUmmJCMhMAwAwBUJQBfJCv3tTPdqi2wBIFhBH6N4irad2sEF2AD+7VBXHyrvnr0Uh+/fE3aQpteQ/Y6ObTth5X+CIw2SZk315x7b5Z44Nm3GAx3+PMm4UXTNjOOxQqnJdSkE4KsCCXF0e5r0mcLRZlmfG5rF8OQJQVhuoB98ieXclRMzRaAZfi/5E5KkCetAAA=="
+  },
+  "craft/handloom-stole.jpg": {
+    "base": "assets/images/craft/handloom-stole",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRvQAAABXRUJQVlA4IOgAAAAwBgCdASoYACAAPrVOn0snJCKhqA1Q4BaJYwCzhagR/ZYw3AVL2FtPYxVDiRgcKpFn1Lr6rgp5EruwAP4LrUoA/8lVDiIagZPvm7gAhu1P99XRSJjWDNHzeqVXobK45p6cwIANrQSFvvFw1de1FPfSgoQTOnf2ocZ8XJUnFBrL0N2tX5HeaU/Wkkv/khrMIhR8vb/Lebz9V8eqi1v5gWB5DIY5AO884UDhvcPnykW8Wiypte8Te9GXxziQU5A9SpG5IxpFuNgdCZW/f4Mz497N3EqlxH6+iouK7xsc5llNfXBzpKhuGAAA"
+  },
+  "craft/dhokra-lamp.jpg": {
+    "base": "assets/images/craft/dhokra-lamp",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAABwBQCdASoYACAAPrFEnUmnI6KhN/VYAOAWCWMAtOhCCGJIvk0DrjQQ+QlnNTlpVdN83s4eAM4TfOydJ79f1UClIWW6SdDVS9v1HAjzSzq9rKdhk9ySwEhsFPIOH/PLBbCwfbBqO9GAoMuj+DQb99qq0qp3Bnq7QqRd0qO9Y5TQQSDAU32kcxlFIzuJeNpuAceZQODffzTQHBrSaIGaCnuPDtx1Hl/lb2DFx0GWJxzORAvIeanxPTXIg0Y8AA=="
+  },
+  "craft/rosewood-tray.jpg": {
+    "base": "assets/images/craft/rosewood-tray",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRjYBAABXRUJQVlA4ICoBAADQBQCdASoYACAAPrVSo00nJKMiKAgA4BaJYwC1G476gKnJHU/haXpeDbTzIPX6cnpWxHHaoglwAP77qeflqUuGgdLkqvusZXdEBFUGAbHVUuaXWadeg31JbcgWAMe40TS/U15xvUgX0wciWMdZR5qhNhKVXdqdYOTGzDCP82iqInnK1Z9rifvuOEUOC+O+Ki09yIWuz+RCUxBM9gTckvgDGIgb7lCD49u1jhFi2Qgt5MpLshYqgxgni5kLamypM0/2m5nmefJHMUHV5DM03kL70HuxUFUdv8HTAbhj5yDo2cwmvzylSMB10aBid8U9CFIUntFehOM3QVNu5/64Wy1kzbqyj+J9EhZM7jrE9Qld2aepwLtrdiCLOzRwZhml7b4EvTGbZLyEwIAA"
+  },
+  "craft/lacquer-nesting.jpg": {
+    "base": "assets/images/craft/lacquer-nesting",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRkgBAABXRUJQVlA4IDwBAACwBgCdASoYACAAPrVSok0nJKMiKAgA4BaJagCdMoR+HaAEDKcr1gg+IvNfZiFJNMyYpyeAIwjvtlDsZxqmwAD1VpvKuHLN6ifeS7YrjW52WRXY/Hk30bcf9qECtujzQ/17exz6Tj9zgrlCasA8Ph/NvDQb1qMk5ztFacuOezZ1qsTNCw59HAze0MxxmALRsXqhvB0Wnm/i4Is7iiZdk3fk4tY7R7eJD4iulgWEvbSqPFnWOYANnU06hmIPmFWT6eexRuuvhB7FH3SXSW+CIYqLy29biy5Y/lnSyONN+A+RgH+sfmNhisSFZXn0zQ2/cmfelIcQGLlUq3JJ3Fu9J9gAKFS7furZPHqSqqimesRbtgUV1jzfkvI7+xzZ77naxeOSJ82fwvPXi0g2NVQENk4cT24171gcYCXmzAAA"
+  },
+  "craft/pattachitra-scroll.jpg": {
+    "base": "assets/images/craft/pattachitra-scroll",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAACQBQCdASoYACAAPqFAmEmmJCKhN+gAwBQJYwCdMwBE6BljZ7hcH4hTFacNdTDSo5JLWLtt1AD+787si1llV4X3RKjvMwbd88Ge/yVu260ve6iJH/fN3SXcUmd8xCj8z61+Rvwm7Oh4uWl6tqOCf0oVuWPyj9pxW4XS9C0jzRjejhXtGJ1zjLM2J9Jau03klDPbR4i5xEytpvXDD4EkWD5UczKCkFpa2FuFfbSyU7h+ZE5NVuVvcZBJLaHwDm6w/OKXAAAA"
+  },
+  "craft/filigree-jewellery.jpg": {
+    "base": "assets/images/craft/filigree-jewellery",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRiQBAABXRUJQVlA4IBgBAADwBQCdASoYACAAPrVInUmnJCKhMAgA4BaJZQCw8AgOVugTekk0OEYUsHMSPu3QnlT3UtjeudKqmAD+6n6Sgksk7PRJFeaiAwvwulsTi9Apykud36tbddr3/26x4ZTF1DSv0JuI/AxocMgCk+ViG7W9xK9W1R4wMFrr/TSmJZwahKZjMT1R5kBXzPIvVigLtS/cxDNSZ3DYswL6qUsSTtG/E6vVgEnIAYg3Ohs2QltWvD6ONDY6hVrWjoMHweggEpdkXD82ZYbbHExQgAKqF56dZHnd6m5caq3CTmAUKIoA6zv/deGIQmrs1LLJULaNwoSu06TytpAXO/kBTgCpKEJISB1HyVbax9bsf0a5aKrkwwSzJgdLFAAA"
+  },
+  "craft/bamboo-lantern.jpg": {
+    "base": "assets/images/craft/bamboo-lantern",
+    "width": 1024,
+    "height": 1365,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAACQBQCdASoYACAAPq1GnEmmJCKhMAwAwBWJYgC7ABukgMhNNq5Bf6BWP9PpGlmGth1ssXs9QAD+7edtN/t06OaL3GiWRLuXEib3CDy6v6YvGV2JMiKhiHmn9hUw+dJx/U357d9QhnLgPDUa7ebqGaK2v3d+vrXmKV40vu5263K1Fh3OM8tvTyO6S06JiJ42hfuVvXgeZBTHZ0FMn+K2h9VwMPd+p4QsbrQL7a8GuAT9kBSBDPGAf0Py8iZoiF2eqe9rr/MYrQwEK+BD4AA="
   }
 };
 
@@ -169,7 +241,7 @@
       return `<img${idAttr}${cls} src="${escAttr(src)}" alt="${alt}" width="${w}" height="${h}" loading="${loading}" decoding="${decoding}"${aria}${extraStyle ? ` style="${escAttr(extraStyle)}"` : ""}>`;
     }
 
-    const avifSet = meta.widths.map((w) => `${meta.base}-${w}.avif ${w}w`).join(", ");
+    const avifSource = meta.hasAvif === false ? "" : `<source type="image/avif" srcset="${meta.widths.map((w) => `${meta.base}-${w}.avif ${w}w`).join(", ")}" sizes="${sizes}">\n      `;
     const webpSet = meta.widths.map((w) => `${meta.base}-${w}.webp ${w}w`).join(", ");
     const blurBg = o.noBlur ? "" : `background-image:url('${meta.blur}');background-size:cover;background-position:center;`;
     const styleAttr = `${blurBg}${extraStyle}`;
@@ -178,9 +250,8 @@
     const picStyle = o.pictureStyle ? ` style="${escAttr(o.pictureStyle)}"` : "";
 
     return `<picture${picCls}${picStyle}>
-      <source type="image/avif" srcset="${avifSet}" sizes="${sizes}">
-      <source type="image/webp" srcset="${webpSet}" sizes="${sizes}">
-      <img${idAttr}${cls} src="${escAttr(meta.base + ".jpg")}" alt="${alt}" width="${meta.width}" height="${meta.height}" loading="${loading}" decoding="${decoding}"${priority}${aria} style="${escAttr(styleAttr)}">
+      ${avifSource}<source type="image/webp" srcset="${webpSet}" sizes="${sizes}">
+      <img${idAttr}${cls} src="${escAttr(meta.base + ".jpg")}" alt="${alt}" width="${meta.width}" height="${meta.height}" loading="${loading}" decoding="${decoding}"${priority}${aria} style="${escAttr(styleAttr)}" onload="this.style.backgroundImage='none'">
     </picture>`;
   }
 

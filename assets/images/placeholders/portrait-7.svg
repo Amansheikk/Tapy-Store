@@ -1,8 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
   <rect width="600" height="800" fill="#EFE7DA"/>
-  <circle cx="300" cy="240" r="95" fill="#DCEDE8"/>
-  <path d="M170 720C170 570 220 490 300 490C380 490 430 570 430 720" fill="#2F7C74"/>
-  <circle cx="300" cy="340" r="66" fill="#9A4A2B"/>
-  <circle cx="300" cy="545" r="22" stroke="#D8C7A2" stroke-width="3"/>
-  <text x="300" y="765" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="16" letter-spacing="3">DEMO PROFILE · JEWELLERY</text>
+  <path d="M54 800V294C54 158 164 48 300 48C436 48 546 158 546 294V800" fill="#F8F5EF" stroke="#DED3C0" stroke-width="2"/>
+  <path d="M74 780V296C74 171 175 70 300 70C425 70 526 171 526 296V780" fill="none" stroke="#6B6A64" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 6"/>
+  
+      <circle cx="300" cy="365" r="138" stroke="#6B6A64" stroke-width="1.5"/>
+      <circle cx="300" cy="365" r="105" stroke="#2F7C74" stroke-width="2" stroke-dasharray="3 4"/>
+      <polygon points="300,245 335,330 420,365 335,400 300,485 265,400 180,365 265,330" fill="none" stroke="#6B6A64" stroke-width="2.5"/>
+      <circle cx="300" cy="365" r="34" fill="none" stroke="#B85C38" stroke-width="3"/>
+      <circle cx="300" cy="365" r="12" fill="#B89B63"/>
+    
+  <text x="300" y="654" text-anchor="middle" fill="#2F7C74" font-family="Georgia, serif" font-size="22" letter-spacing="2">TARAKASI BENCH</text>
+  <text x="300" y="694" text-anchor="middle" fill="#6B6A64" font-family="sans-serif" font-size="13" letter-spacing="3">ILLUSTRATIVE STUDIO EMBLEM</text>
 </svg>

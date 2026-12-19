@@ -144,6 +144,114 @@
       "cropped": false,
       "cropNote": "Vector tile; no cropping.",
       "attributionText": "Original generated SVG jali lattice pattern for Tapy store."
+    },
+    {
+      "slot": "Interactive India Regional Craft Map",
+      "file": "assets/images/brand/india-map.svg",
+      "title": "States and UTs of India (unlabelled) — adapted with regional craft belt attributes",
+      "creator": "Saravask and KCVelaga (adapted for Tapy store)",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:States_and_UTs_of_India_(unlabelled).svg",
+      "cropped": false,
+      "cropNote": "State/UT boundaries preserved and styled via CSS into 6 craft regions.",
+      "attributionText": "\"States and UTs of India (unlabelled)\" by Saravask and KCVelaga, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source: Wikimedia Commons."
+    },
+    {
+      "slot": "Pottery & Terracotta product showcase",
+      "file": "assets/images/craft/pottery-vessel.jpg",
+      "title": "Generated terracotta surahi water jug still life",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/craft/pottery-vessel.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 studio craft object artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative still-life artwork for Tapy store (Pottery & Terracotta)."
+    },
+    {
+      "slot": "Handloom Textiles tile & product showcase",
+      "file": "assets/images/craft/handloom-stole.jpg",
+      "title": "Generated kala cotton handloom stole still life",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/craft/handloom-stole.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 studio craft object artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative still-life artwork for Tapy store (Handloom Textiles)."
+    },
+    {
+      "slot": "Metalwork product showcase",
+      "file": "assets/images/craft/dhokra-lamp.jpg",
+      "title": "Generated lost-wax dhokra brass lamp & urli still life",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/craft/dhokra-lamp.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 studio craft object artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative still-life artwork for Tapy store (Metalwork)."
+    },
+    {
+      "slot": "Woodcraft & Inlay product showcase",
+      "file": "assets/images/craft/rosewood-tray.jpg",
+      "title": "Generated Mysuru rosewood floral inlay tray still life",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/craft/rosewood-tray.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 studio craft object artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative still-life artwork for Tapy store (Woodcraft & Inlay)."
+    },
+    {
+      "slot": "Lacquer & Toys product showcase",
+      "file": "assets/images/craft/lacquer-nesting.jpg",
+      "title": "Generated Channapatna natural-lac wooden nesting toys still life",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/craft/lacquer-nesting.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 studio craft object artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative still-life artwork for Tapy store (Lacquer & Toys)."
+    },
+    {
+      "slot": "Folk Painting tile & product showcase",
+      "file": "assets/images/craft/pattachitra-scroll.jpg",
+      "title": "Generated Tree of Life Pattachitra cotton scroll still life",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/craft/pattachitra-scroll.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 studio craft object artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative still-life artwork for Tapy store (Folk Painting)."
+    },
+    {
+      "slot": "Jewellery product showcase",
+      "file": "assets/images/craft/filigree-jewellery.jpg",
+      "title": "Generated Tarakasi silver filigree & terracotta necklace still life",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/craft/filigree-jewellery.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 studio craft object artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative still-life artwork for Tapy store (Jewellery)."
+    },
+    {
+      "slot": "Home Décor tile & product showcase",
+      "file": "assets/images/craft/bamboo-lantern.jpg",
+      "title": "Generated Assam split-bamboo pendant & sabai basket still life",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/craft/bamboo-lantern.jpg",
+      "cropped": false,
+      "cropNote": "Generated 3:4 studio craft object artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative still-life artwork for Tapy store (Home Décor)."
     }
   ]
 }

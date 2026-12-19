@@ -1,18 +1,20 @@
 (function () {
+  "use strict";
+
   function parseSearchIntent(query) {
     const q = String(query || "").toLowerCase().trim();
     const { CRAFTS, REGIONS } = window.TapyData;
     const chips = [];
     let craftSlug = "";
     const craftKeywords = {
-      "pottery-terracotta": ["pottery", "terracotta", "clay", "jug", "handi", "planter", "pot", "surahi"],
-      "handloom-textiles": ["handloom", "textile", "cotton", "stole", "runner", "cushion", "indigo", "weave"],
-      "woodcraft-inlay": ["wood", "rosewood", "inlay", "tray", "spice", "dabba", "desk", "timber"],
-      "metalwork": ["brass", "metal", "dhokra", "lamp", "diya", "urli", "bronze"],
-      "lacquer-toys": ["toy", "toys", "lacquer", "channapatna", "doll", "stacker", "child", "toddler"],
-      "folk-painting": ["painting", "pattachitra", "scroll", "wall art", "palm leaf", "miniature", "folk"],
-      "jewellery": ["jewellery", "jewelry", "earring", "jhumka", "necklace", "cuff", "bracelet", "silver"],
-      "home-decor": ["bamboo", "cane", "decor", "décor", "basket", "pendant", "platter", "wall"]
+      "pottery-terracotta": ["pottery", "terracotta", "clay", "jug", "handi", "planter", "pot", "surahi", "earthen"],
+      "handloom-textiles": ["handloom", "textile", "cotton", "stole", "runner", "cushion", "indigo", "weave", "ilkal", "kala cotton"],
+      "woodcraft-inlay": ["wood", "rosewood", "sheesham", "inlay", "tray", "spice", "dabba", "desk", "timber", "teak"],
+      "metalwork": ["brass", "metal", "dhokra", "lamp", "diya", "urli", "bronze", "bell metal", "bidri"],
+      "lacquer-toys": ["toy", "toys", "lacquer", "channapatna", "doll", "stacker", "child", "toddler", "lac", "mortar"],
+      "folk-painting": ["painting", "pattachitra", "scroll", "wall art", "palm leaf", "miniature", "folk", "madhubani", "warli"],
+      "jewellery": ["jewellery", "jewelry", "earring", "jhumka", "necklace", "cuff", "bracelet", "silver", "tarakasi", "filigree"],
+      "home-decor": ["bamboo", "cane", "decor", "décor", "basket", "pendant", "platter", "sabai", "rattan", "wall"]
     };
 
     for (const [slug, words] of Object.entries(craftKeywords)) {
@@ -32,9 +34,9 @@
         q.includes(short) ||
         (region.slug === "west-india" && (q.includes("kutch") || q.includes("gujarat") || q.includes("bhuj"))) ||
         (region.slug === "south-india" && (q.includes("karnataka") || q.includes("mysuru") || q.includes("ilkal") || q.includes("channapatna"))) ||
-        (region.slug === "east-india" && (q.includes("odisha") || q.includes("cuttack") || q.includes("raghurajpur"))) ||
-        (region.slug === "central-india" && (q.includes("bastar") || q.includes("chhattisgarh"))) ||
-        (region.slug === "north-east-india" && (q.includes("assam") || q.includes("barpeta")))
+        (region.slug === "east-india" && (q.includes("odisha") || q.includes("cuttack") || q.includes("raghurajpur") || q.includes("mithila"))) ||
+        (region.slug === "central-india" && (q.includes("bastar") || q.includes("chhattisgarh") || q.includes("kondagaon"))) ||
+        (region.slug === "north-east-india" && (q.includes("assam") || q.includes("barpeta") || q.includes("manipur")))
       ) {
         regionSlug = region.slug;
         chips.push({ key: "region", label: "Region: " + region.name, value: region.slug });
@@ -52,8 +54,18 @@
       }
     }
 
+    let minPricePaise = null;
+    const overMatch = q.match(/(?:above|over|more than|min)\s*₹?\s*([\d,]+)/);
+    if (overMatch) {
+      const rupees = Number(overMatch[1].replace(/,/g, ""));
+      if (Number.isFinite(rupees) && rupees > 0) {
+        minPricePaise = rupees * 100;
+        chips.push({ key: "price_min", label: "Over ₹" + rupees.toLocaleString("en-IN"), value: String(rupees) });
+      }
+    }
+
     let materialKeyword = "";
-    for (const mat of ["brass", "terracotta", "clay", "cotton", "rosewood", "bamboo", "cane", "silver", "lac"]) {
+    for (const mat of ["brass", "terracotta", "clay", "cotton", "rosewood", "sheesham", "bamboo", "cane", "silver", "lac", "palm leaf"]) {
       if (q.includes(mat)) {
         materialKeyword = mat;
         chips.push({ key: "material", label: "Material: " + mat, value: mat });
@@ -61,19 +73,28 @@
       }
     }
 
+    let roomTag = "";
+    for (const rm of ["reading corner", "living room", "kitchen", "dining", "study", "entryway"]) {
+      if (q.includes(rm)) {
+        roomTag = rm;
+        chips.push({ key: "room", label: "Space: " + rm, value: rm });
+        break;
+      }
+    }
+
     let intentTag = "";
-    if (q.includes("gift") || q.includes("mother") || q.includes("wedding") || q.includes("housewarming")) {
+    if (q.includes("gift") || q.includes("mother") || q.includes("wedding") || q.includes("housewarming") || q.includes("birthday")) {
       intentTag = "gift";
       chips.push({ key: "intent", label: "Intent: Gift-ready", value: "gift" });
     }
 
-    const stopWords = new Set(["show", "me", "for", "my", "under", "below", "above", "with", "made", "in", "a", "an", "the", "and", "or", "to", "from", "handmade", "handcrafted", "pieces", "piece"]);
+    const stopWords = new Set(["show", "me", "for", "my", "under", "below", "above", "over", "with", "made", "in", "a", "an", "the", "and", "or", "to", "from", "handmade", "handcrafted", "pieces", "piece", "find"]);
     const keywords = q
       .replace(/₹[\d,]+/g, "")
       .split(/[\s,?.!]+/)
       .filter((w) => w.length > 2 && !stopWords.has(w) && !/^\d+$/.test(w));
 
-    return { craftSlug, regionSlug, maxPricePaise, materialKeyword, intentTag, keywords, chips };
+    return { craftSlug, regionSlug, maxPricePaise, minPricePaise, materialKeyword, roomTag, intentTag, keywords, chips };
   }
 
   function matchProductsWithIntent(intent) {
@@ -83,6 +104,7 @@
         if (useCraft && intent.craftSlug && p.craftSlug !== intent.craftSlug) return false;
         if (useRegion && intent.regionSlug && p.regionSlug !== intent.regionSlug) return false;
         if (usePrice && intent.maxPricePaise && p.pricePaise > intent.maxPricePaise) return false;
+        if (usePrice && intent.minPricePaise && p.pricePaise < intent.minPricePaise) return false;
         if (
           useMat &&
           intent.materialKeyword &&
@@ -117,14 +139,26 @@
 
   function describeImageAttributes(fileName) {
     const lower = String(fileName || "").toLowerCase();
-    if (lower.includes("brass") || lower.includes("lamp") || lower.includes("metal")) {
+    if (lower.includes("brass") || lower.includes("lamp") || lower.includes("metal") || lower.includes("dhokra")) {
       return { colors: ["Warm Brass", "Antique Bronze"], materials: ["Cast Brass", "Bell Metal"], forms: ["Perforated Table Lamp"], craftSlug: "metalwork" };
     }
-    if (lower.includes("wood") || lower.includes("tray") || lower.includes("toy")) {
-      return { colors: ["Rosewood Brown", "Natural Cream"], materials: ["Seasoned Timber", "Lacquer"], forms: ["Carved Tray", "Turned Object"], craftSlug: "woodcraft-inlay" };
+    if (lower.includes("wood") || lower.includes("tray") || lower.includes("rosewood")) {
+      return { colors: ["Rosewood Brown", "Natural Cream"], materials: ["Seasoned Timber", "Floral Inlay"], forms: ["Carved Serving Tray"], craftSlug: "woodcraft-inlay" };
     }
-    if (lower.includes("cloth") || lower.includes("indigo") || lower.includes("cotton")) {
+    if (lower.includes("toy") || lower.includes("lac") || lower.includes("channapatna")) {
+      return { colors: ["Turmeric Ochre", "Kumkum Terracotta", "Forest Green"], materials: ["Hale Wood", "Natural Lac"], forms: ["Turned Nesting Set"], craftSlug: "lacquer-toys" };
+    }
+    if (lower.includes("cloth") || lower.includes("indigo") || lower.includes("cotton") || lower.includes("stole")) {
       return { colors: ["Deep Indigo", "Unbleached Ivory", "Terracotta"], materials: ["Handloom Cotton"], forms: ["Woven Stole"], craftSlug: "handloom-textiles" };
+    }
+    if (lower.includes("bamboo") || lower.includes("cane") || lower.includes("basket")) {
+      return { colors: ["Smoked Bamboo", "Sunlit Cane"], materials: ["Assam Bamboo", "Split Rattan"], forms: ["Dome Pendant Shade"], craftSlug: "home-decor" };
+    }
+    if (lower.includes("scroll") || lower.includes("paint") || lower.includes("patta")) {
+      return { colors: ["Earth Ochre", "Lampblack", "Hingula Red"], materials: ["Cotton Patta", "Mineral Pigment"], forms: ["Narrative Scroll"], craftSlug: "folk-painting" };
+    }
+    if (lower.includes("silver") || lower.includes("earring") || lower.includes("jewel") || lower.includes("necklace")) {
+      return { colors: ["Oxidised Silver", "Terracotta Clay"], materials: ["92.5 Silver Wire", "Fired Clay"], forms: ["Filigree Drop Earrings"], craftSlug: "jewellery" };
     }
     return { colors: ["Terracotta Red", "Warm Ochre", "Ivory Slip"], materials: ["Natural River Clay", "Mineral Slip"], forms: ["Wheel-Thrown Vessel"], craftSlug: "pottery-terracotta" };
   }
@@ -134,25 +168,29 @@
     const catalogue = window.TapyData.PRODUCTS;
 
     if (q.includes("compare")) {
-      const a = catalogue[0], b = catalogue[3];
+      const intent = parseSearchIntent(message);
+      const { results } = matchProductsWithIntent(intent);
+      const a = results[0] || catalogue[0];
+      const b = results[1] || catalogue[3];
       return {
-        text: `Comparing ${a.name} (${a.craft}, by ${a.artisanName}) crafted from ${a.materials.join(", ")} with ${b.name} (${b.craft}, by ${b.artisanName}) woven from ${b.materials.join(", ")}.`,
+        text: `Comparing ${a.name} (${a.craft}, ${a.artisanName}, ${a.materials.join(", ")}) with ${b.name} (${b.craft}, ${b.artisanName}, ${b.materials.join(", ")}).`,
         productIds: [a.id, b.id],
-        basis: "Compared catalogue specifications, materials, and artisan studio records."
+        comparison: [a, b],
+        basis: "Deterministic comparison using catalogue specifications, materials, and studio records."
       };
     }
     if (q.includes("order") || q.includes("track")) {
       return {
         text: "You can inspect your placed demo orders and per-artisan shipment timelines on the Account page.",
         productIds: [],
-        basis: "Order status tools read your signed-in demo session."
+        basis: "Order status tools read your local demo session."
       };
     }
-    if (q.includes("iphone") || q.includes("laptop") || q.includes("plastic") || q.includes("shoes")) {
+    if (q.includes("iphone") || q.includes("laptop") || q.includes("plastic") || q.includes("shoes") || q.includes("headphone")) {
       return {
         text: "Tapy store carries only traditional Indian handmade crafts—we do not stock electronics or factory-moulded items. Here are nearby handmade study and lighting pieces from our catalogue.",
         productIds: ["prod-09", "prod-10", "prod-22"],
-        basis: "Out-of-catalogue query; offered nearby handmade catalogue options."
+        basis: "Out-of-catalogue guardrail; offered handmade study & lighting pieces."
       };
     }
 
@@ -163,7 +201,7 @@
     return {
       text: `Here are ${top.length} matching pieces from our catalogue${chipText ? " (" + chipText + ")" : ""}. ${relaxedReason || "Each listing shows its maker, town, and care instructions."}`,
       productIds: top.map((p) => p.id),
-      basis: chipText ? "Matched catalogue items using parsed filters: " + chipText : "Matched catalogue keywords and craft metadata."
+      basis: chipText ? "Deterministic catalogue filter match: " + chipText : "Deterministic keyword match across craft titles, materials, and towns."
     };
   }
 

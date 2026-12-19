@@ -4,15 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Regional Crafts | Tapy store</title>
+  <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
   <script defer src="assets/js/vendor/gsap.min.js"></script>
   <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/vendor/Flip.min.js"></script>
+  <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
@@ -31,19 +35,25 @@
 
       document.title = region.name + " Crafts | Tapy store";
       document.getElementById("region-root").innerHTML = `
-        <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:24px">
+        <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:18px">
           <a href="index.html">Home</a> &rsaquo; <a href="shop.html">Regions</a> &rsaquo; <strong style="color:var(--kk-charcoal)">${region.name}</strong>
         </nav>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px" aria-label="Switch Indian craft region">
+          ${REGIONS.map((r) => `<a href="region.html?slug=${r.slug}" class="kk-chip ${r.slug === region.slug ? "active" : ""}">${r.name}</a>`).join("")}
+        </div>
+
         <header style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px;align-items:center;border-bottom:1px solid var(--kk-linen);padding-bottom:44px;margin-bottom:44px">
           <div>
             <span class="kk-tag">${region.tagLabel || "Illustrative"}</span>
             <h1 class="text-h1" style="margin-top:10px;color:var(--kk-forest)">${region.name}</h1>
-            <p style="margin-top:16px;font-size:18px;max-width:640px">${region.note}</p>
+            <p style="margin-top:10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--kk-terracotta-deep)">${region.pinCity || ""}</p>
+            <p style="margin-top:12px;font-size:18px;max-width:640px">${region.note}</p>
             <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">
               ${region.featuredCrafts.map((fc) => `<span class="kk-chip">${fc}</span>`).join("")}
             </div>
           </div>
-          <div class="kk-arch kk-arch-3-4" style="max-width:340px;margin:0 auto;border:1px solid var(--kk-linen);box-shadow:var(--shadow-md)">
+          <div class="kk-arch kk-arch-3-4 kk-tilt" style="max-width:340px;margin:0 auto;border:1px solid var(--kk-linen);box-shadow:var(--shadow-lg)">
             ${pic(region.image, { alt: region.imageAlt, sizes: "(min-width:1024px) 340px, 90vw", style: "width:100%;height:100%;object-fit:cover" })}
           </div>
         </header>
@@ -65,7 +75,7 @@
         `}
 
         <h2 class="text-h2" style="margin-bottom:24px;color:var(--kk-forest)">Pieces from ${region.name}</h2>
-        <div class="kk-product-grid kk-product-grid-4">${items.map(renderProductCardHTML).join("")}</div>
+        <div class="kk-product-grid kk-product-grid-4">${items.map((p) => renderProductCardHTML(p, { showCompare: true })).join("")}</div>
       `;
       wireProductCardEvents(document.getElementById("region-root"));
     });

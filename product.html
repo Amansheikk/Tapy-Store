@@ -4,15 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Handmade Piece | Tapy store</title>
+  <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
   <script defer src="assets/js/vendor/gsap.min.js"></script>
   <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/vendor/Flip.min.js"></script>
+  <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
@@ -23,20 +27,23 @@
 
   <style>
     @media (min-width: 1024px) {
-      #pd-split { grid-template-columns: 1fr 1fr !important; gap: 48px !important; }
+      #pd-split { grid-template-columns: 1.05fr 0.95fr !important; gap: 56px !important; }
       #pd-mobile-bar { display: none !important; }
     }
   </style>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      const { PRODUCTS, ARTISANS } = window.TapyData;
-      const { getParam, formatPaise, addToCart, toggleWishlist, isWishlisted, renderProductCardHTML, wireProductCardEvents, pic } = window.TapyApp;
+      const { PRODUCTS, ARTISANS, CRAFT_HOTSPOTS } = window.TapyData;
+      const { getParam, formatPaise, addToCart, toggleWishlist, isWishlisted, renderProductCardHTML, wireProductCardEvents, recordRecentlyViewed, getRecentlyViewed, toggleCompare, getCompareIds, pic } = window.TapyApp;
 
       const slug = getParam("slug") || PRODUCTS[0].slug;
       const product = PRODUCTS.find((p) => p.slug === slug) || PRODUCTS[0];
+      recordRecentlyViewed(product.id);
       const artisan = ARTISANS.find((a) => a.id === product.artisanId);
       const fromArtisan = PRODUCTS.filter((p) => p.artisanId === product.artisanId && p.id !== product.id).slice(0, 4);
+      const hotspots = (CRAFT_HOTSPOTS && CRAFT_HOTSPOTS[product.craftSlug]) || [];
+      const recentlyViewed = getRecentlyViewed(product.id).slice(0, 4);
 
       const similar = PRODUCTS.filter((p) => p.id !== product.id)
         .map((c) => {
@@ -52,6 +59,7 @@
       let selectedVariant = product.variants[0];
       let activeImgIdx = 0;
       let zoomed = false;
+      let activeHotspotIdx = 0;
 
       document.title = product.name + " | Tapy store";
       const root = document.getElementById("product-root");
@@ -62,23 +70,38 @@
         </nav>
 
         <div id="pd-split" style="display:grid;grid-template-columns:1fr;gap:32px;align-items:start">
-          <!-- Gallery -->
+          <!-- Sticky Showcase Gallery + Interactive Hotspots -->
           <div style="position:sticky;top:96px">
-            <button type="button" id="pd-zoom-btn" style="display:block;width:100%;aspect-ratio:4/5;overflow:hidden;border:1px solid var(--kk-linen);background:var(--kk-cream);padding:0;position:relative;cursor:zoom-in">
-              <img id="pd-main-img" src="${product.images[0]}" alt="Illustrative ${product.name}" style="width:100%;height:100%;object-fit:cover;transition:transform 380ms var(--ease-out)">
-              <span class="kk-tag" style="position:absolute;top:12px;left:12px">Illustrative</span>
-              <span id="pd-zoom-label" style="position:absolute;bottom:12px;right:12px;background:rgba(255,253,249,0.92);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600">Click to zoom 2×</span>
-            </button>
+            <div class="kk-hotspot-stage kk-tilt" id="pd-stage">
+              <button type="button" id="pd-zoom-btn" aria-label="Toggle 2x product zoom" style="display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in">
+                <img id="pd-main-img" src="${product.images[0]}" alt="Illustrative ${product.name}" style="width:100%;height:100%;object-fit:cover;transition:transform 360ms var(--ease-out)">
+              </button>
+              <span class="kk-tag" style="position:absolute;top:12px;left:12px;z-index:5;pointer-events:none">Illustrative · 2.5D Stage</span>
+              <span id="pd-zoom-label" style="position:absolute;bottom:12px;right:12px;z-index:5;background:rgba(255,253,249,0.92);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;pointer-events:none">Click to zoom 2×</span>
+              ${hotspots.map((hs, i) => `
+                <button type="button" class="kk-hotspot-pin ${i === 0 ? "active" : ""}" data-hs="${i}" style="left:${hs.x}%;top:${hs.y}%" aria-label="Inspect detail ${i + 1}: ${hs.title}" aria-pressed="${i === 0}">
+                  ${i + 1}
+                </button>
+              `).join("")}
+            </div>
+
+            ${hotspots.length ? `
+              <div class="kk-hotspot-card" id="pd-hotspot-info" aria-live="polite">
+                <span class="text-eyebrow" style="color:var(--kk-loom)">Detail 01 · ${hotspots[0].title}</span>
+                <p style="margin:6px 0 0;font-size:14px;color:var(--kk-charcoal)">${hotspots[0].detail}</p>
+              </div>
+            ` : ""}
+
             <div style="display:flex;gap:10px;margin-top:12px">
               ${product.images.map((src, i) => `
-                <button type="button" data-thumb="${i}" style="width:68px;aspect-ratio:4/5;padding:0;border:2px solid ${i === 0 ? "var(--kk-terracotta-deep)" : "var(--kk-linen)"};background:var(--kk-cream);cursor:pointer">
+                <button type="button" data-thumb="${i}" aria-label="View angle ${i + 1}" style="width:74px;aspect-ratio:4/5;padding:0;border:2px solid ${i === 0 ? "var(--kk-terracotta-deep)" : "var(--kk-linen)"};background:var(--kk-cream);cursor:pointer;overflow:hidden">
                   <img src="${src}" alt="View ${i + 1}" style="width:100%;height:100%;object-fit:cover">
                 </button>
               `).join("")}
             </div>
           </div>
 
-          <!-- Info -->
+          <!-- Info & Sticky Purchase Controls -->
           <div style="display:flex;flex-direction:column;gap:20px">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
               <a href="store.html?slug=${product.storeSlug}" class="kk-chip" style="font-weight:600;color:var(--kk-forest)">
@@ -88,11 +111,12 @@
             </div>
 
             <div>
-              <h1 class="font-display" style="margin:0;font-size:clamp(34px,4vw,46px);line-height:1.1;color:var(--kk-forest)">${product.name}</h1>
+              <h1 class="font-display" style="margin:0;font-size:clamp(34px,4vw,48px);line-height:1.08;color:var(--kk-forest)">${product.name}</h1>
               <div style="margin-top:12px;display:flex;align-items:center;gap:16px">
-                <span id="pd-price" class="text-price" style="font-size:24px;color:var(--kk-forest)">${formatPaise(selectedVariant.pricePaise)}</span>
-                <span id="pd-stock" style="font-size:13px;font-weight:600;color:var(--kk-sage-text)">${selectedVariant.stock} available in studio</span>
+                <span id="pd-price" class="text-price" style="font-size:26px;color:var(--kk-forest)">${formatPaise(selectedVariant.pricePaise)}</span>
+                <span id="pd-stock" class="kk-badge kk-badge-sage">${selectedVariant.stock} available in studio</span>
               </div>
+              <p style="margin:14px 0 0;font-size:16px;color:var(--kk-charcoal)">${product.description}</p>
             </div>
 
             <div>
@@ -105,22 +129,27 @@
             </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:10px">
-              <button type="button" id="pd-add" class="kk-btn kk-btn-primary kk-btn-lg" style="flex:1">Add to bag</button>
-              <button type="button" id="pd-buy" class="kk-btn kk-btn-forest kk-btn-lg" style="flex:1">Buy now</button>
+              <button type="button" id="pd-add" class="kk-btn kk-btn-primary kk-btn-lg kk-magnetic" style="flex:1">Add to bag</button>
+              <button type="button" id="pd-buy" class="kk-btn kk-btn-forest kk-btn-lg kk-magnetic" style="flex:1">Buy now</button>
               <button type="button" id="pd-save" class="kk-btn kk-btn-secondary kk-btn-lg">${isWishlisted(product.id) ? "Saved" : "Save"}</button>
             </div>
 
-            <button type="button" id="pd-ask-kala" class="kk-chip kk-chip-ai" style="align-self:flex-start">
-              Ask Kala about this piece
-            </button>
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+              <button type="button" id="pd-ask-kala" class="kk-chip kk-chip-ai">
+                Ask Kala about this piece
+              </button>
+              <button type="button" id="pd-compare-btn" class="kk-chip" aria-pressed="${getCompareIds().includes(product.id)}">
+                ${getCompareIds().includes(product.id) ? "Added to Compare" : "+ Compare specs"}
+              </button>
+            </div>
 
             <div class="kk-card">
-              <h2 style="margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-mist)">Specifications</h2>
+              <h2 style="margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-mist)">Material &amp; Studio Specifications</h2>
               <dl style="margin:0;font-size:14px">
-                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--kk-linen)"><dt style="color:var(--kk-mist)">Materials</dt><dd style="margin:0;font-weight:500">${product.materials.join(", ")}</dd></div>
-                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--kk-linen)"><dt style="color:var(--kk-mist)">Dimensions</dt><dd style="margin:0;font-weight:500">${product.dimensions}</dd></div>
-                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--kk-linen)"><dt style="color:var(--kk-mist)">Weight</dt><dd style="margin:0;font-weight:500">${product.weightGrams} g</dd></div>
-                <div style="display:flex;justify-content:space-between;padding:8px 0"><dt style="color:var(--kk-mist)">Origin</dt><dd style="margin:0;font-weight:500">${product.artisanTown} (${product.region})</dd></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--kk-linen)"><dt style="color:var(--kk-mist)">Materials</dt><dd style="margin:0;font-weight:500;text-align:right">${product.materials.join(", ")}</dd></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--kk-linen)"><dt style="color:var(--kk-mist)">Dimensions</dt><dd style="margin:0;font-weight:500;text-align:right">${product.dimensions}</dd></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--kk-linen)"><dt style="color:var(--kk-mist)">Weight</dt><dd style="margin:0;font-weight:500;text-align:right">${product.weightGrams} g</dd></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0"><dt style="color:var(--kk-mist)">Origin</dt><dd style="margin:0;font-weight:500;text-align:right">${product.artisanTown} (${product.region})</dd></div>
               </dl>
               <p style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--kk-linen);font-size:13px;color:var(--kk-mist)">
                 <strong style="color:var(--kk-charcoal)">Care note:</strong> ${product.careNote}
@@ -133,35 +162,51 @@
                 <input id="pd-pincode" type="text" maxlength="6" class="kk-input" placeholder="Enter 6-digit pincode (e.g. 560001)">
                 <button type="submit" class="kk-btn kk-btn-secondary">Check</button>
               </div>
-              <p id="pd-pincode-msg" style="margin:10px 0 0;font-size:13px;color:var(--kk-charcoal)"></p>
+              <p id="pd-pincode-msg" style="margin:10px 0 0;font-size:13px;color:var(--kk-charcoal)" aria-live="polite"></p>
             </form>
           </div>
         </div>
 
-        <hr style="border:0;border-top:1px solid var(--kk-linen);margin:56px 0">
+        <hr style="border:0;border-top:1px solid var(--kk-linen);margin:64px 0">
 
-        <!-- About This Piece -->
-        <section style="max-width:740px">
-          <p class="text-eyebrow">About This Piece</p>
-          <h2 class="text-h2" style="margin:6px 0 14px;color:var(--kk-forest)">Crafted in ${product.artisanTown}</h2>
-          <p style="font-size:17px">${product.description}</p>
-          ${artisan ? `
-            <div class="kk-card" style="background:var(--kk-cream);margin-top:18px">
-              <p class="font-display" style="margin:0;font-style:italic;font-size:20px;color:var(--kk-forest)">“${artisan.quote}”</p>
-              <a href="artisan-profile.html?slug=${artisan.slug}" style="display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">Read ${artisan.name}'s profile →</a>
+        <!-- About This Piece & Material Close-Up -->
+        <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:32px;align-items:center">
+          <div>
+            <p class="text-eyebrow">About This Piece</p>
+            <h2 class="text-h2" style="margin:6px 0 14px;color:var(--kk-forest)">Crafted in ${product.artisanTown}</h2>
+            <p style="font-size:17px">${product.description}</p>
+            ${artisan ? `
+              <div class="kk-card" style="background:var(--kk-cream);margin-top:18px">
+                <p class="font-display" style="margin:0;font-style:italic;font-size:22px;color:var(--kk-forest)">“${artisan.quote}”</p>
+                <p style="margin:8px 0 0;font-size:13px;color:var(--kk-mist)">${artisan.policies.dispatchDays} · ${artisan.policies.packaging}</p>
+                <a href="artisan-profile.html?slug=${artisan.slug}" style="display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">Read ${artisan.name}'s studio profile →</a>
+              </div>
+            ` : ""}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="kk-card" style="padding:14px">
+              <div style="aspect-ratio:4/5;overflow:hidden;background:var(--kk-cream)">
+                ${pic(product.images[0], { alt: product.name + " primary texture", sizes: "280px", style: "width:100%;height:100%;object-fit:cover;transform:scale(1.18)" })}
+              </div>
+              <p style="margin:10px 0 0;font-size:12px;font-weight:600;color:var(--kk-forest)">Surface Finish · Illustrative</p>
             </div>
-          ` : ""}
+            <div class="kk-card" style="padding:14px">
+              <div style="aspect-ratio:4/5;overflow:hidden;background:var(--kk-cream)">
+                ${pic(product.images[1] || product.images[0], { alt: product.name + " material study", sizes: "280px", style: "width:100%;height:100%;object-fit:cover" })}
+              </div>
+              <p style="margin:10px 0 0;font-size:12px;font-weight:600;color:var(--kk-forest)">Studio Context · Illustrative</p>
+            </div>
+          </div>
         </section>
 
-        <hr style="border:0;border-top:1px solid var(--kk-linen);margin:56px 0">
+        <hr style="border:0;border-top:1px solid var(--kk-linen);margin:64px 0">
 
-        <!-- SX8. Pinned Making Timeline (1024px+ pinned; mobile stacked reveal) -->
+        <!-- SX8. Pinned Making Timeline -->
         <section id="making-section">
           <div style="margin-bottom:28px">
             <p class="text-eyebrow">The Making</p>
             <h2 class="text-h2" style="margin:6px 0 0;color:var(--kk-forest)">Four stages on the bench</h2>
           </div>
-          <!-- PERMISSION: process/terracotta-wheel.jpg and process/channapatna-lathe.jpg (Google Arts & Culture) awaiting permission; stage uses placeholders until approved -->
           <div id="making-timeline" class="kk-making-wrap">
             <ol class="kk-making-rail" style="margin:0;padding:0;list-style:none">
               <div id="making-thread-fill" class="kk-making-thread-fill" aria-hidden="true"></div>
@@ -195,7 +240,7 @@
           </div>
         </section>
 
-        <hr style="border:0;border-top:1px solid var(--kk-linen);margin:56px 0">
+        <hr style="border:0;border-top:1px solid var(--kk-linen);margin:64px 0">
 
         <!-- Reviews (Honest Empty State) -->
         <section>
@@ -209,7 +254,7 @@
         ${fromArtisan.length ? `
           <section style="margin-top:56px">
             <h2 class="text-h2" style="margin-bottom:24px;color:var(--kk-forest)">More from ${product.artisanName}</h2>
-            <div class="kk-product-grid kk-product-grid-4">${fromArtisan.map(renderProductCardHTML).join("")}</div>
+            <div class="kk-product-grid kk-product-grid-4">${fromArtisan.map((p) => renderProductCardHTML(p, { showCompare: true })).join("")}</div>
           </section>
         ` : ""}
 
@@ -223,14 +268,22 @@
             ${similar.map((s) => `
               <div>
                 <span class="kk-chip kk-chip-ai" style="min-height:28px;font-size:11px;margin-bottom:8px">${s.reason}</span>
-                ${renderProductCardHTML(s.item)}
+                ${renderProductCardHTML(s.item, { showCompare: true })}
               </div>
             `).join("")}
           </div>
         </section>
 
+        ${recentlyViewed.length ? `
+          <section style="margin-top:56px">
+            <p class="text-eyebrow">Your Trail</p>
+            <h2 class="text-h2" style="margin:6px 0 24px;color:var(--kk-forest)">Recently Viewed</h2>
+            <div class="kk-product-grid kk-product-grid-4">${recentlyViewed.map((p) => renderProductCardHTML(p)).join("")}</div>
+          </section>
+        ` : ""}
+
         <!-- Mobile sticky add-to-bag bar -->
-        <div id="pd-mobile-bar" style="position:fixed;bottom:62px;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--kk-linen);background:var(--kk-ivory)">
+        <div id="pd-mobile-bar" style="position:fixed;bottom:62px;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--kk-linen);background:rgba(248,245,239,0.96);backdrop-filter:blur(8px)">
           <div>
             <div id="pd-mob-label" style="font-size:11px;color:var(--kk-mist)">${selectedVariant.label}</div>
             <div id="pd-mob-price" class="text-price" style="font-size:18px;color:var(--kk-forest)">${formatPaise(selectedVariant.pricePaise)}</div>
@@ -242,17 +295,46 @@
       wireProductCardEvents(root);
 
       const mainImg = document.getElementById("pd-main-img");
-      document.getElementById("pd-zoom-btn").addEventListener("click", () => {
+      const zoomBtn = document.getElementById("pd-zoom-btn");
+      zoomBtn.addEventListener("click", () => {
         zoomed = !zoomed;
         mainImg.style.transform = zoomed ? "scale(2)" : "scale(1)";
-        document.getElementById("pd-zoom-label").textContent = zoomed ? "2× Zoom" : "Click to zoom 2×";
+        mainImg.style.transformOrigin = "center center";
+        zoomBtn.style.cursor = zoomed ? "zoom-out" : "zoom-in";
+        document.getElementById("pd-zoom-label").textContent = zoomed ? "2× Zoom (Move cursor to pan)" : "Click to zoom 2×";
       });
+      zoomBtn.addEventListener("mousemove", (e) => {
+        if (!zoomed) return;
+        const rect = zoomBtn.getBoundingClientRect();
+        const xp = ((e.clientX - rect.left) / rect.width) * 100;
+        const yp = ((e.clientY - rect.top) / rect.height) * 100;
+        mainImg.style.transformOrigin = `${xp.toFixed(1)}% ${yp.toFixed(1)}%`;
+      });
+
       root.querySelectorAll("[data-thumb]").forEach((b) => {
         b.addEventListener("click", () => {
           activeImgIdx = Number(b.getAttribute("data-thumb"));
+          root.querySelectorAll("[data-thumb]").forEach((t, idx) => {
+            t.style.borderColor = idx === activeImgIdx ? "var(--kk-terracotta-deep)" : "var(--kk-linen)";
+          });
           mainImg.src = product.images[activeImgIdx];
           zoomed = false;
           mainImg.style.transform = "scale(1)";
+        });
+      });
+
+      root.querySelectorAll("[data-hs]").forEach((pin) => {
+        pin.addEventListener("click", () => {
+          activeHotspotIdx = Number(pin.getAttribute("data-hs"));
+          const hs = hotspots[activeHotspotIdx];
+          root.querySelectorAll("[data-hs]").forEach((p, i) => {
+            p.classList.toggle("active", i === activeHotspotIdx);
+            p.setAttribute("aria-pressed", String(i === activeHotspotIdx));
+          });
+          const box = document.getElementById("pd-hotspot-info");
+          if (box && hs) {
+            box.innerHTML = `<span class="text-eyebrow" style="color:var(--kk-loom)">Detail 0${activeHotspotIdx + 1} · ${hs.title}</span><p style="margin:6px 0 0;font-size:14px;color:var(--kk-charcoal)">${hs.detail}</p>`;
+          }
         });
       });
 
@@ -280,6 +362,12 @@
       });
       document.getElementById("pd-ask-kala").addEventListener("click", () => {
         if (window.TapyOpenKala) window.TapyOpenKala("Tell me about " + product.name);
+      });
+      document.getElementById("pd-compare-btn").addEventListener("click", (e) => {
+        const ids = toggleCompare(product.id);
+        const on = ids.includes(product.id);
+        e.currentTarget.setAttribute("aria-pressed", String(on));
+        e.currentTarget.textContent = on ? "Added to Compare" : "+ Compare specs";
       });
       document.getElementById("pd-pincode-form").addEventListener("submit", (e) => {
         e.preventDefault();
