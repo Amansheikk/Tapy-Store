@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-12-10",
+  "items": [
+    {
+      "slot": "Hero",
+      "file": "assets/images/brand/hero-warli.jpg",
+      "title": "A Warli painting by Jivya Soma Mashe, Thane district",
+      "creator": "Jean-Pierre Dalbéra (photograph); Jivya Soma Mashe (Warli painting, Musée du Quai Branly)",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Warli_painting_by_Jivya_Soma_Mashe,_Thane_district.jpg",
+      "cropped": false,
+      "cropNote": "Uncropped 4:3 frame displayed with object-fit: contain on ivory background so no painted border is cut.",
+      "attributionText": "\"A Warli painting by Jivya Soma Mashe, Thane district\" by Jean-Pierre Dalbéra (artwork by Jivya Soma Mashe), licensed under CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Source: Wikimedia Commons."
+    },
+    {
+      "slot": "Pottery & Terracotta tile; Workshop expanding band",
+      "file": "assets/images/craft/pottery-hands.jpg",
+      "title": "Hands shaping clay on a pottery wheel",
+      "creator": "Pexels contributor (Photo 8063876)",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "sourceUrl": "https://www.pexels.com/photo/8063876/",
+      "cropped": false,
+      "cropNote": "Resized proportionally to responsive widths; framed with CSS object-fit: cover in containers. Labelled Illustrative.",
+      "attributionText": "Photo 8063876 from Pexels (https://www.pexels.com/photo/8063876/), Pexels License. Used as an illustrative craft photograph."
+    },
+    {
+      "slot": "Woodcraft & Inlay tile",
+      "file": "assets/images/craft/workshop-tools.jpg",
+      "title": "Woodworking workshop bench and hand tools",
+      "creator": "Pexels contributor (Photo 4888924)",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "sourceUrl": "https://www.pexels.com/photo/4888924/",
+      "cropped": false,
+      "cropNote": "Resized proportionally to responsive widths; framed with CSS object-fit: cover in containers. Labelled Illustrative.",
+      "attributionText": "Photo 4888924 from Pexels (https://www.pexels.com/photo/4888924/), Pexels License. Used as an illustrative craft photograph."
+    },
+    {
+      "slot": "Story: Hand",
+      "file": "assets/images/story/hands-wet-clay.jpg",
+      "title": "Hands shaping wet clay on a wheel",
+      "creator": "Pexels contributor (Photo 8063838)",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "sourceUrl": "https://www.pexels.com/photo/8063838/",
+      "cropped": false,
+      "cropNote": "Resized proportionally to responsive widths; framed with CSS object-fit: cover in containers. Labelled Illustrative.",
+      "attributionText": "Photo 8063838 from Pexels (https://www.pexels.com/photo/8063838/), Pexels License. Used as an illustrative craft photograph."
+    },
+    {
+      "slot": "East region",
+      "file": "assets/images/regions/madhubani-mural.jpg",
+      "title": "Madhubani paintings (Madhubani Railway Station)",
+      "creator": "Sntshkumar750",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Madhubani_paintings_(Madhubani_Railway_Station).jpg",
+      "cropped": false,
+      "cropNote": "Resized proportionally without cropping; CSS object-fit: cover framing applied on region tile.",
+      "attributionText": "\"Madhubani paintings (Madhubani Railway Station)\" by Sntshkumar750, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source: Wikimedia Commons."
+    },
+    {
+      "slot": "Lacquer & Toys tile; South region",
+      "file": "assets/images/craft/channapatna-toys.jpg",
+      "title": "Finished Channapatna toys",
+      "creator": "KartikMistry",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Finished_Channapatna_toys.jpg",
+      "cropped": false,
+      "cropNote": "Uncropped 3:4 portrait aspect ratio preserved.",
+      "attributionText": "\"Finished Channapatna toys\" by KartikMistry, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source: Wikimedia Commons."
+    },
+    {
+      "slot": "Metalwork tile",
+      "file": "assets/images/craft/bidriware-hookah.jpg",
+      "title": "Bidriware Hookah",
+      "creator": "Randhirreddy",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bidriware_Hookah.jpg",
+      "cropped": false,
+      "cropNote": "Uncropped 3:4 portrait aspect ratio preserved.",
+      "attributionText": "\"Bidriware Hookah\" by Randhirreddy, licensed under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Source: Wikimedia Commons."
+    },
+    {
+      "slot": "Story: Earth",
+      "file": "assets/images/story/earth.jpg",
+      "title": "Generated earth and terracotta strata illustration",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/story/earth.jpg",
+      "cropped": false,
+      "cropNote": "Generated 4:5 editorial artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative graphic for Tapy store (Earth chapter)."
+    },
+    {
+      "slot": "Story: Home",
+      "file": "assets/images/story/home.jpg",
+      "title": "Generated sunlit arch and brass vessel illustration",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/story/home.jpg",
+      "cropped": false,
+      "cropNote": "Generated 4:5 editorial artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative graphic for Tapy store (Home chapter)."
+    },
+    {
+      "slot": "Jewellery tile",
+      "file": "assets/images/craft/jewellery.jpg",
+      "title": "Generated filigree and terracotta bead collar illustration",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/craft/jewellery.jpg",
+      "cropped": false,
+      "cropNote": "Generated 4:5 editorial artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative graphic for Tapy store (Jewellery)."
+    },
+    {
+      "slot": "North-East region",
+      "file": "assets/images/regions/north-east.jpg",
+      "title": "Generated split-bamboo twill and lantern illustration",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated (Illustrative)",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/regions/north-east.jpg",
+      "cropped": false,
+      "cropNote": "Generated 4:5 editorial artwork; labelled Illustrative.",
+      "attributionText": "Original generated illustrative graphic for Tapy store (North-East India)."
+    },
+    {
+      "slot": "Jali texture",
+      "file": "assets/images/brand/jali.svg",
+      "title": "Generated geometric jali lattice vector",
+      "creator": "Tapy store / KalaKart project",
+      "licence": "Own / Generated",
+      "licenceUrl": "",
+      "sourceUrl": "local://assets/images/brand/jali.svg",
+      "cropped": false,
+      "cropNote": "Vector tile; no cropping.",
+      "attributionText": "Original generated SVG jali lattice pattern for Tapy store."
+    }
+  ]
+}

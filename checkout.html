@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout (Test Mode) | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container" id="co-root"></div>
+  </main>
+
+  <style>
+    @media (min-width: 1024px) {
+      #co-grid { grid-template-columns: 7fr 5fr !important; align-items: start; }
+    }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { getState, saveState, formatPaise } = window.TapyApp;
+      const st = getState();
+      if (!st.user) {
+        window.location.href = "auth.html?next=checkout.html";
+        return;
+      }
+
+      const root = document.getElementById("co-root");
+      if (!st.cart.length) {
+        root.innerHTML = `<div class="kk-card" style="text-align:center;padding:48px">
+          <h1 class="font-display" style="margin:0;font-size:32px;color:var(--kk-forest)">Your bag is empty</h1>
+          <a href="shop.html" class="kk-btn kk-btn-primary" style="margin-top:16px">Explore crafts</a>
+        </div>`;
+        return;
+      }
+
+      const map = new Map();
+      for (const item of st.cart) {
+        const g = map.get(item.artisanId) || { artisanId: item.artisanId, artisanName: item.artisanName, artisanTown: item.artisanTown, subtotalPaise: 0, items: [] };
+        g.subtotalPaise += item.pricePaise * item.quantity;
+        g.items.push(item);
+        map.set(item.artisanId, g);
+      }
+      const groups = Array.from(map.values());
+      const subtotal = st.cart.reduce((s, i) => s + i.pricePaise * i.quantity, 0);
+      const shipping = groups.length * 10000;
+      const total = subtotal + shipping;
+
+      root.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px">
+          <div>
+            <p class="text-eyebrow">Academic Test-Mode Checkout</p>
+            <h1 class="text-h1" style="margin-top:4px;color:var(--kk-forest)">Checkout</h1>
+          </div>
+          <span class="kk-tag kk-tag-warn">Test mode</span>
+        </div>
+
+        <div id="co-grid" style="display:grid;grid-template-columns:1fr;gap:32px">
+          <form id="co-form" style="display:flex;flex-direction:column;gap:18px" novalidate>
+            <section class="kk-card">
+              <h2 class="font-display" style="margin:0 0 16px;font-size:26px;color:var(--kk-forest)">1. Delivery Address</h2>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+                <div class="kk-field"><label class="kk-label" for="co-name">Recipient name *</label><input id="co-name" class="kk-input" value="Ananya Rao" required></div>
+                <div class="kk-field"><label class="kk-label" for="co-phone">Mobile number *</label><input id="co-phone" class="kk-input" value="9845012345" required></div>
+              </div>
+              <div class="kk-field" style="margin-top:14px"><label class="kk-label" for="co-line1">Street / House address *</label><input id="co-line1" class="kk-input" value="42, 3rd Cross, Malleshwaram" required></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:14px">
+                <div class="kk-field"><label class="kk-label" for="co-city">City *</label><input id="co-city" class="kk-input" value="Bengaluru" required></div>
+                <div class="kk-field"><label class="kk-label" for="co-state">State *</label><input id="co-state" class="kk-input" value="Karnataka" required></div>
+                <div class="kk-field"><label class="kk-label" for="co-pin">Pincode *</label><input id="co-pin" class="kk-input" maxlength="6" value="560003" required></div>
+              </div>
+            </section>
+
+            <section class="kk-card">
+              <h2 class="font-display" style="margin:0 0 14px;font-size:26px;color:var(--kk-forest)">2. Studio Delivery</h2>
+              ${groups.map((g) => `<div style="display:flex;justify-content:space-between;padding:10px 14px;border:1px solid var(--kk-linen);border-radius:10px;background:var(--kk-ivory);margin-bottom:8px;font-size:14px">
+                <span><strong>${g.artisanName}</strong> · ${g.artisanTown} (3–6 days)</span>
+                <span class="text-price">₹100</span>
+              </div>`).join("")}
+            </section>
+
+            <section class="kk-card" style="display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <h2 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">3. Payment (Test Mode)</h2>
+                <span class="kk-tag kk-tag-warn">Test mode</span>
+              </div>
+              <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--kk-linen);border-radius:10px;cursor:pointer">
+                <input type="radio" name="paymethod" value="razorpay_test" checked>
+                <span>Razorpay Gateway (Test Mode)</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--kk-linen);border-radius:10px;cursor:pointer">
+                <input type="radio" name="paymethod" value="cod">
+                <span>Cash on Delivery (Demo)</span>
+              </label>
+
+              <div style="padding:14px;border-radius:10px;border:1px solid rgba(47,124,116,0.3);background:rgba(220,237,232,0.45)">
+                <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-forest)">Test-mode verification simulator</p>
+                <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px">
+                  <label><input type="radio" name="outcome" value="VERIFIED" checked> Verified Signature</label>
+                  <label><input type="radio" name="outcome" value="PENDING"> Pending Webhook</label>
+                  <label><input type="radio" name="outcome" value="FAILED"> Declined Payment</label>
+                </div>
+              </div>
+
+              <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer">
+                <input type="checkbox" id="co-terms" style="width:18px;height:18px">
+                <span>I understand this is an academic test-mode checkout and no real money moves.</span>
+              </label>
+
+              <p id="co-err" class="kk-error" style="margin:0"></p>
+              <button type="submit" class="kk-btn kk-btn-primary kk-btn-lg kk-btn-full">Place test order · ${formatPaise(total)}</button>
+            </section>
+          </form>
+
+          <aside class="kk-card" style="position:sticky;top:96px">
+            <h2 class="font-display" style="margin:0 0 16px;font-size:26px;color:var(--kk-forest)">Summary by Studio</h2>
+            ${groups.map((g) => `
+              <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--kk-linen)">
+                <p style="margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-mist)">${g.artisanName}</p>
+                ${g.items.map((i) => `<div style="display:flex;justify-content:space-between;font-size:14px"><span>${i.name} × ${i.quantity}</span><span class="text-price">${formatPaise(i.pricePaise * i.quantity)}</span></div>`).join("")}
+              </div>
+            `).join("")}
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--kk-mist)">Subtotal</span><span class="text-price">${formatPaise(subtotal)}</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="color:var(--kk-mist)">Studio shipping (${groups.length})</span><span class="text-price">${formatPaise(shipping)}</span></div>
+            <div style="display:flex;justify-content:space-between;border-top:1px solid var(--kk-linen);padding-top:12px;font-size:18px;font-weight:700;color:var(--kk-forest)">
+              <span>Total</span><span class="text-price">${formatPaise(total)}</span>
+            </div>
+          </aside>
+        </div>
+      `;
+
+      document.getElementById("co-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const err = document.getElementById("co-err");
+        err.textContent = "";
+        const fullName = document.getElementById("co-name").value.trim();
+        const phone = document.getElementById("co-phone").value.trim();
+        const line1 = document.getElementById("co-line1").value.trim();
+        const city = document.getElementById("co-city").value.trim();
+        const stateName = document.getElementById("co-state").value.trim();
+        const pincode = document.getElementById("co-pin").value.trim();
+
+        if (!fullName || !/^\d{10}$/.test(phone) || !line1 || !city || !stateName || !/^\d{6}$/.test(pincode)) {
+          err.textContent = "Please complete all address fields with a 10-digit mobile and 6-digit pincode.";
+          return;
+        }
+        if (!document.getElementById("co-terms").checked) {
+          err.textContent = "Please confirm the academic demo checkout terms.";
+          return;
+        }
+
+        const payMethod = document.querySelector("input[name='paymethod']:checked").value;
+        const outcome = payMethod === "cod" ? "VERIFIED" : document.querySelector("input[name='outcome']:checked").value;
+        const orderId = "ord-" + Date.now();
+        const orderNumber = "TAPY-2026-" + String(1000 + st.orders.length + 1);
+
+        st.orders.unshift({
+          id: orderId,
+          orderNumber,
+          userEmail: st.user.email,
+          totalPaise: total,
+          shippingPaise: shipping,
+          paymentMethod: payMethod,
+          paymentStatus: outcome,
+          failureReason: outcome === "FAILED" ? "Payment declined during test-mode check." : undefined,
+          address: { fullName, phone, line1, city, state: stateName, pincode },
+          groups: groups.map((g) => ({ ...g, status: outcome === "VERIFIED" ? "CONFIRMED" : "PLACED" })),
+          createdAt: new Date().toISOString()
+        });
+        if (outcome !== "FAILED") st.cart = [];
+        saveState();
+        window.location.href = "checkout-result.html?id=" + encodeURIComponent(orderId);
+      });
+    });
+  </script>
+</body>
+</html>

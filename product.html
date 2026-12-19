@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Handmade Piece | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:40px 0 110px">
+    <div class="kk-container" id="product-root"></div>
+  </main>
+
+  <style>
+    @media (min-width: 1024px) {
+      #pd-split { grid-template-columns: 1fr 1fr !important; gap: 48px !important; }
+      #pd-mobile-bar { display: none !important; }
+    }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { PRODUCTS, ARTISANS } = window.TapyData;
+      const { getParam, formatPaise, addToCart, toggleWishlist, isWishlisted, renderProductCardHTML, wireProductCardEvents, pic } = window.TapyApp;
+
+      const slug = getParam("slug") || PRODUCTS[0].slug;
+      const product = PRODUCTS.find((p) => p.slug === slug) || PRODUCTS[0];
+      const artisan = ARTISANS.find((a) => a.id === product.artisanId);
+      const fromArtisan = PRODUCTS.filter((p) => p.artisanId === product.artisanId && p.id !== product.id).slice(0, 4);
+
+      const similar = PRODUCTS.filter((p) => p.id !== product.id)
+        .map((c) => {
+          const reasons = [];
+          if (c.craftSlug === product.craftSlug) reasons.push(product.craft);
+          if (c.regionSlug === product.regionSlug) reasons.push(product.region);
+          if (Math.abs(c.pricePaise - product.pricePaise) <= 60000) reasons.push("similar budget");
+          return { item: c, score: reasons.length, reason: reasons.length ? "Matched on " + reasons.join(" · ") : "Matched on studio craft" };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4);
+
+      let selectedVariant = product.variants[0];
+      let activeImgIdx = 0;
+      let zoomed = false;
+
+      document.title = product.name + " | Tapy store";
+      const root = document.getElementById("product-root");
+
+      root.innerHTML = `
+        <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:24px">
+          <a href="index.html">Home</a> &rsaquo; <a href="craft.html?slug=${product.craftSlug}">${product.craft}</a> &rsaquo; <strong style="color:var(--kk-charcoal)">${product.name}</strong>
+        </nav>
+
+        <div id="pd-split" style="display:grid;grid-template-columns:1fr;gap:32px;align-items:start">
+          <!-- Gallery -->
+          <div style="position:sticky;top:96px">
+            <button type="button" id="pd-zoom-btn" style="display:block;width:100%;aspect-ratio:4/5;overflow:hidden;border:1px solid var(--kk-linen);background:var(--kk-cream);padding:0;position:relative;cursor:zoom-in">
+              <img id="pd-main-img" src="${product.images[0]}" alt="Illustrative ${product.name}" style="width:100%;height:100%;object-fit:cover;transition:transform 380ms var(--ease-out)">
+              <span class="kk-tag" style="position:absolute;top:12px;left:12px">Illustrative</span>
+              <span id="pd-zoom-label" style="position:absolute;bottom:12px;right:12px;background:rgba(255,253,249,0.92);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600">Click to zoom 2×</span>
+            </button>
+            <div style="display:flex;gap:10px;margin-top:12px">
+              ${product.images.map((src, i) => `
+                <button type="button" data-thumb="${i}" style="width:68px;aspect-ratio:4/5;padding:0;border:2px solid ${i === 0 ? "var(--kk-terracotta-deep)" : "var(--kk-linen)"};background:var(--kk-cream);cursor:pointer">
+                  <img src="${src}" alt="View ${i + 1}" style="width:100%;height:100%;object-fit:cover">
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+              <a href="store.html?slug=${product.storeSlug}" class="kk-chip" style="font-weight:600;color:var(--kk-forest)">
+                ${product.artisanName} · ${product.artisanTown} · Visit store →
+              </a>
+              <span class="kk-badge kk-badge-neutral">${product.craft}</span>
+            </div>
+
+            <div>
+              <h1 class="font-display" style="margin:0;font-size:clamp(34px,4vw,46px);line-height:1.1;color:var(--kk-forest)">${product.name}</h1>
+              <div style="margin-top:12px;display:flex;align-items:center;gap:16px">
+                <span id="pd-price" class="text-price" style="font-size:24px;color:var(--kk-forest)">${formatPaise(selectedVariant.pricePaise)}</span>
+                <span id="pd-stock" style="font-size:13px;font-weight:600;color:var(--kk-sage-text)">${selectedVariant.stock} available in studio</span>
+              </div>
+            </div>
+
+            <div>
+              <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-mist)">Select edition</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px" id="pd-variants">
+                ${product.variants.map((v, i) => `
+                  <button type="button" class="kk-chip ${i === 0 ? "active" : ""}" data-variant="${v.id}">${v.label}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+              <button type="button" id="pd-add" class="kk-btn kk-btn-primary kk-btn-lg" style="flex:1">Add to bag</button>
+              <button type="button" id="pd-buy" class="kk-btn kk-btn-forest kk-btn-lg" style="flex:1">Buy now</button>
+              <button type="button" id="pd-save" class="kk-btn kk-btn-secondary kk-btn-lg">${isWishlisted(product.id) ? "Saved" : "Save"}</button>
+            </div>
+
+            <button type="button" id="pd-ask-kala" class="kk-chip kk-chip-ai" style="align-self:flex-start">
+              Ask Kala about this piece
+            </button>
+
+            <div class="kk-card">
+              <h2 style="margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-mist)">Specifications</h2>
+              <dl style="margin:0;font-size:14px">
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--kk-linen)"><dt style="color:var(--kk-mist)">Materials</dt><dd style="margin:0;font-weight:500">${product.materials.join(", ")}</dd></div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--kk-linen)"><dt style="color:var(--kk-mist)">Dimensions</dt><dd style="margin:0;font-weight:500">${product.dimensions}</dd></div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--kk-linen)"><dt style="color:var(--kk-mist)">Weight</dt><dd style="margin:0;font-weight:500">${product.weightGrams} g</dd></div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0"><dt style="color:var(--kk-mist)">Origin</dt><dd style="margin:0;font-weight:500">${product.artisanTown} (${product.region})</dd></div>
+              </dl>
+              <p style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--kk-linen);font-size:13px;color:var(--kk-mist)">
+                <strong style="color:var(--kk-charcoal)">Care note:</strong> ${product.careNote}
+              </p>
+            </div>
+
+            <form id="pd-pincode-form" class="kk-card">
+              <label for="pd-pincode" style="display:block;font-size:14px;font-weight:600;color:var(--kk-forest);margin-bottom:10px">Delivery estimate by pincode</label>
+              <div style="display:flex;gap:8px">
+                <input id="pd-pincode" type="text" maxlength="6" class="kk-input" placeholder="Enter 6-digit pincode (e.g. 560001)">
+                <button type="submit" class="kk-btn kk-btn-secondary">Check</button>
+              </div>
+              <p id="pd-pincode-msg" style="margin:10px 0 0;font-size:13px;color:var(--kk-charcoal)"></p>
+            </form>
+          </div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--kk-linen);margin:56px 0">
+
+        <!-- About This Piece -->
+        <section style="max-width:740px">
+          <p class="text-eyebrow">About This Piece</p>
+          <h2 class="text-h2" style="margin:6px 0 14px;color:var(--kk-forest)">Crafted in ${product.artisanTown}</h2>
+          <p style="font-size:17px">${product.description}</p>
+          ${artisan ? `
+            <div class="kk-card" style="background:var(--kk-cream);margin-top:18px">
+              <p class="font-display" style="margin:0;font-style:italic;font-size:20px;color:var(--kk-forest)">“${artisan.quote}”</p>
+              <a href="artisan-profile.html?slug=${artisan.slug}" style="display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">Read ${artisan.name}'s profile →</a>
+            </div>
+          ` : ""}
+        </section>
+
+        <hr style="border:0;border-top:1px solid var(--kk-linen);margin:56px 0">
+
+        <!-- SX8. Pinned Making Timeline (1024px+ pinned; mobile stacked reveal) -->
+        <section id="making-section">
+          <div style="margin-bottom:28px">
+            <p class="text-eyebrow">The Making</p>
+            <h2 class="text-h2" style="margin:6px 0 0;color:var(--kk-forest)">Four stages on the bench</h2>
+          </div>
+          <!-- PERMISSION: process/terracotta-wheel.jpg and process/channapatna-lathe.jpg (Google Arts & Culture) awaiting permission; stage uses placeholders until approved -->
+          <div id="making-timeline" class="kk-making-wrap">
+            <ol class="kk-making-rail" style="margin:0;padding:0;list-style:none">
+              <div id="making-thread-fill" class="kk-making-thread-fill" aria-hidden="true"></div>
+              ${product.makingSteps.map((st, idx) => `
+                <li class="kk-making-step ${idx === 0 ? "active" : ""}">
+                  <span class="kk-making-dot" aria-hidden="true"></span>
+                  <div style="display:flex;gap:14px;align-items:center">
+                    <div class="kk-making-step-inline-img" style="width:76px;height:76px;flex-shrink:0;border:1px solid var(--kk-linen);overflow:hidden;position:relative">
+                      ${pic(st.image, { alt: st.title, sizes: "80px", style: "width:100%;height:100%;object-fit:cover" })}
+                    </div>
+                    <div>
+                      <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--kk-terracotta-deep)">Step ${st.step} · Illustrative</span>
+                      <h3 class="font-display" style="margin:2px 0;font-size:24px;color:var(--kk-forest)">${st.title}</h3>
+                      <p style="margin:0;font-size:15px;color:var(--kk-mist)">${st.detail}</p>
+                    </div>
+                  </div>
+                </li>
+              `).join("")}
+            </ol>
+            <div class="kk-making-media-stage" aria-live="polite">
+              ${product.makingSteps.map((st, idx) => `
+                <div class="kk-making-stage-slide ${idx === 0 ? "active" : ""}">
+                  ${pic(st.image, { alt: "Illustrative step " + st.step + ": " + st.title, sizes: "44vw" })}
+                  <span class="kk-tag" style="position:absolute;top:14px;left:14px">Illustrative</span>
+                  <span style="position:absolute;bottom:14px;left:14px;right:14px;background:rgba(255,253,249,0.92);border:1px solid var(--kk-linen);padding:10px 14px;font-size:13px;font-weight:600;color:var(--kk-forest)">
+                    Step 0${st.step} — ${st.title}
+                  </span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+
+        <hr style="border:0;border-top:1px solid var(--kk-linen);margin:56px 0">
+
+        <!-- Reviews (Honest Empty State) -->
+        <section>
+          <h2 class="text-h2" style="margin-bottom:18px;color:var(--kk-forest)">Customer Reviews</h2>
+          <div class="kk-card" style="text-align:center;padding:36px">
+            <h3 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">No verified reviews yet for this piece.</h3>
+            <p style="margin:8px 0 0;font-size:14px;color:var(--kk-mist)">Only buyers with completed deliveries can publish reviews here.</p>
+          </div>
+        </section>
+
+        ${fromArtisan.length ? `
+          <section style="margin-top:56px">
+            <h2 class="text-h2" style="margin-bottom:24px;color:var(--kk-forest)">More from ${product.artisanName}</h2>
+            <div class="kk-product-grid kk-product-grid-4">${fromArtisan.map(renderProductCardHTML).join("")}</div>
+          </section>
+        ` : ""}
+
+        <section style="margin-top:56px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-loom)">Catalogue Recommendations</span>
+            <span class="kk-tag kk-tag-ai">Sample</span>
+          </div>
+          <h2 class="text-h2" style="margin-bottom:24px;color:var(--kk-forest)">Similar Pieces</h2>
+          <div class="kk-product-grid kk-product-grid-4">
+            ${similar.map((s) => `
+              <div>
+                <span class="kk-chip kk-chip-ai" style="min-height:28px;font-size:11px;margin-bottom:8px">${s.reason}</span>
+                ${renderProductCardHTML(s.item)}
+              </div>
+            `).join("")}
+          </div>
+        </section>
+
+        <!-- Mobile sticky add-to-bag bar -->
+        <div id="pd-mobile-bar" style="position:fixed;bottom:62px;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--kk-linen);background:var(--kk-ivory)">
+          <div>
+            <div id="pd-mob-label" style="font-size:11px;color:var(--kk-mist)">${selectedVariant.label}</div>
+            <div id="pd-mob-price" class="text-price" style="font-size:18px;color:var(--kk-forest)">${formatPaise(selectedVariant.pricePaise)}</div>
+          </div>
+          <button type="button" id="pd-mob-add" class="kk-btn kk-btn-primary">Add to bag</button>
+        </div>
+      `;
+
+      wireProductCardEvents(root);
+
+      const mainImg = document.getElementById("pd-main-img");
+      document.getElementById("pd-zoom-btn").addEventListener("click", () => {
+        zoomed = !zoomed;
+        mainImg.style.transform = zoomed ? "scale(2)" : "scale(1)";
+        document.getElementById("pd-zoom-label").textContent = zoomed ? "2× Zoom" : "Click to zoom 2×";
+      });
+      root.querySelectorAll("[data-thumb]").forEach((b) => {
+        b.addEventListener("click", () => {
+          activeImgIdx = Number(b.getAttribute("data-thumb"));
+          mainImg.src = product.images[activeImgIdx];
+          zoomed = false;
+          mainImg.style.transform = "scale(1)";
+        });
+      });
+
+      root.querySelectorAll("[data-variant]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          root.querySelectorAll("[data-variant]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedVariant = product.variants.find((v) => v.id === btn.getAttribute("data-variant"));
+          document.getElementById("pd-price").textContent = formatPaise(selectedVariant.pricePaise);
+          document.getElementById("pd-mob-price").textContent = formatPaise(selectedVariant.pricePaise);
+          document.getElementById("pd-mob-label").textContent = selectedVariant.label;
+          document.getElementById("pd-stock").textContent = selectedVariant.stock + " available in studio";
+        });
+      });
+
+      document.getElementById("pd-add").addEventListener("click", () => addToCart(product.id, selectedVariant.id, 1));
+      document.getElementById("pd-mob-add").addEventListener("click", () => addToCart(product.id, selectedVariant.id, 1));
+      document.getElementById("pd-buy").addEventListener("click", () => {
+        addToCart(product.id, selectedVariant.id, 1);
+        window.location.href = "checkout.html";
+      });
+      document.getElementById("pd-save").addEventListener("click", (e) => {
+        const saved = toggleWishlist(product.id);
+        e.currentTarget.textContent = saved ? "Saved" : "Save";
+      });
+      document.getElementById("pd-ask-kala").addEventListener("click", () => {
+        if (window.TapyOpenKala) window.TapyOpenKala("Tell me about " + product.name);
+      });
+      document.getElementById("pd-pincode-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pin = document.getElementById("pd-pincode").value.trim();
+        const out = document.getElementById("pd-pincode-msg");
+        out.textContent = /^\d{6}$/.test(pin)
+          ? `Estimated dispatch in 3–5 days from ${product.artisanTown} to ${pin} (Demo estimate).`
+          : "Please enter a valid 6-digit Indian pincode.";
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" fill="none">
+  <rect width="600" height="750" fill="#EFE7DA"/>
+  <rect x="90" y="100" width="420" height="530" fill="#253D35"/>
+  <g stroke="#D8C7A2" stroke-width="2" stroke-opacity="0.65">
+    <line x1="130" y1="100" x2="130" y2="630"/><line x1="170" y1="100" x2="170" y2="630"/>
+    <line x1="210" y1="100" x2="210" y2="630"/><line x1="250" y1="100" x2="250" y2="630"/>
+    <line x1="290" y1="100" x2="290" y2="630"/><line x1="330" y1="100" x2="330" y2="630"/>
+    <line x1="370" y1="100" x2="370" y2="630"/><line x1="410" y1="100" x2="410" y2="630"/>
+    <line x1="450" y1="100" x2="450" y2="630"/>
+  </g>
+  <rect x="90" y="210" width="420" height="80" fill="#B85C38"/>
+  <rect x="90" y="450" width="420" height="60" fill="#B89B63"/>
+  <path d="M120 250L160 225L200 250L240 225L280 250L320 225L360 250L400 225L440 250L480 225" stroke="#F8F5EF" stroke-width="3"/>
+  <text x="300" y="690" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="18" letter-spacing="3">ILLUSTRATIVE CRAFT</text>
+</svg>

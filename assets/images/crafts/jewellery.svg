@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" fill="none">
+  <rect width="600" height="750" fill="#EFE7DA"/>
+  <path d="M160 150C160 340 215 470 300 470C385 470 440 340 440 150" stroke="#B89B63" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="300" cy="470" r="44" fill="#B85C38"/>
+  <circle cx="240" cy="438" r="18" fill="#253D35"/>
+  <circle cx="360" cy="438" r="18" fill="#253D35"/>
+  <circle cx="300" cy="542" r="18" fill="#D8C7A2"/>
+  <text x="300" y="690" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="18" letter-spacing="3">ILLUSTRATIVE CRAFT</text>
+</svg>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artisan Profile | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" id="ap-main"></main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { ARTISANS, PRODUCTS } = window.TapyData;
+      const { getParam, renderProductCardHTML, wireProductCardEvents } = window.TapyApp;
+      const slug = getParam("slug") || ARTISANS[0].slug;
+      const a = ARTISANS.find((x) => x.slug === slug) || ARTISANS[0];
+      const items = PRODUCTS.filter((p) => p.artisanId === a.id);
+
+      document.title = a.name + " | Tapy store";
+      const main = document.getElementById("main-content");
+      main.innerHTML = `
+        <section class="kk-bg-forest kk-jali-forest" style="padding:56px 0;color:var(--kk-ivory)">
+          <div class="kk-container">
+            <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-gold-light);margin-bottom:24px">
+              <a href="index.html">Home</a> &rsaquo; <a href="artisans.html">Artisans</a> &rsaquo; <span>${a.name}</span>
+            </nav>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:36px;align-items:center">
+              <div class="kk-arch kk-arch-3-4" style="max-width:280px;border:1px solid rgba(216,199,162,0.3);position:relative">
+                <img src="${a.portrait}" alt="${a.portraitAlt}" style="width:100%;height:100%;object-fit:cover">
+                <span class="kk-tag" style="position:absolute;top:12px;left:12px">Demo profile</span>
+              </div>
+              <div>
+                <p style="margin:0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.16em;color:var(--kk-gold-light)">${a.craft} · ${a.town}, ${a.state}</p>
+                <h1 class="font-display" style="margin:10px 0 0;font-size:clamp(38px,5vw,56px);font-weight:400;line-height:1.05">${a.name}</h1>
+                <p class="font-display" style="margin:14px 0 22px;font-style:italic;font-size:26px;color:var(--kk-gold-light)">“${a.quote}”</p>
+                <a href="store.html?slug=${a.storeSlug}" class="kk-btn kk-btn-primary">Visit ${a.studioName}</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section style="padding:56px 0 80px">
+          <div class="kk-container">
+            <div style="max-width:680px;display:flex;flex-direction:column;gap:14px">
+              <p class="text-eyebrow">Studio Story</p>
+              ${a.story.map((p) => `<p style="margin:0;font-size:18px;line-height:1.7">${p}</p>`).join("")}
+            </div>
+            <hr style="border:0;border-top:1px solid var(--kk-linen);margin:44px 0">
+            <h2 class="text-h2" style="margin-bottom:24px;color:var(--kk-forest)">Pieces by ${a.name}</h2>
+            <div class="kk-product-grid kk-product-grid-4">${items.map(renderProductCardHTML).join("")}</div>
+          </div>
+        </section>
+      `;
+      wireProductCardEvents(main);
+    });
+  </script>
+</body>
+</html>

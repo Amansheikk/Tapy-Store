@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Credits &amp; Licences | Tapy store</title>
+  <meta name="description" content="Complete photography, artwork, and vector attribution for Tapy store.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:56px 0 96px">
+    <div class="kk-container" style="max-width:960px">
+      <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:20px">
+        <a href="index.html">Home</a> &rsaquo; <strong style="color:var(--kk-charcoal)">Credits</strong>
+      </nav>
+      <p class="text-eyebrow">Provenance &amp; Open Licences</p>
+      <h1 class="text-h1" style="margin:8px 0 14px;color:var(--kk-forest)">Image Credits &amp; Licences</h1>
+      <p style="margin:0 0 32px;font-size:17px;max-width:680px">
+        Every photograph, painting reproduction, and illustration on Tapy store is credited below with its exact creator, licence, source URL, and crop notes. Slots awaiting permission or consent remain on clearly marked placeholders.
+      </p>
+
+      <div id="credits-list" style="display:flex;flex-direction:column;gap:16px"></div>
+
+      <section class="kk-card" style="margin-top:40px;background:var(--kk-cream)">
+        <p class="text-eyebrow">Placeholders &amp; Pending Permissions</p>
+        <h2 class="font-display" style="margin:8px 0 10px;font-size:28px;color:var(--kk-forest)">Why some slots still show illustrations</h2>
+        <p style="margin:0;font-size:15px;color:var(--kk-charcoal)">
+          Partner-archive works (Google Arts &amp; Culture, Daughters of India), unverified Wikimedia records, CC BY-NC-ND photographs, and artisan portraits requiring signed consent are not downloaded or published without written permission. See <a href="docs/permissions-needed.md" style="color:var(--kk-terracotta-deep);text-decoration:underline;font-weight:600">docs/permissions-needed.md</a> and <a href="credits.json" style="color:var(--kk-terracotta-deep);text-decoration:underline;font-weight:600">credits.json</a>.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const container = document.getElementById("credits-list");
+      fetch("credits.json")
+        .then((r) => r.json())
+        .then((data) => {
+          container.innerHTML = (data.items || []).map((item) => `
+            <article class="kk-card" style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+                <span class="kk-tag">${item.slot}</span>
+                <span class="kk-badge kk-badge-neutral">${item.licence}</span>
+              </div>
+              <h2 class="font-display" style="margin:4px 0 0;font-size:26px;color:var(--kk-forest)">${item.title}</h2>
+              <p style="margin:0;font-size:14px"><strong>Creator:</strong> ${item.creator}</p>
+              <p style="margin:0;font-size:14px"><strong>File:</strong> <code>${item.file}</code> · <strong>Cropped:</strong> ${item.cropped ? "Yes" : "No"}${item.cropNote ? " — " + item.cropNote : ""}</p>
+              <p style="margin:4px 0 0;padding:10px 12px;border-radius:8px;background:var(--kk-cream);font-size:13px">${item.attributionText}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-top:4px">
+                ${item.sourceUrl && !item.sourceUrl.startsWith("local://") ? `<a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--kk-terracotta-deep);text-decoration:underline;font-weight:600">Source page ↗</a>` : ""}
+                ${item.licenceUrl ? `<a href="${item.licenceUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--kk-forest);text-decoration:underline;font-weight:600">Licence text ↗</a>` : ""}
+              </div>
+            </article>
+          `).join("");
+        })
+        .catch(() => {
+          container.innerHTML = '<div class="kk-card">Unable to load credits.json over this protocol. Open via a local HTTP server or inspect <code>credits.json</code> directly.</div>';
+        });
+    });
+  </script>
+</body>
+</html>

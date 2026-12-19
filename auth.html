@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In or Join | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container">
+      <div id="auth-split" style="display:grid;grid-template-columns:1fr;gap:48px;align-items:center">
+        <div id="auth-arch" style="display:none">
+          <div class="kk-arch kk-arch-3-4" style="max-width:420px;margin:0 auto;border:1px solid var(--kk-linen);box-shadow:var(--shadow-md)">
+            <img src="assets/images/crafts/textiles.svg" alt="Illustrative pit-loom woven textile" style="width:100%;height:100%;object-fit:cover">
+          </div>
+        </div>
+        <div style="max-width:440px;width:100%;margin:0 auto">
+          <p class="text-eyebrow">Welcome to Tapy store</p>
+          <h1 class="text-h1" style="margin:6px 0 18px;color:var(--kk-forest)">Sign in</h1>
+
+          <form id="auth-form" style="display:flex;flex-direction:column;gap:14px">
+            <div class="kk-field"><label class="kk-label" for="auth-email">Email</label><input id="auth-email" type="email" class="kk-input" required placeholder="you@example.com"></div>
+            <div class="kk-field"><label class="kk-label" for="auth-pass">Password</label><input id="auth-pass" type="password" class="kk-input" required placeholder="••••••••"></div>
+            <div class="kk-field">
+              <span class="kk-label">Role</span>
+              <div style="display:flex;gap:18px;font-size:14px">
+                <label><input type="radio" name="arole" value="customer" checked> Customer</label>
+                <label><input type="radio" name="arole" value="artisan"> Artisan</label>
+              </div>
+            </div>
+            <button type="submit" class="kk-btn kk-btn-primary kk-btn-lg kk-btn-full">Continue</button>
+          </form>
+
+          <div class="kk-card" style="background:var(--kk-cream);margin-top:24px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span style="font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-forest)">Demo Quick Accounts</span>
+              <span class="kk-tag">Demo</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-demo="customer">Demo Customer</button>
+              <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-demo="artisan-ok">Approved Artisan</button>
+              <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-demo="artisan-wait">Unapproved Artisan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <style>
+    @media (min-width: 1024px) {
+      #auth-split { grid-template-columns: 5fr 7fr !important; }
+      #auth-arch { display: block !important; }
+    }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { getState, saveState, getParam } = window.TapyApp;
+      const next = getParam("next") || "account.html";
+
+      function signInUser(user) {
+        const st = getState();
+        st.user = user;
+        saveState();
+        if (user.role === "artisan") {
+          window.location.href = "artisan.html";
+        } else {
+          window.location.href = next;
+        }
+      }
+
+      document.getElementById("auth-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("auth-email").value.trim();
+        const role = document.querySelector("input[name='arole']:checked").value;
+        signInUser({ email, name: email.split("@")[0], role, artisanApproved: role === "artisan" });
+      });
+
+      document.querySelector("[data-demo='customer']").addEventListener("click", () => signInUser({ email: "customer@tapystore.demo", name: "Ananya Rao (Demo)", role: "customer" }));
+      document.querySelector("[data-demo='artisan-ok']").addEventListener("click", () => signInUser({ email: "artisan@tapystore.demo", name: "Mohan Kumhar (Demo)", role: "artisan", artisanApproved: true }));
+      document.querySelector("[data-demo='artisan-wait']").addEventListener("click", () => signInUser({ email: "pending@tapystore.demo", name: "Kaveri Devi (Pending)", role: "artisan", artisanApproved: false }));
+    });
+  </script>
+</body>
+</html>

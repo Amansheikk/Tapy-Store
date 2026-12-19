@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask Kala Craft Assistant | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:24px">
+        <div>
+          <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-loom)">Honest Intelligence</span>
+          <h1 class="text-h1" style="margin-top:6px;color:var(--kk-forest)">Kala Craft Assistant</h1>
+        </div>
+        <span class="kk-tag kk-tag-ai">Sample</span>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:24px">
+        <button type="button" id="tab-chat" class="kk-chip active">Kala Shopping Assistant</button>
+        <button type="button" id="tab-visual" class="kk-chip">Visual Craft Search</button>
+      </div>
+
+      <section id="pane-chat" class="kk-card" style="display:flex;flex-direction:column;gap:18px">
+        <p style="margin:0;font-size:13px;color:var(--kk-mist);border-bottom:1px solid var(--kk-linen);padding-bottom:12px">
+          Kala can make mistakes. Prices and stock come from the catalogue.
+        </p>
+        <div id="kala-page-msgs" aria-live="polite" style="display:flex;flex-direction:column;gap:14px">
+          <div class="kk-card" style="background:var(--kk-ivory)">
+            Namaste. Describe a gift, room, craft tradition, or budget and I will match catalogue pieces with their studio origin.
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="kk-chip kk-chip-ai" data-kp="Show me handmade gifts for my mother under ₹1,500">Gifts for my mother under ₹1,500</button>
+          <button type="button" class="kk-chip kk-chip-ai" data-kp="A brass lamp for a reading corner under ₹3,000">Brass lamp under ₹3,000</button>
+          <button type="button" class="kk-chip kk-chip-ai" data-kp="Compare two pieces">Compare two pieces</button>
+        </div>
+        <form id="kala-page-form" style="display:flex;flex-wrap:wrap;gap:10px">
+          <input id="kala-page-inp" type="text" class="kk-input" style="flex:1;min-width:220px" placeholder="Ask about crafts, budgets, or compare pieces...">
+          <button type="submit" class="kk-btn kk-btn-primary">Ask Kala</button>
+        </form>
+      </section>
+
+      <section id="pane-visual" style="display:none;flex-direction:column;gap:24px">
+        <div class="kk-card" style="border-style:dashed;border-color:var(--kk-loom);text-align:center;padding:36px">
+          <h2 class="font-display" style="margin:0;font-size:30px;color:var(--kk-forest)">Visual Craft Search</h2>
+          <p style="margin:8px auto 18px;max-width:460px;font-size:15px;color:var(--kk-mist)">
+            Upload JPG, PNG, or WEBP up to 5 MB. Uploaded images stay in browser memory only and can be discarded immediately.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
+            <label class="kk-btn kk-btn-primary" style="cursor:pointer">
+              Choose craft image
+              <input id="visual-file-inp" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only">
+            </label>
+            <button type="button" id="visual-sample-btn" class="kk-btn kk-btn-secondary">Try with sample brass image</button>
+          </div>
+          <p id="visual-err" class="kk-error" style="margin-top:12px"></p>
+        </div>
+        <div id="visual-output"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { PRODUCTS } = window.TapyData;
+      const { getParam, formatPaise, renderProductCardHTML, wireProductCardEvents } = window.TapyApp;
+      const { answerShopper, describeImageAttributes } = window.TapyAI;
+
+      const tabChat = document.getElementById("tab-chat");
+      const tabVis = document.getElementById("tab-visual");
+      const paneChat = document.getElementById("pane-chat");
+      const paneVis = document.getElementById("pane-visual");
+
+      function switchTab(mode) {
+        const isVis = mode === "visual";
+        tabChat.classList.toggle("active", !isVis);
+        tabVis.classList.toggle("active", isVis);
+        paneChat.style.display = isVis ? "none" : "flex";
+        paneVis.style.display = isVis ? "flex" : "none";
+      }
+      tabChat.addEventListener("click", () => switchTab("chat"));
+      tabVis.addEventListener("click", () => switchTab("visual"));
+      if (getParam("mode") === "visual") switchTab("visual");
+
+      function sendChat(msg) {
+        const box = document.getElementById("kala-page-msgs");
+        const u = document.createElement("div");
+        u.style.cssText = "align-self:flex-end;max-width:520px;padding:12px 16px;border-radius:12px;background:var(--kk-forest);color:var(--kk-ivory)";
+        u.textContent = msg;
+        box.appendChild(u);
+
+        const reply = answerShopper(msg);
+        const b = document.createElement("div");
+        b.className = "kk-card";
+        b.style.background = "var(--kk-ivory)";
+        const cards = (reply.productIds || [])
+          .map((id) => PRODUCTS.find((p) => p.id === id))
+          .filter(Boolean)
+          .map((p) => `
+            <a href="product.html?slug=${encodeURIComponent(p.slug)}" class="kk-card" style="padding:12px;display:block">
+              <img src="${p.images[0]}" alt="${p.name}" style="width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--kk-cream)">
+              <p style="margin:8px 0 2px;font-size:11px;text-transform:uppercase;color:var(--kk-mist)">${p.artisanName}</p>
+              <strong class="font-display" style="font-size:20px;color:var(--kk-forest)">${p.name}</strong>
+              <p class="text-price" style="margin:4px 0 0;font-size:14px">${formatPaise(p.pricePaise)}</p>
+            </a>
+          `).join("");
+        b.innerHTML = `<p style="margin:0 0 6px">${reply.text}</p><p style="margin:0 0 10px;font-size:12px;color:var(--kk-loom)">Basis: ${reply.basis}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">${cards}</div>`;
+        box.appendChild(b);
+      }
+
+      document.querySelectorAll("[data-kp]").forEach((b) => b.addEventListener("click", () => sendChat(b.getAttribute("data-kp"))));
+      document.getElementById("kala-page-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("kala-page-inp");
+        if (!inp.value.trim()) return;
+        sendChat(inp.value.trim());
+        inp.value = "";
+      });
+
+      function showVisual(previewUrl, fileName) {
+        const attrs = describeImageAttributes(fileName);
+        let tags = [...attrs.colors, ...attrs.materials, ...attrs.forms];
+        const matches = PRODUCTS.filter((p) => p.craftSlug === attrs.craftSlug).slice(0, 4);
+
+        const out = document.getElementById("visual-output");
+        function draw() {
+          out.innerHTML = `
+            <div class="kk-card" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-bottom:28px">
+              <img src="${previewUrl}" alt="Crop preview" style="width:120px;height:140px;object-fit:cover;border:1px solid var(--kk-linen);background:var(--kk-cream)">
+              <div style="flex:1;min-width:220px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                  <span style="font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-loom)">Detected attributes (click × to edit)</span>
+                  <button type="button" id="discard-vis" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-brick-text)">Discard upload</button>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  ${tags.map((t, i) => `<button type="button" class="kk-chip kk-chip-ai" data-rm-tag="${i}">${t} ×</button>`).join("")}
+                </div>
+              </div>
+            </div>
+            <h3 class="text-h2" style="margin-bottom:20px;color:var(--kk-forest)">Closest Pieces</h3>
+            <div class="kk-product-grid kk-product-grid-4">
+              ${matches.map((p) => `<div><span class="kk-chip kk-chip-ai" style="min-height:28px;font-size:11px;margin-bottom:8px">Closest match on ${attrs.materials[0]}</span>${renderProductCardHTML(p)}</div>`).join("")}
+            </div>
+          `;
+          wireProductCardEvents(out);
+          out.querySelectorAll("[data-rm-tag]").forEach((b) => b.addEventListener("click", () => { tags.splice(Number(b.getAttribute("data-rm-tag")), 1); draw(); }));
+          out.querySelector("#discard-vis").addEventListener("click", () => { out.innerHTML = ""; });
+        }
+        draw();
+      }
+
+      document.getElementById("visual-sample-btn").addEventListener("click", () => showVisual("assets/images/crafts/metalwork.svg", "sample-brass-lamp.png"));
+      document.getElementById("visual-file-inp").addEventListener("change", (e) => {
+        const err = document.getElementById("visual-err");
+        err.textContent = "";
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { err.textContent = "Maximum file size is 5 MB."; return; }
+        showVisual(URL.createObjectURL(file), file.name);
+      });
+    });
+  </script>
+</body>
+</html>

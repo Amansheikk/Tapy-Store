@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" fill="none">
+  <rect width="600" height="750" fill="#EFE7DA"/>
+  <ellipse cx="300" cy="590" rx="140" ry="20" fill="#DED3C0"/>
+  <path d="M210 220H390L360 340C395 390 400 470 365 540L340 580H260L235 540C200 470 205 390 240 340L210 220Z" fill="#B89B63"/>
+  <path d="M222 250H378" stroke="#242321" stroke-width="3" stroke-opacity="0.35"/>
+  <circle cx="300" cy="435" r="56" stroke="#242321" stroke-width="2" stroke-opacity="0.35"/>
+  <circle cx="300" cy="435" r="24" stroke="#F8F5EF" stroke-width="2.5"/>
+  <text x="300" y="690" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="18" letter-spacing="3">ILLUSTRATIVE CRAFT</text>
+</svg>

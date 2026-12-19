@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regional Crafts | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container" id="region-root"></div>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { REGIONS, ARTISANS, PRODUCTS } = window.TapyData;
+      const { getParam, renderProductCardHTML, wireProductCardEvents, pic } = window.TapyApp;
+      const slug = getParam("slug") || REGIONS[1].slug;
+      const region = REGIONS.find((r) => r.slug === slug) || REGIONS[0];
+      const studios = ARTISANS.filter((a) => a.regionSlug === region.slug);
+      const items = PRODUCTS.filter((p) => p.regionSlug === region.slug);
+
+      document.title = region.name + " Crafts | Tapy store";
+      document.getElementById("region-root").innerHTML = `
+        <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:24px">
+          <a href="index.html">Home</a> &rsaquo; <a href="shop.html">Regions</a> &rsaquo; <strong style="color:var(--kk-charcoal)">${region.name}</strong>
+        </nav>
+        <header style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px;align-items:center;border-bottom:1px solid var(--kk-linen);padding-bottom:44px;margin-bottom:44px">
+          <div>
+            <span class="kk-tag">${region.tagLabel || "Illustrative"}</span>
+            <h1 class="text-h1" style="margin-top:10px;color:var(--kk-forest)">${region.name}</h1>
+            <p style="margin-top:16px;font-size:18px;max-width:640px">${region.note}</p>
+            <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">
+              ${region.featuredCrafts.map((fc) => `<span class="kk-chip">${fc}</span>`).join("")}
+            </div>
+          </div>
+          <div class="kk-arch kk-arch-3-4" style="max-width:340px;margin:0 auto;border:1px solid var(--kk-linen);box-shadow:var(--shadow-md)">
+            ${pic(region.image, { alt: region.imageAlt, sizes: "(min-width:1024px) 340px, 90vw", style: "width:100%;height:100%;object-fit:cover" })}
+          </div>
+        </header>
+
+        <h2 class="text-h2" style="margin-bottom:20px;color:var(--kk-forest)">Studios in ${region.name}</h2>
+        ${studios.length === 0 ? `<div class="kk-card" style="margin-bottom:44px">Studios from ${region.name} are being onboarded during community outreach. <a href="sell-register.html" style="color:var(--kk-terracotta-deep);text-decoration:underline;font-weight:600">Register a studio →</a></div>` : `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-bottom:48px">
+            ${studios.map((a) => `
+              <a href="artisan-profile.html?slug=${a.slug}" class="kk-card" style="display:flex;align-items:center;gap:16px">
+                <div class="kk-arch kk-arch-3-4" style="width:72px;flex-shrink:0"><img src="${a.portrait}" alt="${a.portraitAlt}" style="width:100%;height:100%;object-fit:cover"></div>
+                <div>
+                  <span class="kk-tag">Demo profile</span>
+                  <h3 class="font-display" style="margin:6px 0 2px;font-size:22px;color:var(--kk-forest)">${a.name}</h3>
+                  <p style="margin:0;font-size:13px;color:var(--kk-mist)">${a.craft} · ${a.town}</p>
+                </div>
+              </a>
+            `).join("")}
+          </div>
+        `}
+
+        <h2 class="text-h2" style="margin-bottom:24px;color:var(--kk-forest)">Pieces from ${region.name}</h2>
+        <div class="kk-product-grid kk-product-grid-4">${items.map(renderProductCardHTML).join("")}</div>
+      `;
+      wireProductCardEvents(document.getElementById("region-root"));
+    });
+  </script>
+</body>
+</html>

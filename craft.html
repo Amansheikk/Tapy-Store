@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Craft Tradition | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container" id="craft-root"></div>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { CRAFTS, PRODUCTS, ARTISANS } = window.TapyData;
+      const { getParam, renderProductCardHTML, wireProductCardEvents, pic } = window.TapyApp;
+      const slug = getParam("slug") || CRAFTS[0].slug;
+      const craft = CRAFTS.find((c) => c.slug === slug) || CRAFTS[0];
+      const items = PRODUCTS.filter((p) => p.craftSlug === craft.slug);
+      const artisan = ARTISANS.find((a) => a.craftSlug === craft.slug);
+
+      document.title = craft.name + " | Tapy store";
+      document.getElementById("craft-root").innerHTML = `
+        <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:24px">
+          <a href="index.html">Home</a> &rsaquo; <a href="shop.html">Shop</a> &rsaquo; <strong style="color:var(--kk-charcoal)">${craft.name}</strong>
+        </nav>
+        <header style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px;align-items:center;border-bottom:1px solid var(--kk-linen);padding-bottom:44px;margin-bottom:36px">
+          <div>
+            <span class="kk-tag">${craft.tagLabel || "Illustrative"}</span>
+            <h1 class="text-h1" style="margin-top:10px;color:var(--kk-forest)">${craft.name}</h1>
+            <div style="margin-top:18px;max-width:640px;display:flex;flex-direction:column;gap:12px">
+              ${craft.story.map((s) => `<p style="margin:0;font-size:17px">${s}</p>`).join("")}
+            </div>
+            <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px">
+              ${craft.subCrafts.map((sc) => `<span class="kk-chip">${sc}</span>`).join("")}
+            </div>
+          </div>
+          <div class="kk-arch kk-arch-4-5" style="max-width:340px;margin:0 auto;border:1px solid var(--kk-linen);box-shadow:var(--shadow-md)">
+            ${pic(craft.image, { alt: craft.imageAlt, sizes: "(min-width:1024px) 340px, 90vw", style: "width:100%;height:100%;object-fit:cover" })}
+          </div>
+        </header>
+
+        <div class="kk-product-grid kk-product-grid-4" id="craft-products">
+          ${items.map(renderProductCardHTML).join("")}
+        </div>
+
+        ${artisan ? `
+          <div class="kk-card" style="margin-top:44px;background:var(--kk-cream);display:flex;flex-wrap:wrap;align-items:center;gap:24px">
+            <div class="kk-arch kk-arch-3-4" style="width:96px;flex-shrink:0">
+              <img src="${artisan.portrait}" alt="${artisan.portraitAlt}" style="width:100%;height:100%;object-fit:cover">
+            </div>
+            <div style="flex:1;min-width:220px">
+              <span class="kk-tag">Demo profile</span>
+              <h2 class="font-display" style="margin:6px 0 2px;font-size:28px;color:var(--kk-forest)">${artisan.name}</h2>
+              <p style="margin:0;font-size:13px;color:var(--kk-mist-cream)">${artisan.town}, ${artisan.state}</p>
+              <p class="font-display" style="margin:8px 0 0;font-style:italic;font-size:19px">“${artisan.quote}”</p>
+            </div>
+            <a href="artisan-profile.html?slug=${artisan.slug}" class="kk-btn kk-btn-secondary">Read story</a>
+          </div>
+        ` : ""}
+      `;
+      wireProductCardEvents(document.getElementById("craft-root"));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Console | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="none">
+  <div id="admin-gate" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px">
+    <div class="kk-card" style="max-width:420px;width:100%;padding:32px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <a href="index.html" class="kk-wordmark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
+        <span class="kk-tag">Demo</span>
+      </div>
+      <h1 class="font-display" style="margin:0 0 16px;font-size:34px;color:var(--kk-forest)">Admin Sign-in</h1>
+      <form id="admin-login-form" style="display:flex;flex-direction:column;gap:12px">
+        <div class="kk-field"><label class="kk-label">Coordinator email</label><input id="adm-email" type="email" class="kk-input" value="admin@tapystore.demo" required></div>
+        <div class="kk-field"><label class="kk-label">Password</label><input id="adm-pass" type="password" class="kk-input" value="TapyAdmin@2026" required></div>
+        <div class="kk-field"><label class="kk-label">2FA Code (Placeholder)</label><input class="kk-input" placeholder="Optional in demo"></div>
+        <button type="submit" class="kk-btn kk-btn-forest kk-btn-lg kk-btn-full">Sign in to Admin Console</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="kk-dash-shell" id="admin-shell" style="display:none">
+    <aside class="kk-dash-sidebar charcoal">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <a href="index.html" class="kk-wordmark kk-wordmark-dark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
+          <span class="kk-tag" style="color:var(--kk-charcoal)">Admin</span>
+        </div>
+        <nav id="adm-nav" style="display:flex;flex-direction:column;gap:4px"></nav>
+      </div>
+      <button type="button" id="adm-signout" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8;justify-content:flex-start">Sign out</button>
+    </aside>
+    <main class="kk-dash-main" id="adm-main"></main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { PRODUCTS, CRAFTS } = window.TapyData;
+      const { getState, saveState } = window.TapyApp;
+      let st = getState();
+      let activeTab = "dashboard";
+
+      function checkAuth() {
+        if (!st.user || st.user.role !== "admin") {
+          document.getElementById("admin-gate").style.display = "flex";
+          document.getElementById("admin-shell").style.display = "none";
+          return false;
+        }
+        document.getElementById("admin-gate").style.display = "none";
+        document.getElementById("admin-shell").style.display = "flex";
+        return true;
+      }
+
+      document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        st.user = { email: document.getElementById("adm-email").value, name: "VTU Coordinator", role: "admin" };
+        saveState();
+        if (checkAuth()) render();
+      });
+
+      document.getElementById("adm-signout").addEventListener("click", () => {
+        st.user = null;
+        saveState();
+        checkAuth();
+      });
+
+      function render() {
+        const tabs = [
+          { id: "dashboard", label: "Dashboard" },
+          { id: "approvals", label: "Artisan Approvals" },
+          { id: "moderation", label: "Product Moderation" },
+          { id: "categories", label: "Categories" },
+          { id: "reports", label: "Reports & CSV" },
+          { id: "site", label: "Site Content" }
+        ];
+        document.getElementById("adm-nav").innerHTML = tabs.map((t) => `
+          <button type="button" data-adtab="${t.id}" class="kk-btn kk-btn-sm" style="justify-content:flex-start;color:var(--kk-ivory);background:${activeTab === t.id ? "var(--kk-terracotta-deep)" : "transparent"}">${t.label}</button>
+        `).join("");
+        document.querySelectorAll("[data-adtab]").forEach((b) => b.addEventListener("click", () => { activeTab = b.getAttribute("data-adtab"); render(); }));
+
+        const main = document.getElementById("adm-main");
+        if (activeTab === "dashboard") {
+          const pending = st.applications.filter((a) => a.status === "PENDING").length;
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:24px;color:var(--kk-forest)">Admin Dashboard</h1>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:28px">
+              <div class="kk-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Artisan Approvals</span><div class="font-display" style="font-size:34px">${pending}</div><span class="kk-badge kk-badge-ochre">${pending} pending</span></div>
+              <div class="kk-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Products to Moderate</span><div class="font-display" style="font-size:34px">2</div><span class="kk-badge kk-badge-loom">Checklist active</span></div>
+              <div class="kk-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Flagged Reviews</span><div class="font-display" style="font-size:34px">0</div><span class="kk-badge kk-badge-sage">Healthy</span></div>
+              <div class="kk-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Test Orders</span><div class="font-display" style="font-size:34px">${st.orders.length}</div><span class="kk-badge kk-badge-sage">Operational</span></div>
+            </div>
+            <div class="kk-table-wrap">
+              <table class="kk-table">
+                <thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Date</th></tr></thead>
+                <tbody>${st.auditLogs.map((l) => `<tr><td>${l.actor}</td><td><span class="kk-badge kk-badge-loom">${l.action}</span></td><td>${l.target}</td><td>${l.time}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          `;
+        } else if (activeTab === "approvals") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Artisan Approvals</h1>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              ${st.applications.map((a, i) => `
+                <div class="kk-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div><h2 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">${a.studioName}</h2><p style="margin:2px 0;font-size:13px;color:var(--kk-mist)">${a.name} · ${a.craft} · ${a.town}</p></div>
+                    <span class="kk-badge ${a.status === "APPROVED" ? "kk-badge-sage" : a.status === "REJECTED" ? "kk-badge-brick" : "kk-badge-ochre"}">${a.status}</span>
+                  </div>
+                  <p style="margin:10px 0 14px;font-size:14px">${a.story}</p>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" class="kk-btn kk-btn-forest kk-btn-sm" data-app="${i}|APPROVED">Approve</button>
+                    <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-app="${i}|CHANGES_REQUESTED">Request changes</button>
+                    <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-brick-text)" data-app="${i}|REJECTED">Reject</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+          main.querySelectorAll("[data-app]").forEach((b) => b.addEventListener("click", () => {
+            const [idx, status] = b.getAttribute("data-app").split("|");
+            const app = st.applications[Number(idx)];
+            app.status = status;
+            st.auditLogs.unshift({ actor: st.user.email, action: "ARTISAN_" + status, target: app.studioName, time: new Date().toISOString().slice(0, 10) });
+            saveState();
+            render();
+          }));
+        } else if (activeTab === "moderation") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Product Moderation</h1>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              ${PRODUCTS.slice(0, 3).map((p) => `
+                <div class="kk-card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+                  <img src="${p.images[0]}" alt="${p.name}" style="width:76px;height:90px;object-fit:cover">
+                  <div style="flex:1;min-width:200px">
+                    <strong class="font-display" style="font-size:22px;color:var(--kk-forest)">${p.name}</strong>
+                    <p style="margin:2px 0;font-size:13px;color:var(--kk-mist)">${p.artisanName} · Handmade provenance checklist ready</p>
+                  </div>
+                  <span class="kk-badge kk-badge-sage">Verified handmade</span>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else if (activeTab === "categories") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Craft Categories</h1>
+            <div class="kk-card">${CRAFTS.map((c) => `<div style="padding:10px 0;border-bottom:1px solid var(--kk-linen)"><strong>${c.name}</strong> · ${c.subCrafts.join(", ")}</div>`).join("")}</div>
+          `;
+        } else if (activeTab === "reports") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Reports &amp; CSV Export</h1>
+            <div class="kk-card" style="max-width:560px">
+              <p>Download demonstration order &amp; studio summary CSV.</p>
+              <button type="button" id="csv-btn" class="kk-btn kk-btn-primary">Export CSV report</button>
+            </div>
+          `;
+          document.getElementById("csv-btn").addEventListener("click", () => {
+            const csv = "OrderNumber,Status,TotalINR\n" + st.orders.map((o) => `${o.orderNumber},${o.paymentStatus},${Math.round(o.totalPaise / 100)}`).join("\n");
+            const blob = new Blob([csv], { type: "text/csv" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "tapy-store-report.csv";
+            a.click();
+          });
+        } else if (activeTab === "site") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Site Content</h1>
+            <form id="site-form" class="kk-card" style="max-width:580px;display:flex;flex-direction:column;gap:14px">
+              <div class="kk-field"><label class="kk-label">Announcement message</label><input id="sc-ann" class="kk-input" value="${st.siteContent.announcement}"></div>
+              <div class="kk-field"><label class="kk-label">Footer project note</label><input id="sc-foot" class="kk-input" value="${st.siteContent.footerLine}"></div>
+              <button type="submit" class="kk-btn kk-btn-primary">Save site content</button>
+            </form>
+          `;
+          document.getElementById("site-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            st.siteContent.announcement = document.getElementById("sc-ann").value;
+            st.siteContent.footerLine = document.getElementById("sc-foot").value;
+            st.auditLogs.unshift({ actor: st.user.email, action: "SITE_CONTENT_UPDATED", target: "Banner & Footer", time: new Date().toISOString().slice(0, 10) });
+            saveState();
+            window.TapyApp.showToast("Site content saved");
+          });
+        }
+      }
+
+      if (checkAuth()) render();
+    });
+  </script>
+</body>
+</html>

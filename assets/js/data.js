@@ -1,0 +1,495 @@
+(function () {
+  const CRAFTS = [
+    {
+      id: "craft-pottery",
+      slug: "pottery-terracotta",
+      name: "Pottery & Terracotta",
+      shortNote: "River-silt clay thrown on slow wheels and fired in low-smoke kilns.",
+      story: [
+        "From the black-burnished vessels of Manipur and Kutch to the red-slip water pots of Khanapur, Indian pottery carries the mineral memory of its riverbank.",
+        "Each studio prepares clay by foot-kneading local silt, throwing forms by hand, and burnishing surfaces with river pebbles before open-pit or updraft firing."
+      ],
+      subCrafts: ["Wheel-thrown Terracotta", "Black Pottery", "Painted Clay", "Blue Glazed Ceramics"],
+      image: "assets/images/craft/pottery-hands.jpg",
+      imageAlt: "Hands shaping a clay vessel on a spinning pottery wheel",
+      tagLabel: "Illustrative"
+    },
+    {
+      id: "craft-textiles",
+      slug: "handloom-textiles",
+      name: "Handloom Textiles",
+      shortNote: "Pit-loom cottons, natural indigo, and extra-weft borders woven thread by thread.",
+      story: [
+        "Every yard on a pit loom requires thousands of rhythmic shuttle throws where foot pedals lift warp threads in sync with the weaver's breath.",
+        "Our partner weaves explore Ilkal borders, Lambani mirror-and-stitch work, and unbleached kala cotton grown without synthetic irrigation."
+      ],
+      subCrafts: ["Pit-loom Cotton", "Kala Cotton", "Natural Indigo", "Hand Embroidery"],
+      /* VERIFY/PERMISSION: Handloom Textiles tile (craft/handloom-weaver.jpg — PARI source is CC BY-NC-ND 4.0, non-commercial/documentary only, no derivatives; kept on placeholder) */
+      image: "assets/images/crafts/textiles.svg",
+      imageAlt: "Illustrative handwoven warp and weft textile motif",
+      tagLabel: "Illustrative"
+    },
+    {
+      id: "craft-woodcraft",
+      slug: "woodcraft-inlay",
+      name: "Woodcraft & Inlay",
+      shortNote: "Seasoned rosewood, hale wood, and delicate bone-free floral inlay.",
+      story: [
+        "Woodcarving studios in Mysuru and Saharanpur work with seasoned timber, letting planks rest for months before chiselling relief botanicals or geometric jali.",
+        "Fine inlay uses contrasting sustainably sourced wood tones fitted seamlessly into hand-carved recesses."
+      ],
+      subCrafts: ["Rosewood Inlay", "Jali Carving", "Turned Trays", "Carved Panels"],
+      image: "assets/images/craft/workshop-tools.jpg",
+      imageAlt: "Woodworking bench with hand tools and stacked timber",
+      tagLabel: "Illustrative"
+    },
+    {
+      id: "craft-metalwork",
+      slug: "metalwork",
+      name: "Metalwork",
+      shortNote: "Lost-wax dhokra casting, hammered brass lamps, and silver-inlaid Bidriware.",
+      story: [
+        "In Bastar and Bankura, beeswax threads are coiled over clay cores to cast bronze lamps and vessels where no two moulds can ever repeat.",
+        "Elsewhere, Bidri artisans inlay pure silver wire into blackened zinc-copper alloy before polishing with fort soil."
+      ],
+      subCrafts: ["Dhokra Lost-Wax", "Hammered Brass", "Bidriware", "Bell Metal"],
+      image: "assets/images/craft/bidriware-hookah.jpg",
+      imageAlt: "Blackened Bidriware hookah inlaid with fine silver floral motifs",
+      tagLabel: "CC BY-SA 3.0"
+    },
+    {
+      id: "craft-lacquer",
+      slug: "lacquer-toys",
+      name: "Lacquer & Toys",
+      shortNote: "Ivory-wood lathes finished with plant-dyed lac and screwpine leaf polish.",
+      story: [
+        "Along the Bengaluru-Mysuru corridor in Channapatna and in coastal Etikoppaka, soft hale wood is turned on a spinning lathe and coloured using natural lac fused by friction heat.",
+        "Finished surfaces are buffed gently with dried screwpine (kewda) leaves for a child-safe satin sheen."
+      ],
+      subCrafts: ["Channapatna Turned Wood", "Etikoppaka Lacquer", "Pull-along Toys", "Desk Objects"],
+      image: "assets/images/craft/channapatna-toys.jpg",
+      imageAlt: "Finished lacquered wooden Channapatna toys in red, yellow, and green",
+      tagLabel: "CC BY-SA 4.0"
+    },
+    {
+      id: "craft-painting",
+      slug: "folk-painting",
+      name: "Folk Painting",
+      shortNote: "Mineral and lampblack pigments brushed onto handmade paper and treated cloth.",
+      story: [
+        "Narrative scroll painters from Cheriyal, Raghurajpur, and Mithila grind rice paste, lampblack, turmeric, and stone ochre before outlining stories with bamboo nibs.",
+        "Each scroll preserves regional epics, agricultural calendars, and village flora."
+      ],
+      subCrafts: ["Pattachitra", "Madhubani Linework", "Cheriyal Scrolls", "Gond Motifs"],
+      /* VERIFY: Folk Painting tile (craft/madhubani-krishna-rada.jpg — Commons Sita Devi file returns 404, licence unconfirmed; kept on placeholder) */
+      image: "assets/images/crafts/painting.svg",
+      imageAlt: "Illustrative folk linework scroll motif",
+      tagLabel: "Illustrative"
+    },
+    {
+      id: "craft-jewellery",
+      slug: "jewellery",
+      name: "Jewellery",
+      shortNote: "Tarakasi silver filigree, kiln-fired terracotta beads, and hand-forged brass.",
+      story: [
+        "Traditional adornment balances feather-light comfort with intricate wirework—twisting fine silver strands or hand-rolling clay beads cured over slow husk fires.",
+        "Every clasp and bead is assembled by hand in small family workshops."
+      ],
+      subCrafts: ["Terracotta Beads", "Silver Filigree", "Hand-forged Brass", "Textured Cuffs"],
+      image: "assets/images/craft/jewellery.jpg",
+      imageAlt: "Illustrative filigree wirework and terracotta bead necklace motif",
+      tagLabel: "Illustrative"
+    },
+    {
+      id: "craft-decor",
+      slug: "home-decor",
+      name: "Home Décor",
+      shortNote: "Split-bamboo lanterns, sabai grass baskets, and hand-block table linens.",
+      story: [
+        "Functional objects crafted from renewable grasses, cane, and natural-dyed cotton bring breathable warmth to contemporary living rooms.",
+        "Split-cane weaving from Assam and coiled sabai baskets from Odisha balance structural tension with lightness."
+      ],
+      subCrafts: ["Bamboo & Cane Lamps", "Sabai Grass Baskets", "Block-print Linens", "Wall Hangings"],
+      /* PERMISSION: Home Decor tile (craft/indigo-hanks.jpg — Google Arts & Culture, Khamir Bhuj; kept on placeholder) */
+      image: "assets/images/crafts/decor.svg",
+      imageAlt: "Illustrative woven cane lantern and wall hanging",
+      tagLabel: "Illustrative"
+    }
+  ];
+
+  const REGIONS = [
+    {
+      id: "reg-north",
+      slug: "north-india",
+      name: "North India",
+      shortLabel: "North",
+      note: "Brass repoussé from Moradabad, wood jali from Saharanpur, and natural-dyed block printing from Rajasthan's neighbouring craft belts.",
+      featuredCrafts: ["Brass Metalwork", "Wood Jali Carving", "Blue Glazed Pottery"],
+      /* PERMISSION: North region (regions/bagru-printing.jpg — Daughters of India commercial; kept on placeholder) */
+      image: "assets/images/crafts/metalwork.svg",
+      imageAlt: "Illustrative hammered brass vessel from North India",
+      tagLabel: "Illustrative"
+    },
+    {
+      id: "reg-south",
+      slug: "south-india",
+      name: "South India",
+      shortLabel: "South",
+      note: "Turned lacquerware from Channapatna, Ilkal pit-loom weaves, Bidri silver inlay, and terracotta vessels from Karnataka's Belagavi belt.",
+      featuredCrafts: ["Channapatna Lacquer", "Bidriware", "Ilkal Handloom"],
+      image: "assets/images/craft/channapatna-toys.jpg",
+      imageAlt: "Finished lacquered wooden Channapatna toys from South India",
+      tagLabel: "CC BY-SA 4.0"
+    },
+    {
+      id: "reg-east",
+      slug: "east-india",
+      name: "East India",
+      shortLabel: "East",
+      note: "Tassar palm-leaf pattachitra from Raghurajpur, coiled sabai grass baskets, Bankura terracotta, and Mithila ink linework.",
+      featuredCrafts: ["Pattachitra Scrolls", "Terracotta Horses", "Sabai Baskets"],
+      /* VERIFY: East region primary (craft/madhubani-krishna-rada.jpg unconfirmed on Commons); using verified East region alternate regions/madhubani-mural.jpg */
+      image: "assets/images/regions/madhubani-mural.jpg",
+      imageAlt: "Madhubani mural paintings along walls at Madhubani Railway Station",
+      tagLabel: "CC BY-SA 4.0"
+    },
+    {
+      id: "reg-west",
+      slug: "west-india",
+      name: "West India",
+      shortLabel: "West",
+      note: "Kutch rain-fed kala cotton looms, painted desert clay vessels, Rogan brushwork, and hand-carved copper bells.",
+      featuredCrafts: ["Kala Cotton Looms", "Kutch Terracotta", "Copper Bells"],
+      /* VERIFY: West region (regions/warli-wall.jpg — Manik Public School painting not found on Wikimedia Commons; kept on placeholder) */
+      image: "assets/images/crafts/pottery.svg",
+      imageAlt: "Illustrative terracotta craft from West India",
+      tagLabel: "Illustrative"
+    },
+    {
+      id: "reg-central",
+      slug: "central-india",
+      name: "Central India",
+      shortLabel: "Central",
+      note: "Lost-wax dhokra brass casting from Bastar, Gond tree-and-river brushwork, and Maheshwari fine cotton-silk weaves.",
+      featuredCrafts: ["Dhokra Lost-Wax", "Gond Folk Art", "Maheshwari Weaves"],
+      /* PERMISSION: Central region (regions/bagh-print.jpg — Google Arts & Culture Chippa Bagh block print; kept on placeholder) */
+      image: "assets/images/crafts/jewellery.svg",
+      imageAlt: "Illustrative lost-wax and craft ornament from Central India",
+      tagLabel: "Illustrative"
+    },
+    {
+      id: "reg-northeast",
+      slug: "north-east-india",
+      name: "North-East India",
+      shortLabel: "North-East",
+      note: "Split-bamboo lampshades from Assam, Longpi serpentine-stone black pottery from Manipur, and backstrap loom textiles.",
+      featuredCrafts: ["Split-Bamboo Lamps", "Longpi Black Pottery", "Backstrap Looms"],
+      image: "assets/images/regions/north-east.jpg",
+      imageAlt: "Illustrative split-bamboo weave and lantern motif from North-East India",
+      tagLabel: "Illustrative"
+    }
+  ];
+
+  const ARTISANS = [
+    {
+      id: "art-1",
+      slug: "mohan-kumhar-demo",
+      storeSlug: "kumhar-kiln-demo",
+      name: "Mohan Kumhar (Demo)",
+      studioName: "Kumhar River Kiln — Demo Studio",
+      craft: "Pottery & Terracotta",
+      craftSlug: "pottery-terracotta",
+      town: "Bhujodi",
+      state: "Gujarat",
+      regionSlug: "west-india",
+      quote: "Good clay remembers the river long after the kiln has cooled.",
+      story: [
+        "This is a sample studio profile created for the Tapy store academic demonstration. In the live community deployment, participating potters review and approve their exact words and photographs before publication.",
+        "The studio demonstrates wheel-thrown terracotta water jugs, unglazed curd pots, and white-slip painted planters cured in low-smoke brick kilns."
+      ],
+      portrait: "assets/images/placeholders/portrait-1.svg",
+      portraitAlt: "Illustrated portrait motif for Mohan Kumhar demo potter profile",
+      accentPalette: "terracotta",
+      policies: {
+        dispatchDays: "Ships within 3–5 working days",
+        packaging: "Double-walled corrugated boxes with rice-husk cushioning",
+        careNote: "Soak unglazed water vessels for 12 hours before first fill."
+      }
+    },
+    {
+      id: "art-2",
+      slug: "lakshmi-vankar-demo",
+      storeSlug: "vankar-pitloom-demo",
+      name: "Lakshmi Vankar (Demo)",
+      studioName: "Vankar Pitloom Collective — Demo Studio",
+      craft: "Handloom Textiles",
+      craftSlug: "handloom-textiles",
+      town: "Ilkal",
+      state: "Karnataka",
+      regionSlug: "south-india",
+      quote: "Every border carries the rhythm of four pedals and quiet mornings.",
+      story: [
+        "Sample weaver profile representing handloom weavers in North Karnataka. Real consenting weaver stories from our VTU community field visits replace demo copy when onboarded.",
+        "Showcases breathable rain-fed cotton stoles, kitchen runners, and natural-dyed cushion covers woven on traditional pit looms."
+      ],
+      portrait: "assets/images/placeholders/portrait-2.svg",
+      portraitAlt: "Illustrated portrait motif for Lakshmi Vankar demo weaver profile",
+      accentPalette: "forest",
+      policies: {
+        dispatchDays: "Ships within 2–4 working days",
+        packaging: "Wrapped in unbleached cotton muslin sleeves",
+        careNote: "Cold hand wash separately with mild plant-based soap; dry in shade."
+      }
+    },
+    {
+      id: "art-3",
+      slug: "rafiq-channapatna-demo",
+      storeSlug: "hale-lathe-demo",
+      name: "Rafiq Ahmad (Demo)",
+      studioName: "Hale Lathe Works — Demo Studio",
+      craft: "Lacquer & Toys",
+      craftSlug: "lacquer-toys",
+      town: "Channapatna",
+      state: "Karnataka",
+      regionSlug: "south-india",
+      quote: "The wood warms under the lac stick until colour seals itself into grain.",
+      story: [
+        "Demo profile illustrating Channapatna wood-turning craft using seasoned Wrightia tinctoria (hale) timber and plant-dyed shellac.",
+        "Every toy edge is rounded on the lathe and finished solely with natural waxes and screwpine leaf buffing."
+      ],
+      portrait: "assets/images/placeholders/portrait-3.svg",
+      portraitAlt: "Illustrated portrait motif for Rafiq Ahmad demo wood-turner profile",
+      accentPalette: "loom",
+      policies: {
+        dispatchDays: "Ships within 2–3 working days",
+        packaging: "Recycled kraft box with paper shavings",
+        careNote: "Wipe gently with a dry cotton cloth; avoid prolonged soaking."
+      }
+    },
+    {
+      id: "art-4",
+      slug: "savitri-bastar-demo",
+      storeSlug: "bastar-waxcast-demo",
+      name: "Savitri Nag (Demo)",
+      studioName: "Bastar Wax & Brass — Demo Studio",
+      craft: "Metalwork",
+      craftSlug: "metalwork",
+      town: "Kondagaon",
+      state: "Chhattisgarh",
+      regionSlug: "central-india",
+      quote: "The clay mould breaks once, so no two lamps ever share the same shadow.",
+      story: [
+        "Sample studio profile representing Central Indian lost-wax dhokra casting.",
+        "Thin hand-rolled beeswax threads form lattice details around a sun-dried clay core before molten brass replaces the wax."
+      ],
+      portrait: "assets/images/placeholders/portrait-4.svg",
+      portraitAlt: "Illustrated portrait motif for Savitri Nag demo metalworker profile",
+      accentPalette: "charcoal",
+      policies: {
+        dispatchDays: "Ships within 4–6 working days",
+        packaging: "Foam-free corrugated wrap with cloth pouch",
+        careNote: "Buff occasionally with tamarind pulp or dry soft flannel."
+      }
+    },
+    {
+      id: "art-5",
+      slug: "gopal-patua-demo",
+      storeSlug: "raghuraj-scrolls-demo",
+      name: "Gopal Maharana (Demo)",
+      studioName: "Raghurajpur Chitra Studio — Demo Studio",
+      craft: "Folk Painting",
+      craftSlug: "folk-painting",
+      town: "Raghurajpur",
+      state: "Odisha",
+      regionSlug: "east-india",
+      quote: "Before the first line dries, the story already knows where the border ends.",
+      story: [
+        "Demo profile illustrating East Indian pattachitra and natural-pigment scroll painting.",
+        "Canvases are prepared by laminating two layers of cotton sari cloth with tamarind seed paste and chalk stone."
+      ],
+      portrait: "assets/images/placeholders/portrait-5.svg",
+      portraitAlt: "Illustrated portrait motif for Gopal Maharana demo painter profile",
+      accentPalette: "terracotta",
+      policies: {
+        dispatchDays: "Ships within 3–5 working days",
+        packaging: "Rolled in moisture-sealed cardboard tubes",
+        careNote: "Frame behind UV glass away from direct afternoon sun."
+      }
+    },
+    {
+      id: "art-6",
+      slug: "imran-inlay-demo",
+      storeSlug: "mysuru-inlay-demo",
+      name: "Imran Sharief (Demo)",
+      studioName: "Nandi Rosewood Inlay — Demo Studio",
+      craft: "Woodcraft & Inlay",
+      craftSlug: "woodcraft-inlay",
+      town: "Mysuru",
+      state: "Karnataka",
+      regionSlug: "south-india",
+      quote: "A blade width is enough space for light wood to meet dark timber.",
+      story: [
+        "Demo profile highlighting Mysuru wood inlay craftsmanship using ethically seasoned timber offcuts.",
+        "Every petal and creeper is sawn by hand and flush-planed before beeswax finishing."
+      ],
+      portrait: "assets/images/placeholders/portrait-6.svg",
+      portraitAlt: "Illustrated portrait motif for Imran Sharief demo woodcraft profile",
+      accentPalette: "forest",
+      policies: {
+        dispatchDays: "Ships within 3–5 working days",
+        packaging: "Corner-protected timber-safe carton",
+        careNote: "Condition twice a year with food-grade beeswax."
+      }
+    },
+    {
+      id: "art-7",
+      slug: "meera-filigree-demo",
+      storeSlug: "cuttack-silver-demo",
+      name: "Meera Behera (Demo)",
+      studioName: "Tarakasi Bench — Demo Studio",
+      craft: "Jewellery",
+      craftSlug: "jewellery",
+      town: "Cuttack",
+      state: "Odisha",
+      regionSlug: "east-india",
+      quote: "Fine wire bends willingly only when you respect where the fire touched it.",
+      story: [
+        "Sample jewellery studio demonstrating filigree wirework and kiln-fired terracotta beads.",
+        "Lightweight earrings and neckpieces are shaped with brass tweezers and soldered over charcoal blocks."
+      ],
+      portrait: "assets/images/placeholders/portrait-7.svg",
+      portraitAlt: "Illustrated portrait motif for Meera Behera demo jewellery profile",
+      accentPalette: "loom",
+      policies: {
+        dispatchDays: "Ships within 2–3 working days",
+        packaging: "Anti-tarnish cloth pouch inside rigid gift box",
+        careNote: "Store dry in sealed pouch; keep away from perfume spray."
+      }
+    },
+    {
+      id: "art-8",
+      slug: "bina-cane-demo",
+      storeSlug: "brahmaputra-cane-demo",
+      name: "Bina Kalita (Demo)",
+      studioName: "Barpeta Cane Weave — Demo Studio",
+      craft: "Home Décor",
+      craftSlug: "home-decor",
+      town: "Barpeta",
+      state: "Assam",
+      regionSlug: "north-east-india",
+      quote: "Bamboo yields without snapping when you split it along the morning dew.",
+      story: [
+        "Demo profile illustrating Assam split-bamboo lighting and cane storage baskets.",
+        "Cured bamboo strips are smoke-seasoned over kitchen hearths for natural pest resistance before weaving."
+      ],
+      portrait: "assets/images/placeholders/portrait-8.svg",
+      portraitAlt: "Illustrated portrait motif for Bina Kalita demo cane weaver profile",
+      accentPalette: "charcoal",
+      policies: {
+        dispatchDays: "Ships within 4–5 working days",
+        packaging: "Breathable kraft wrap in rigid crate",
+        careNote: "Dust with a soft brush; use warm LED bulbs only."
+      }
+    }
+  ];
+
+  /* PERMISSION: Terracotta products (craft/barpali-products.jpg — Google Arts & Culture, Dastkari Haat Samiti); The Making terracotta step (process/terracotta-wheel.jpg — Google Arts & Culture); The Making lacquer step (process/channapatna-lathe.jpg — Google Arts & Culture). Kept on illustrative placeholders until permission arrives. */
+  function steps(craftLabel, a, b, c) {
+    return [
+      { step: 1, title: "Raw Material Preparation", detail: "Sourcing and seasoning local materials for " + craftLabel.toLowerCase() + " in small studio batches.", image: a },
+      { step: 2, title: "Hand Shaping & Structure", detail: "Primary form shaped manually on wheel, loom, lathe, or bench without factory moulds.", image: b },
+      { step: 3, title: "Surface Ornament & Curing", detail: "Natural mineral slips, lac, beeswax, or hand-stitched borders applied before curing.", image: c },
+      { step: 4, title: "Studio Inspection & Packing", detail: "Checked by the maker for proportion and packed in plastic-free cushioning.", image: a }
+    ];
+  }
+
+  const PRODUCTS = [
+    { id: "prod-01", slug: "bhujodi-terracotta-water-jug", name: "Bhujodi Slip-Painted Water Jug", craft: "Pottery & Terracotta", craftSlug: "pottery-terracotta", region: "West India", regionSlug: "west-india", artisanId: "art-1", artisanName: "Mohan Kumhar (Demo)", artisanTown: "Bhujodi, Gujarat", storeSlug: "kumhar-kiln-demo", pricePaise: 145000, stock: 9, materials: ["Alluvial river clay", "White geru mineral slip"], dimensions: "26 cm H × 16 cm Ø", weightGrams: 1180, careNote: "Soak for 12 hours before first use; rinse with clean water only.", description: "Illustrative wheel-thrown terracotta surahi jug with subtle porous cooling and hand-brushed white mineral slip rings.", images: ["assets/images/crafts/pottery.svg", "assets/images/crafts/decor.svg"], variants: [{ id: "v-01-1", label: "1.5 Litre · Natural Terracotta", pricePaise: 145000, stock: 9 }, { id: "v-01-2", label: "2.2 Litre · White Slip Band", pricePaise: 179000, stock: 4 }], makingSteps: steps("Pottery & Terracotta", "assets/images/crafts/pottery.svg", "assets/images/crafts/decor.svg", "assets/images/crafts/pottery.svg"), tags: ["terracotta", "water jug", "kitchen", "gift", "kutch"] },
+    { id: "prod-02", slug: "terracotta-curd-handi-pair", name: "Unglazed Terracotta Curd Handi Set", craft: "Pottery & Terracotta", craftSlug: "pottery-terracotta", region: "West India", regionSlug: "west-india", artisanId: "art-1", artisanName: "Mohan Kumhar (Demo)", artisanTown: "Bhujodi, Gujarat", storeSlug: "kumhar-kiln-demo", pricePaise: 98000, stock: 14, materials: ["Unbleached red clay", "Fitted clay lid"], dimensions: "14 cm H × 18 cm Ø each", weightGrams: 1420, careNote: "Air-dry upside down after rinsing with baking soda.", description: "Set of two breathable clay bowls fired at low temperature to set thick homemade curd.", images: ["assets/images/crafts/pottery.svg", "assets/images/crafts/metalwork.svg"], variants: [{ id: "v-02-1", label: "Pair of 2 (750 ml each)", pricePaise: 98000, stock: 14 }], makingSteps: steps("Terracotta Handi", "assets/images/crafts/pottery.svg", "assets/images/crafts/pottery.svg", "assets/images/crafts/decor.svg"), tags: ["terracotta", "kitchen", "under 1000", "gift"] },
+    { id: "prod-03", slug: "fluted-terracotta-floor-planter", name: "Fluted River-Clay Floor Planter", craft: "Pottery & Terracotta", craftSlug: "pottery-terracotta", region: "West India", regionSlug: "west-india", artisanId: "art-1", artisanName: "Mohan Kumhar (Demo)", artisanTown: "Bhujodi, Gujarat", storeSlug: "kumhar-kiln-demo", pricePaise: 245000, stock: 6, materials: ["Seasoned terracotta", "Drainage saucer"], dimensions: "34 cm H × 28 cm Ø", weightGrams: 3400, careNote: "Suitable for covered balconies and sunlit living corners.", description: "Tall hand-ribbed planter thrown in two joined coils for indoor palms.", images: ["assets/images/crafts/pottery.svg", "assets/images/crafts/woodcraft.svg"], variants: [{ id: "v-03-1", label: "Medium 34 cm", pricePaise: 245000, stock: 6 }, { id: "v-03-2", label: "Tall 42 cm", pricePaise: 315000, stock: 3 }], makingSteps: steps("Floor Planter", "assets/images/crafts/pottery.svg", "assets/images/crafts/decor.svg", "assets/images/crafts/pottery.svg"), tags: ["planter", "terracotta", "living room", "home decor"] },
+    { id: "prod-04", slug: "ilkal-kasuti-cotton-stole", name: "Ilkal Pit-Loom Cotton Stole", craft: "Handloom Textiles", craftSlug: "handloom-textiles", region: "South India", regionSlug: "south-india", artisanId: "art-2", artisanName: "Lakshmi Vankar (Demo)", artisanTown: "Ilkal, Karnataka", storeSlug: "vankar-pitloom-demo", pricePaise: 185000, stock: 11, materials: ["Unbleached rain-fed cotton", "Madder & indigo yarn"], dimensions: "210 cm × 68 cm", weightGrams: 240, careNote: "Gentle cold hand wash; dry flat in shade.", description: "Soft pit-loom cotton stole finished with traditional terracotta end bands and hand-knotted tassels.", images: ["assets/images/crafts/textiles.svg", "assets/images/crafts/painting.svg"], variants: [{ id: "v-04-1", label: "Forest & Terracotta Border", pricePaise: 185000, stock: 11 }, { id: "v-04-2", label: "Natural Ivory & Gold Border", pricePaise: 195000, stock: 5 }], makingSteps: steps("Ilkal Handloom", "assets/images/crafts/textiles.svg", "assets/images/crafts/textiles.svg", "assets/images/crafts/decor.svg"), tags: ["handloom", "stole", "mother", "gift", "cotton"] },
+    { id: "prod-05", slug: "indigo-kala-cotton-table-runner", name: "Indigo Kala Cotton Table Runner", craft: "Handloom Textiles", craftSlug: "handloom-textiles", region: "South India", regionSlug: "south-india", artisanId: "art-2", artisanName: "Lakshmi Vankar (Demo)", artisanTown: "Ilkal, Karnataka", storeSlug: "vankar-pitloom-demo", pricePaise: 135000, stock: 10, materials: ["Hand-spun kala cotton", "Natural vat indigo"], dimensions: "180 cm × 38 cm", weightGrams: 310, careNote: "Wash with pH-neutral soap; iron while slightly damp.", description: "Textured dining runner woven from coarse organic cotton yarns dyed in fermented indigo vats.", images: ["assets/images/crafts/textiles.svg", "assets/images/crafts/decor.svg"], variants: [{ id: "v-05-1", label: "6-Seater (180 cm)", pricePaise: 135000, stock: 10 }], makingSteps: steps("Kala Cotton", "assets/images/crafts/textiles.svg", "assets/images/crafts/textiles.svg", "assets/images/crafts/decor.svg"), tags: ["table runner", "indigo", "cotton", "dining", "gift"] },
+    { id: "prod-06", slug: "handwoven-cushion-cover-duo", name: "Extra-Weft Loom Cushion Covers (Set of 2)", craft: "Handloom Textiles", craftSlug: "handloom-textiles", region: "South India", regionSlug: "south-india", artisanId: "art-2", artisanName: "Lakshmi Vankar (Demo)", artisanTown: "Ilkal, Karnataka", storeSlug: "vankar-pitloom-demo", pricePaise: 148000, stock: 8, materials: ["20s handloom cotton", "Coconut-shell buttons"], dimensions: "40 cm × 40 cm each", weightGrams: 340, careNote: "Remove filler before gentle wash; line dry.", description: "Pair of tactile loom-woven cushion covers featuring geometric extra-weft motifs.", images: ["assets/images/crafts/textiles.svg", "assets/images/crafts/woodcraft.svg"], variants: [{ id: "v-06-1", label: "16 × 16 inch Pair", pricePaise: 148000, stock: 8 }], makingSteps: steps("Extra-Weft Weaving", "assets/images/crafts/textiles.svg", "assets/images/crafts/textiles.svg", "assets/images/crafts/decor.svg"), tags: ["cushion", "cotton", "handloom", "living room"] },
+    { id: "prod-07", slug: "mysuru-rosewood-inlay-serving-tray", name: "Mysuru Floral Inlay Serving Tray", craft: "Woodcraft & Inlay", craftSlug: "woodcraft-inlay", region: "South India", regionSlug: "south-india", artisanId: "art-6", artisanName: "Imran Sharief (Demo)", artisanTown: "Mysuru, Karnataka", storeSlug: "mysuru-inlay-demo", pricePaise: 325000, stock: 5, materials: ["Seasoned rosewood", "Contrasting hale & teak inlay", "Beeswax"], dimensions: "38 cm × 26 cm × 4 cm", weightGrams: 920, careNote: "Wipe spills immediately; avoid soaking.", description: "Deep-edged serving tray inlaid with botanical creeper motifs over seasoned timber.", images: ["assets/images/crafts/woodcraft.svg", "assets/images/crafts/lacquer.svg"], variants: [{ id: "v-07-1", label: "Rectangular 38 cm", pricePaise: 325000, stock: 5 }, { id: "v-07-2", label: "Round 32 cm", pricePaise: 295000, stock: 3 }], makingSteps: steps("Rosewood Inlay", "assets/images/crafts/woodcraft.svg", "assets/images/crafts/woodcraft.svg", "assets/images/crafts/lacquer.svg"), tags: ["woodcraft", "tray", "inlay", "mysuru", "gift"] },
+    { id: "prod-08", slug: "carved-jali-spice-box", name: "Carved Timber Masala Dabba", craft: "Woodcraft & Inlay", craftSlug: "woodcraft-inlay", region: "North India", regionSlug: "north-india", artisanId: "art-6", artisanName: "Imran Sharief (Demo)", artisanTown: "Mysuru, Karnataka", storeSlug: "mysuru-inlay-demo", pricePaise: 215000, stock: 7, materials: ["Sheesham wood", "Seven removable cups", "Brass clasp"], dimensions: "21 cm Ø × 7.5 cm H", weightGrams: 840, careNote: "Keep dry; condition exterior annually with oil.", description: "Heirloom seven-compartment spice box topped with a hand-carved floral lid.", images: ["assets/images/crafts/woodcraft.svg", "assets/images/crafts/metalwork.svg"], variants: [{ id: "v-08-1", label: "7-Cup Standard", pricePaise: 215000, stock: 7 }], makingSteps: steps("Wood Carving", "assets/images/crafts/woodcraft.svg", "assets/images/crafts/woodcraft.svg", "assets/images/crafts/metalwork.svg"), tags: ["spice box", "wood", "kitchen", "mother", "gift"] },
+    { id: "prod-09", slug: "turned-teak-desk-organiser", name: "Inlaid Rosewood Pen & Desk Valet", craft: "Woodcraft & Inlay", craftSlug: "woodcraft-inlay", region: "South India", regionSlug: "south-india", artisanId: "art-6", artisanName: "Imran Sharief (Demo)", artisanTown: "Mysuru, Karnataka", storeSlug: "mysuru-inlay-demo", pricePaise: 129000, stock: 12, materials: ["Reclaimed rosewood offcuts", "Natural shellac"], dimensions: "22 cm × 11 cm × 3 cm", weightGrams: 360, careNote: "Dust with dry cloth.", description: "Slim study desk tray milled from workshop offcuts with an inlaid horizon line.", images: ["assets/images/crafts/woodcraft.svg", "assets/images/crafts/lacquer.svg"], variants: [{ id: "v-09-1", label: "Single Valet", pricePaise: 129000, stock: 12 }], makingSteps: steps("Desk Valet", "assets/images/crafts/woodcraft.svg", "assets/images/crafts/woodcraft.svg", "assets/images/crafts/lacquer.svg"), tags: ["desk", "wood", "study", "under 1500"] },
+    { id: "prod-10", slug: "bastar-dhokra-reading-lamp", name: "Bastar Lost-Wax Brass Reading Lamp", craft: "Metalwork", craftSlug: "metalwork", region: "Central India", regionSlug: "central-india", artisanId: "art-4", artisanName: "Savitri Nag (Demo)", artisanTown: "Kondagaon, Chhattisgarh", storeSlug: "bastar-waxcast-demo", pricePaise: 285000, stock: 5, materials: ["Recycled bell-metal brass", "Cotton braided cord", "Warm E27 holder"], dimensions: "29 cm H × 15 cm Ø", weightGrams: 1650, careNote: "Use LED bulb up to 9W; buff gently with dry cloth.", description: "Perforated lost-wax dhokra brass lamp base that casts geometric light across reading corners.", images: ["assets/images/crafts/metalwork.svg", "assets/images/crafts/decor.svg"], variants: [{ id: "v-10-1", label: "Table Lamp (Warm Brass)", pricePaise: 285000, stock: 5 }, { id: "v-10-2", label: "Antiqued Patina", pricePaise: 299000, stock: 3 }], makingSteps: steps("Dhokra Lamp", "assets/images/crafts/metalwork.svg", "assets/images/crafts/metalwork.svg", "assets/images/crafts/decor.svg"), tags: ["brass", "lamp", "reading corner", "under 3000", "dhokra"] },
+    { id: "prod-11", slug: "hammered-brass-urli-bowl", name: "Hand-Hammered Brass Floating Urli", craft: "Metalwork", craftSlug: "metalwork", region: "North India", regionSlug: "north-india", artisanId: "art-4", artisanName: "Savitri Nag (Demo)", artisanTown: "Kondagaon, Chhattisgarh", storeSlug: "bastar-waxcast-demo", pricePaise: 239000, stock: 8, materials: ["Heavy-gauge brass sheet"], dimensions: "26 cm Ø × 9 cm H", weightGrams: 1320, careNote: "Dry thoroughly after floating flowers.", description: "Wide-rimmed entryway brass vessel textured with rhythmic hammer blows.", images: ["assets/images/crafts/metalwork.svg", "assets/images/crafts/pottery.svg"], variants: [{ id: "v-11-1", label: "26 cm Entryway Size", pricePaise: 239000, stock: 8 }], makingSteps: steps("Hammered Brass", "assets/images/crafts/metalwork.svg", "assets/images/crafts/metalwork.svg", "assets/images/crafts/metalwork.svg"), tags: ["brass", "urli", "home decor", "mother", "gift"] },
+    { id: "prod-12", slug: "dhokra-tea-light-diya-pair", name: "Dhokra Coiled Brass Diya Pair", craft: "Metalwork", craftSlug: "metalwork", region: "Central India", regionSlug: "central-india", artisanId: "art-4", artisanName: "Savitri Nag (Demo)", artisanTown: "Kondagaon, Chhattisgarh", storeSlug: "bastar-waxcast-demo", pricePaise: 115000, stock: 16, materials: ["Lost-wax cast brass"], dimensions: "9 cm Ø × 6 cm H each", weightGrams: 480, careNote: "Clean residual oil or wax with warm water.", description: "Pair of solid cast oil-and-tealight lamps framed in concentric wax-thread spirals.", images: ["assets/images/crafts/metalwork.svg", "assets/images/crafts/jewellery.svg"], variants: [{ id: "v-12-1", label: "Set of 2", pricePaise: 115000, stock: 16 }], makingSteps: steps("Dhokra Diya", "assets/images/crafts/metalwork.svg", "assets/images/crafts/metalwork.svg", "assets/images/crafts/jewellery.svg"), tags: ["brass", "diya", "lamp", "under 1500", "gift"] },
+    { id: "prod-13", slug: "channapatna-nesting-dolls", name: "Channapatna Natural-Lac Nesting Set", craft: "Lacquer & Toys", craftSlug: "lacquer-toys", region: "South India", regionSlug: "south-india", artisanId: "art-3", artisanName: "Rafiq Ahmad (Demo)", artisanTown: "Channapatna, Karnataka", storeSlug: "hale-lathe-demo", pricePaise: 119000, stock: 15, materials: ["Hale wood (Wrightia tinctoria)", "Turmeric & kumkum lac"], dimensions: "Largest 15 cm H × 6.5 cm Ø", weightGrams: 390, careNote: "Non-toxic natural dyes; wipe dry after play.", description: "Five-piece hand-turned nesting stack coloured solely with plant pigments.", images: ["assets/images/crafts/lacquer.svg", "assets/images/crafts/woodcraft.svg"], variants: [{ id: "v-13-1", label: "5-Piece Set", pricePaise: 119000, stock: 15 }], makingSteps: steps("Channapatna Lacquer", "assets/images/crafts/lacquer.svg", "assets/images/crafts/woodcraft.svg", "assets/images/crafts/lacquer.svg"), tags: ["channapatna", "toys", "lacquer", "children", "under 1500"] },
+    { id: "prod-14", slug: "lacquer-spice-mortar-pestle", name: "Turned Hale-Wood Mortar & Spice Bowl", craft: "Lacquer & Toys", craftSlug: "lacquer-toys", region: "South India", regionSlug: "south-india", artisanId: "art-3", artisanName: "Rafiq Ahmad (Demo)", artisanTown: "Channapatna, Karnataka", storeSlug: "hale-lathe-demo", pricePaise: 89000, stock: 12, materials: ["Seasoned hale wood", "Natural beeswax exterior"], dimensions: "11 cm Ø × 9 cm H", weightGrams: 310, careNote: "Interior is raw sanded wood for dry spices; keep dry.", description: "Compact lathe-turned dry condiment bowl with terracotta-lacquered band.", images: ["assets/images/crafts/lacquer.svg", "assets/images/crafts/pottery.svg"], variants: [{ id: "v-14-1", label: "Terracotta Rim", pricePaise: 89000, stock: 12 }], makingSteps: steps("Wood Turning", "assets/images/crafts/lacquer.svg", "assets/images/crafts/woodcraft.svg", "assets/images/crafts/lacquer.svg"), tags: ["lacquer", "kitchen", "under 1000", "channapatna"] },
+    { id: "prod-15", slug: "channapatna-balance-ring-stacker", name: "Botanical Ring Stacker Toy", craft: "Lacquer & Toys", craftSlug: "lacquer-toys", region: "South India", regionSlug: "south-india", artisanId: "art-3", artisanName: "Rafiq Ahmad (Demo)", artisanTown: "Channapatna, Karnataka", storeSlug: "hale-lathe-demo", pricePaise: 95000, stock: 18, materials: ["Hale wood", "Vegetable-dyed shellac"], dimensions: "18 cm H × 10 cm base", weightGrams: 420, careNote: "Rounded splinter-free edges for toddlers 18m+.", description: "Classic seven-ring wooden stacker finished in indigo, ochre, and forest green lac.", images: ["assets/images/crafts/lacquer.svg", "assets/images/crafts/decor.svg"], variants: [{ id: "v-15-1", label: "7-Ring Earth Palette", pricePaise: 95000, stock: 18 }], makingSteps: steps("Ring Stacker", "assets/images/crafts/lacquer.svg", "assets/images/crafts/lacquer.svg", "assets/images/crafts/woodcraft.svg"), tags: ["toys", "wooden", "children", "under 1000"] },
+    { id: "prod-16", slug: "raghurajpur-tree-of-life-pattachitra", name: "Tree of Life Pattachitra Scroll", craft: "Folk Painting", craftSlug: "folk-painting", region: "East India", regionSlug: "east-india", artisanId: "art-5", artisanName: "Gopal Maharana (Demo)", artisanTown: "Raghurajpur, Odisha", storeSlug: "raghuraj-scrolls-demo", pricePaise: 340000, stock: 4, materials: ["Tamarind-primed cotton patta", "Stone & lampblack pigments"], dimensions: "45 cm × 60 cm (unframed)", weightGrams: 190, careNote: "Frame behind UV glass; do not fold.", description: "Hand-burnished cotton canvas painted with natural mineral pigments depicting intertwining botanical motifs.", images: ["assets/images/crafts/painting.svg", "assets/images/crafts/textiles.svg"], variants: [{ id: "v-16-1", label: "45 × 60 cm Unframed", pricePaise: 340000, stock: 4 }], makingSteps: steps("Pattachitra", "assets/images/crafts/painting.svg", "assets/images/crafts/painting.svg", "assets/images/crafts/decor.svg"), tags: ["painting", "pattachitra", "wall art", "odisha"] },
+    { id: "prod-17", slug: "palm-leaf-engraved-triptych", name: "Etched Palm-Leaf Monsoon Triptych", craft: "Folk Painting", craftSlug: "folk-painting", region: "East India", regionSlug: "east-india", artisanId: "art-5", artisanName: "Gopal Maharana (Demo)", artisanTown: "Raghurajpur, Odisha", storeSlug: "raghuraj-scrolls-demo", pricePaise: 165000, stock: 6, materials: ["Cured talapatra palm leaf", "Turmeric & soot ink", "Cotton thread"], dimensions: "32 cm × 18 cm (opened)", weightGrams: 120, careNote: "Keep away from damp walls.", description: "Folding talapatra palm-leaf accordion incised with an iron stylus and rubbed with lampblack paste.", images: ["assets/images/crafts/painting.svg", "assets/images/crafts/decor.svg"], variants: [{ id: "v-17-1", label: "3-Panel Folding", pricePaise: 165000, stock: 6 }], makingSteps: steps("Palm-Leaf Etching", "assets/images/crafts/painting.svg", "assets/images/crafts/painting.svg", "assets/images/crafts/woodcraft.svg"), tags: ["painting", "palm leaf", "gift", "under 2000"] },
+    { id: "prod-18", slug: "natural-ochre-folk-study-miniature", name: "Ochre & Indigo Village Calendar Miniature", craft: "Folk Painting", craftSlug: "folk-painting", region: "East India", regionSlug: "east-india", artisanId: "art-5", artisanName: "Gopal Maharana (Demo)", artisanTown: "Raghurajpur, Odisha", storeSlug: "raghuraj-scrolls-demo", pricePaise: 125000, stock: 9, materials: ["Handmade cotton rag paper", "Earth ochre", "Natural indigo"], dimensions: "25 cm × 32 cm", weightGrams: 95, careNote: "Ships flat between archival boards.", description: "Intimate study painted on thick deckle-edged rag paper celebrating seasonal harvest rhythms.", images: ["assets/images/crafts/painting.svg", "assets/images/crafts/textiles.svg"], variants: [{ id: "v-18-1", label: "25 × 32 cm Archival Paper", pricePaise: 125000, stock: 9 }], makingSteps: steps("Miniature Brushwork", "assets/images/crafts/painting.svg", "assets/images/crafts/painting.svg", "assets/images/crafts/decor.svg"), tags: ["painting", "wall art", "under 1500", "gift"] },
+    { id: "prod-19", slug: "tarakasi-silver-filigree-jhumkas", name: "Tarakasi Fine-Wire Filigree Earrings", craft: "Jewellery", craftSlug: "jewellery", region: "East India", regionSlug: "east-india", artisanId: "art-7", artisanName: "Meera Behera (Demo)", artisanTown: "Cuttack, Odisha", storeSlug: "cuttack-silver-demo", pricePaise: 265000, stock: 7, materials: ["92.5 sterling silver wire", "Push-back silver posts"], dimensions: "4.2 cm drop · 9 g pair", weightGrams: 9, careNote: "Store in included anti-tarnish cloth pouch.", description: "Feather-light filigree drops woven from hair-thin twisted silver threads into arched lotus petals.", images: ["assets/images/crafts/jewellery.svg", "assets/images/crafts/metalwork.svg"], variants: [{ id: "v-19-1", label: "Oxidised Sterling Silver", pricePaise: 265000, stock: 7 }], makingSteps: steps("Silver Filigree", "assets/images/crafts/jewellery.svg", "assets/images/crafts/metalwork.svg", "assets/images/crafts/jewellery.svg"), tags: ["jewellery", "silver", "earrings", "mother", "gift"] },
+    { id: "prod-20", slug: "kiln-fired-terracotta-bead-necklace", name: "Kiln-Fired Terracotta & Brass Necklace", craft: "Jewellery", craftSlug: "jewellery", region: "East India", regionSlug: "east-india", artisanId: "art-7", artisanName: "Meera Behera (Demo)", artisanTown: "Cuttack, Odisha", storeSlug: "cuttack-silver-demo", pricePaise: 94000, stock: 13, materials: ["Hand-rolled clay beads", "Hammered brass pendant", "Cotton cord"], dimensions: "Adjustable 44–56 cm", weightGrams: 48, careNote: "Keep dry; adjust cotton slider gently.", description: "Lightweight everyday collar pairing smoke-cured clay beads with an arched brass centrepiece.", images: ["assets/images/crafts/jewellery.svg", "assets/images/crafts/pottery.svg"], variants: [{ id: "v-20-1", label: "Terracotta & Smoked Black", pricePaise: 94000, stock: 13 }], makingSteps: steps("Terracotta Jewellery", "assets/images/crafts/jewellery.svg", "assets/images/crafts/pottery.svg", "assets/images/crafts/jewellery.svg"), tags: ["jewellery", "necklace", "terracotta", "under 1000", "gift"] },
+    { id: "prod-21", slug: "forged-brass-cuff-bracelet", name: "Hand-Forged Brass Ripple Cuff", craft: "Jewellery", craftSlug: "jewellery", region: "Central India", regionSlug: "central-india", artisanId: "art-7", artisanName: "Meera Behera (Demo)", artisanTown: "Cuttack, Odisha", storeSlug: "cuttack-silver-demo", pricePaise: 129000, stock: 10, materials: ["Solid forged brass"], dimensions: "Open cuff · 6.2 cm inner width", weightGrams: 34, careNote: "Warm brass ages naturally.", description: "Gently tapered wrist cuff stamped by hand with fine linear grooves along both edges.", images: ["assets/images/crafts/jewellery.svg", "assets/images/crafts/metalwork.svg"], variants: [{ id: "v-21-1", label: "Adjustable Free Size", pricePaise: 129000, stock: 10 }], makingSteps: steps("Brass Forging", "assets/images/crafts/jewellery.svg", "assets/images/crafts/metalwork.svg", "assets/images/crafts/jewellery.svg"), tags: ["jewellery", "brass", "bracelet", "under 1500"] },
+    { id: "prod-22", slug: "assam-split-bamboo-pendant-lamp", name: "Barpeta Split-Bamboo Dome Pendant", craft: "Home Décor", craftSlug: "home-decor", region: "North-East India", regionSlug: "north-east-india", artisanId: "art-8", artisanName: "Bina Kalita (Demo)", artisanTown: "Barpeta, Assam", storeSlug: "brahmaputra-cane-demo", pricePaise: 249000, stock: 7, materials: ["Smoke-cured Assam bamboo", "Rattan rim", "1.5 m cotton cord"], dimensions: "38 cm Ø × 28 cm H", weightGrams: 560, careNote: "Use with warm LED bulb only; dust with soft brush.", description: "Openwork bamboo-strip shade that filters overhead light into soft diagonal patterns over dining tables.", images: ["assets/images/crafts/decor.svg", "assets/images/crafts/woodcraft.svg"], variants: [{ id: "v-22-1", label: "38 cm Shade + Cord Kit", pricePaise: 249000, stock: 7 }, { id: "v-22-2", label: "48 cm Large Dining Shade", pricePaise: 319000, stock: 3 }], makingSteps: steps("Bamboo Lantern", "assets/images/crafts/decor.svg", "assets/images/crafts/decor.svg", "assets/images/crafts/woodcraft.svg"), tags: ["bamboo", "lamp", "pendant", "home decor", "assam", "under 3000"] },
+    { id: "prod-23", slug: "cane-woven-bread-storage-basket", name: "Cane & Bamboo Coiled Bread Basket", craft: "Home Décor", craftSlug: "home-decor", region: "North-East India", regionSlug: "north-east-india", artisanId: "art-8", artisanName: "Bina Kalita (Demo)", artisanTown: "Barpeta, Assam", storeSlug: "brahmaputra-cane-demo", pricePaise: 109000, stock: 14, materials: ["Split rattan cane", "Natural bamboo base"], dimensions: "28 cm Ø × 9 cm H", weightGrams: 290, careNote: "Wipe with damp cloth and air-dry completely.", description: "Sturdy double-rim cane basket bound with fine split-rattan lashings.", images: ["assets/images/crafts/decor.svg", "assets/images/crafts/textiles.svg"], variants: [{ id: "v-23-1", label: "28 cm Round", pricePaise: 109000, stock: 14 }], makingSteps: steps("Cane Coiling", "assets/images/crafts/decor.svg", "assets/images/crafts/decor.svg", "assets/images/crafts/textiles.svg"), tags: ["bamboo", "cane", "basket", "home decor", "under 1500"] },
+    { id: "prod-24", slug: "sabai-woven-wall-platter-trio", name: "Woven Grass & Cane Wall Platter Trio", craft: "Home Décor", craftSlug: "home-decor", region: "North-East India", regionSlug: "north-east-india", artisanId: "art-8", artisanName: "Bina Kalita (Demo)", artisanTown: "Barpeta, Assam", storeSlug: "brahmaputra-cane-demo", pricePaise: 189000, stock: 6, materials: ["Sun-dried river grass", "Natural-dyed cane"], dimensions: "35 cm, 28 cm, and 22 cm Ø", weightGrams: 540, careNote: "Built-in braided hanging loops on reverse.", description: "Graduated set of three hand-coiled decorative wall plates featuring forest green and terracotta bands.", images: ["assets/images/crafts/decor.svg", "assets/images/crafts/painting.svg"], variants: [{ id: "v-24-1", label: "Set of 3 Graduated Sizes", pricePaise: 189000, stock: 6 }], makingSteps: steps("Wall Platter Coiling", "assets/images/crafts/decor.svg", "assets/images/crafts/decor.svg", "assets/images/crafts/painting.svg"), tags: ["wall decor", "bamboo", "home decor", "gift", "under 2000"] }
+  ];
+
+  const THREAD_CHAPTERS = [
+    { id: "earth", chapter: "Chapter I · Earth", title: "Raw clay, rain-fed fibre, and seasoned timber", summary: "Every piece begins outdoors—river-bank clay cured under sun, organic kala cotton spun from dryland bolls, or bamboo split along the morning grain.", image: "assets/images/story/earth.jpg", imageAlt: "Illustrative layered earth and raw terracotta strata", tagLabel: "Illustrative" },
+    { id: "hand", chapter: "Chapter II · Hand", title: "Rhythm measured in breath, pedal, and chisel", summary: "No mould replaces the quiet precision of a potter's thumb, a weaver's four-pedal rhythm, or beeswax coiled around a clay core.", image: "assets/images/story/hands-wet-clay.jpg", imageAlt: "Hands coated in wet slip clay shaping a vessel on a wheel", tagLabel: "Illustrative" },
+    { id: "home", chapter: "Chapter III · Home", title: "Objects built to age well in lived-in rooms", summary: "Made to cool water on a kitchen counter, warm a reading corner with brass light, and carry the maker's name long after unboxing.", image: "assets/images/story/home.jpg", imageAlt: "Illustrative sunlit arch niche holding a brass vessel", tagLabel: "Illustrative" }
+  ];
+
+  const STORIES = [
+    {
+      slug: "field-notes-from-channapatna-lathes",
+      eyebrow: "Field Note · South India",
+      title: "How Natural Lac Fuses onto Spinning Hale Wood",
+      subtitle: "Documenting how plant dyes and kewda leaves replace synthetic paint in Channapatna.",
+      readTime: "4 min read",
+      artisanSlug: "rafiq-channapatna-demo",
+      image: "assets/images/craft/channapatna-toys.jpg",
+      paragraphs: [
+        "This editorial template documents the community fieldwork structure for our VTU Local Artisan and Handicraft Marketplace project.",
+        "In Channapatna, seasoned Wrightia tinctoria logs are mounted on high-speed lathes. Artisans press shellac blended with turmeric, indigo, or kumkum directly against the spinning timber—using friction heat to melt colour into the grain.",
+        "The final polish comes from dried screwpine leaves held lightly against the surface until a soft, food-safe sheen emerges."
+      ]
+    },
+    {
+      slug: "why-every-piece-carries-its-makers-name",
+      eyebrow: "Community Mission · Tapy store",
+      title: "Why Every Piece Carries Its Maker's Name",
+      subtitle: "Moving traditional Indian crafts beyond anonymous middlemen listings.",
+      readTime: "3 min read",
+      artisanSlug: "lakshmi-vankar-demo",
+      image: "assets/images/crafts/textiles.svg",
+      paragraphs: [
+        "Across online marketplaces, handcrafted goods often lose their provenance—reduced to generic titles while the weaver, potter, or carver remains invisible.",
+        "Tapy store keeps the maker's name, town, and craft beside every object from discovery through delivery."
+      ]
+    },
+    {
+      slug: "reading-brass-and-lost-wax-shadow",
+      eyebrow: "Material Study · Central India",
+      title: "Lost-Wax Shadows: Inside Dhokra Casting",
+      subtitle: "Why a broken clay mould guarantees every brass lamp is one of a kind.",
+      readTime: "4 min read",
+      artisanSlug: "savitri-bastar-demo",
+      image: "assets/images/crafts/metalwork.svg",
+      paragraphs: [
+        "Lost-wax metal casting (dhokra) builds a river-clay core wrapped in hand-rolled beeswax threads before pouring molten brass into a heated mould.",
+        "Because the outer clay shell is chipped away after cooling, no two pieces ever share an identical surface."
+      ]
+    }
+  ];
+
+  window.TapyData = {
+    CRAFTS,
+    REGIONS,
+    ARTISANS,
+    PRODUCTS,
+    THREAD_CHAPTERS,
+    STORIES,
+    DEFAULT_ANNOUNCEMENTS: [
+      "Every piece here is made by a named artisan.",
+      "Crafted by Hands. Connected by Stories.",
+      "Tapy store — VTU Community Project supporting local Indian craft studios."
+    ]
+  };
+})();

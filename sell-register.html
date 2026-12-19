@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artisan Registration | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container" style="max-width:740px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div>
+          <p class="text-eyebrow">Artisan Onboarding · Autosaved</p>
+          <h1 class="text-h1" style="margin-top:4px;color:var(--kk-forest)">Register your studio</h1>
+        </div>
+        <span class="kk-tag">Demo</span>
+      </div>
+      <div id="reg-root" class="kk-card"></div>
+    </div>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const DRAFT_KEY = "tapy_static_artisan_reg";
+      const { CRAFTS } = window.TapyData;
+      const { getState, saveState } = window.TapyApp;
+      let step = 0;
+      let form = { fullName: "", email: "", studioName: "", craft: CRAFTS[0].name, town: "", state: "", story: "", businessType: "Individual / Family Workshop (Demo)", dispatchPin: "" };
+      try { const s = localStorage.getItem(DRAFT_KEY); if (s) form = { ...form, ...JSON.parse(s) }; } catch {}
+
+      function persist() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); } catch {} }
+
+      function render() {
+        const root = document.getElementById("reg-root");
+        const stepLabels = ["1. Account", "2. Craft & story", "3. Business (Demo)", "4. Review"];
+        root.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px">
+            ${stepLabels.map((l, i) => `<span class="kk-badge ${i === step ? "kk-badge-loom" : i < step ? "kk-badge-sage" : "kk-badge-neutral"}">${l}</span>`).join("")}
+          </div>
+          ${step === 0 ? `
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="kk-field"><label class="kk-label">Artisan name</label><input data-k="fullName" class="kk-input" value="${form.fullName}"></div>
+              <div class="kk-field"><label class="kk-label">Email address</label><input data-k="email" type="email" class="kk-input" value="${form.email}"></div>
+            </div>
+          ` : step === 1 ? `
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="kk-field"><label class="kk-label">Studio name</label><input data-k="studioName" class="kk-input" value="${form.studioName}"></div>
+              <div class="kk-field"><label class="kk-label">Primary craft</label><select data-k="craft" class="kk-select">${CRAFTS.map((c) => `<option ${c.name === form.craft ? "selected" : ""}>${c.name}</option>`).join("")}</select></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="kk-field"><label class="kk-label">Town</label><input data-k="town" class="kk-input" value="${form.town}"></div>
+                <div class="kk-field"><label class="kk-label">State</label><input data-k="state" class="kk-input" value="${form.state}"></div>
+              </div>
+              <div class="kk-field"><label class="kk-label">Workshop story</label><textarea data-k="story" class="kk-textarea">${form.story}</textarea></div>
+            </div>
+          ` : step === 2 ? `
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="padding:12px 14px;border-radius:10px;background:#F6EBD8;color:var(--kk-ochre-text);font-size:13px">
+                Academic notice: Do not enter Aadhaar, PAN, or real bank account numbers.
+              </div>
+              <div class="kk-field"><label class="kk-label">Workshop structure (Demo)</label><select data-k="businessType" class="kk-select"><option>Individual / Family Workshop (Demo)</option><option>Artisan Self-Help Group (Demo)</option></select></div>
+              <div class="kk-field"><label class="kk-label">Dispatch pincode (Demo)</label><input data-k="dispatchPin" class="kk-input" value="${form.dispatchPin}"></div>
+            </div>
+          ` : `
+            <div style="font-size:15px">
+              <p><strong>Maker:</strong> ${form.fullName || "—"}</p>
+              <p><strong>Studio:</strong> ${form.studioName || "—"}</p>
+              <p><strong>Craft &amp; Origin:</strong> ${form.craft} · ${form.town}, ${form.state}</p>
+            </div>
+          `}
+          <div style="display:flex;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid var(--kk-linen)">
+            <button type="button" id="reg-back" class="kk-btn kk-btn-secondary" ${step === 0 ? "disabled" : ""}>Back</button>
+            ${step < 3 ? `<button type="button" id="reg-next" class="kk-btn kk-btn-primary">Continue</button>` : `<button type="button" id="reg-sub" class="kk-btn kk-btn-primary">Submit demo application</button>`}
+          </div>
+        `;
+        root.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("input", () => { form[el.getAttribute("data-k")] = el.value; persist(); }));
+        root.querySelector("#reg-back").addEventListener("click", () => { if (step > 0) { step--; render(); } });
+        const nxt = root.querySelector("#reg-next");
+        if (nxt) nxt.addEventListener("click", () => { step++; render(); });
+        const sub = root.querySelector("#reg-sub");
+        if (sub) sub.addEventListener("click", () => {
+          const st = getState();
+          st.applications.unshift({ id: "app-" + Date.now(), name: form.fullName || "Applicant", studioName: form.studioName || "New Studio", craft: form.craft, town: form.town || "India", state: form.state || "", story: form.story || "Submitted via registration.", status: "PENDING" });
+          saveState();
+          try { localStorage.removeItem(DRAFT_KEY); } catch {}
+          root.innerHTML = `<div style="text-align:center;padding:28px"><span class="kk-tag">Demo</span><h2 class="font-display" style="font-size:32px;color:var(--kk-forest)">Application Recorded</h2><p>Queued for coordinator review in Admin Console.</p><a href="artisan.html" class="kk-btn kk-btn-primary">View onboarding checklist</a></div>`;
+        });
+      }
+      render();
+    });
+  </script>
+</body>
+</html>

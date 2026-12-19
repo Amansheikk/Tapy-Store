@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" fill="none">
+  <rect width="600" height="750" fill="#EFE7DA"/>
+  <path d="M60 750V300C60 167 167 60 300 60C433 60 540 167 540 300V750" fill="#F8F5EF" stroke="#DED3C0" stroke-width="2"/>
+  <ellipse cx="300" cy="610" rx="145" ry="22" fill="#DED3C0"/>
+  <path d="M235 280C235 250 250 235 300 235C350 235 365 250 365 280C365 320 420 385 420 475C420 555 370 605 300 605C230 605 180 555 180 475C180 385 235 320 235 280Z" fill="#B85C38"/>
+  <path d="M242 260H358" stroke="#F8F5EF" stroke-width="3" stroke-opacity="0.6"/>
+  <path d="M210 420C250 440 350 440 390 420" stroke="#D8C7A2" stroke-width="3"/>
+  <path d="M192 480C245 504 355 504 408 480" stroke="#9A4A2B" stroke-width="4"/>
+  <circle cx="300" cy="450" r="10" fill="#EFE7DA" fill-opacity="0.4"/>
+  <text x="300" y="690" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="18" letter-spacing="3">ILLUSTRATIVE CRAFT</text>
+</svg>

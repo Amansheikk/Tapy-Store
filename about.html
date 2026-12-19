@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About &amp; Policies | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container" style="max-width:720px;display:flex;flex-direction:column;gap:40px">
+      <section>
+        <span class="kk-tag">Demo</span>
+        <h1 class="text-h1" style="margin:10px 0 16px;color:var(--kk-forest)">Built to keep the maker visible.</h1>
+        <p style="font-size:18px;line-height:1.7">
+          Tapy store is an academic community marketplace created for the VTU topic <strong>"Local Artisan and Handicraft Marketplace"</strong>. It helps traditional artisans and handicraft makers improve digital visibility while keeping their name, town, and craft story beside every object.
+        </p>
+      </section>
+
+      <section id="contact" class="kk-card">
+        <h2 class="font-display" style="margin:0 0 14px;font-size:30px;color:var(--kk-forest)">Contact Community Team</h2>
+        <form id="contact-form" style="display:flex;flex-direction:column;gap:12px">
+          <div class="kk-field"><label class="kk-label">Name</label><input id="ct-name" class="kk-input" required></div>
+          <div class="kk-field"><label class="kk-label">Email</label><input id="ct-email" type="email" class="kk-input" required></div>
+          <div class="kk-field"><label class="kk-label">Message</label><textarea id="ct-msg" class="kk-textarea" required></textarea></div>
+          <button type="submit" class="kk-btn kk-btn-primary">Send message</button>
+          <p id="ct-out" style="margin:0;color:var(--kk-sage-text);font-size:14px"></p>
+        </form>
+      </section>
+
+      <section id="privacy">
+        <h2 class="font-display" style="margin:0 0 8px;font-size:28px;color:var(--kk-forest)">Privacy Policy</h2>
+        <p style="margin:0">No real government IDs (Aadhaar/PAN) or bank account numbers are collected in this academic release. Visual search previews stay local in browser memory and can be discarded anytime.</p>
+      </section>
+
+      <section id="terms">
+        <h2 class="font-display" style="margin:0 0 8px;font-size:28px;color:var(--kk-forest)">Terms of Use</h2>
+        <p style="margin:0">Checkout runs strictly in demonstration / test mode. No real monetary transactions occur.</p>
+      </section>
+
+      <section id="shipping">
+        <h2 class="font-display" style="margin:0 0 8px;font-size:28px;color:var(--kk-forest)">Shipping Guide</h2>
+        <p style="margin:0">Pieces ship directly from each participating artisan studio in plastic-free protective packaging.</p>
+      </section>
+
+      <section id="returns">
+        <h2 class="font-display" style="margin:0 0 8px;font-size:28px;color:var(--kk-forest)">Returns &amp; Craft Care</h2>
+        <p style="margin:0">Care instructions appear on every product page. Cancellation and return workflows connect when the backend courier module is enabled.</p>
+      </section>
+    </div>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.getElementById("contact-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        document.getElementById("ct-out").textContent = "Thank you, " + document.getElementById("ct-name").value + ". Message recorded for this demo session.";
+      });
+    });
+  </script>
+</body>
+</html>

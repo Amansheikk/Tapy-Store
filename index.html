@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tapy store — Crafted by Hands. Connected by Stories.</title>
+  <meta name="description" content="AI-powered multi-vendor marketplace celebrating traditional Indian artisans and handmade craft studios. VTU Community Project.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" type="image/avif" fetchpriority="high" href="assets/images/brand/hero-warli-640.avif" imagesrcset="assets/images/brand/hero-warli-640.avif 640w, assets/images/brand/hero-warli-1024.avif 1024w, assets/images/brand/hero-warli-1600.avif 1600w, assets/images/brand/hero-warli-2400.avif 2400w" imagesizes="(min-width:1024px) 42vw, 92vw">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content">
+    <!-- 2. Hero -->
+    <section class="kk-hero kk-bg-ivory">
+      <div class="kk-hero-jali kk-jali-ivory-edge" aria-hidden="true"></div>
+      <div class="kk-container" style="position:relative;z-index:2">
+        <div class="kk-hero-grid">
+          <div>
+            <p class="text-eyebrow" style="margin-bottom:14px">Handmade in India</p>
+            <h1 class="text-display-xl" style="color:var(--kk-forest)">
+              Crafted by Hands.
+              <span class="font-display" style="display:block;font-style:italic;color:var(--kk-terracotta-deep)">Connected by Stories.</span>
+            </h1>
+
+            <!-- Mobile 4:5 arch right below headline -->
+            <div id="hero-mobile-arch" style="margin-top:24px" class="lg-hide">
+              <div class="kk-arch kk-arch-4-5" style="border:1px solid var(--kk-linen);box-shadow:var(--shadow-md);background-color:var(--kk-ivory)">
+                <picture>
+                  <source type="image/avif" srcset="assets/images/brand/hero-warli-640.avif 640w, assets/images/brand/hero-warli-1024.avif 1024w, assets/images/brand/hero-warli-1600.avif 1600w, assets/images/brand/hero-warli-2400.avif 2400w" sizes="92vw">
+                  <source type="image/webp" srcset="assets/images/brand/hero-warli-640.webp 640w, assets/images/brand/hero-warli-1024.webp 1024w, assets/images/brand/hero-warli-1600.webp 1600w, assets/images/brand/hero-warli-2400.webp 2400w" sizes="92vw">
+                  <img src="assets/images/brand/hero-warli.jpg" alt="Warli painting by Jivya Soma Mashe depicting spiral Tarpa dancers, trees, and village scenes" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" style="width:100%;height:100%;object-fit:contain;background-color:var(--kk-ivory)">
+                </picture>
+              </div>
+              <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--kk-linen);background:var(--kk-surface);padding:10px 14px">
+                <span style="font-size:12px;font-weight:500">Warli painting · Jivya Soma Mashe, Thane district</span>
+                <a href="credits.html" class="kk-tag" style="white-space:nowrap;flex-shrink:0">CC BY 2.0</a>
+              </div>
+            </div>
+
+            <p style="margin:24px 0 0;max-width:440px;font-size:18px;line-height:1.65">
+              Discover authentic objects shaped in small Indian workshops—where every piece carries its maker's name, town, and craft lineage.
+            </p>
+
+            <div style="margin-top:26px;display:flex;flex-wrap:wrap;gap:12px">
+              <a href="shop.html" class="kk-btn kk-btn-primary kk-btn-lg">Explore the Crafts</a>
+              <a href="artisans.html" class="kk-btn kk-btn-secondary kk-btn-lg">Meet the Artisans</a>
+            </div>
+
+            <form id="hero-search-form" style="margin-top:30px">
+              <label for="hero-search-input" style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-loom)">
+                Ask by craft, budget, or room
+              </label>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <input id="hero-search-input" type="search" class="kk-input" style="flex:1;min-width:220px" placeholder="a brass lamp for a reading corner under ₹3,000">
+                <button type="submit" class="kk-btn kk-btn-forest">Search</button>
+              </div>
+            </form>
+          </div>
+
+          <div aria-hidden="true"></div>
+
+          <!-- Desktop 3:4 arch (with SX7 depth back-plate) -->
+          <div id="hero-desktop-arch" class="kk-hero-depth-wrap" style="display:none">
+            <div id="hero-depth-plate" class="kk-hero-backplate" aria-hidden="true"></div>
+            <div style="position:relative;z-index:1">
+              <div class="kk-arch kk-arch-3-4" style="border:1px solid var(--kk-linen);box-shadow:var(--shadow-lg);background-color:var(--kk-ivory)">
+                <picture>
+                  <source type="image/avif" srcset="assets/images/brand/hero-warli-640.avif 640w, assets/images/brand/hero-warli-1024.avif 1024w, assets/images/brand/hero-warli-1600.avif 1600w, assets/images/brand/hero-warli-2400.avif 2400w" sizes="42vw">
+                  <source type="image/webp" srcset="assets/images/brand/hero-warli-640.webp 640w, assets/images/brand/hero-warli-1024.webp 1024w, assets/images/brand/hero-warli-1600.webp 1600w, assets/images/brand/hero-warli-2400.webp 2400w" sizes="42vw">
+                  <img src="assets/images/brand/hero-warli.jpg" alt="Warli painting by Jivya Soma Mashe depicting spiral Tarpa dancers, trees, and village scenes" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" style="width:100%;height:100%;object-fit:contain;background-color:var(--kk-ivory)">
+                </picture>
+              </div>
+              <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--kk-linen);background:var(--kk-surface);padding:12px 16px;box-shadow:var(--shadow-sm)">
+                <span style="font-size:13px;font-weight:500">Warli painting · Jivya Soma Mashe, Thane district</span>
+                <a href="credits.html" class="kk-tag" style="white-space:nowrap;flex-shrink:0">CC BY 2.0</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SX4. Word-fill Manifesto -->
+    <section class="kk-section-pad kk-tone-section" data-tone="ivory" id="manifesto-band" style="padding-block:72px">
+      <div class="kk-container">
+        <p class="text-eyebrow kk-tone-eyebrow" style="margin-bottom:16px">The Provenance Promise</p>
+        <p id="manifesto-text" class="kk-manifesto-text">
+          Every object here has <em style="font-style:italic;color:var(--kk-terracotta-deep)">a pair of hands behind it.</em> Meet the maker before you buy. Each piece carries its village, kiln, or loom into your home.
+        </p>
+      </div>
+    </section>
+
+    <!-- SX5. Velocity Marquee -->
+    <section class="kk-marquee-band" id="craft-marquee" aria-label="Eight traditional craft categories">
+      <div class="kk-marquee-viewport">
+        <div class="kk-marquee-track" id="craft-marquee-track"></div>
+      </div>
+    </section>
+
+    <!-- 3. Craft Atlas -->
+    <section class="kk-section-pad kk-tone-section" data-tone="cream">
+      <div class="kk-container">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px">
+          <div>
+            <p class="text-eyebrow kk-tone-eyebrow">Craft Atlas</p>
+            <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">Eight Crafts, One Shelf</h2>
+          </div>
+          <a href="shop.html" style="font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">Browse full catalogue</a>
+        </div>
+        <div class="kk-bento" id="home-craft-atlas"></div>
+      </div>
+    </section>
+
+    <!-- SX2. Expanding Workshop Band -->
+    <section class="kk-workshop-band kk-tone-section" data-tone="ivory" id="workshop-band">
+      <div class="kk-container" style="margin-bottom:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
+        <div>
+          <p class="text-eyebrow kk-tone-eyebrow">Workshop</p>
+          <h2 class="text-h2 kk-tone-heading" style="margin-top:6px">From the wheel to the table</h2>
+        </div>
+        <span class="kk-tag">Illustrative</span>
+      </div>
+      <div class="kk-workshop-frame" id="workshop-frame">
+        <div class="kk-workshop-arch-inner" id="workshop-arch-inner"></div>
+      </div>
+    </section>
+
+    <!-- SX3. Stacking Featured Crafts -->
+    <section class="kk-section-pad kk-tone-section" data-tone="cream" id="featured-crafts">
+      <div class="kk-container">
+        <div style="margin-bottom:36px">
+          <p class="text-eyebrow kk-tone-eyebrow">Featured Crafts</p>
+          <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">Three Living Traditions</h2>
+        </div>
+        <div class="kk-stack-list" id="home-featured-stack"></div>
+      </div>
+    </section>
+
+    <!-- 4. Recently Added -->
+    <section class="kk-section-pad kk-tone-section" data-tone="ivory">
+      <div class="kk-container">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px">
+          <div>
+            <p class="text-eyebrow kk-tone-eyebrow">Fresh from the studios</p>
+            <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">Recently Added</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <button type="button" id="recent-prev" class="kk-icon-btn kk-icon-btn-surface" aria-label="Previous pieces">←</button>
+            <button type="button" id="recent-next" class="kk-icon-btn kk-icon-btn-surface" aria-label="Next pieces">→</button>
+            <a href="shop.html" style="margin-left:8px;font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">View all</a>
+          </div>
+        </div>
+        <div class="kk-carousel-track" id="home-recent-track"></div>
+      </div>
+    </section>
+
+    <!-- 5. The Hands Behind It -->
+    <section class="kk-section-pad kk-tone-section" data-tone="cream">
+      <div class="kk-container">
+        <div style="display:grid;grid-template-columns:1fr;gap:36px" id="hands-grid">
+          <div>
+            <p class="text-eyebrow kk-tone-eyebrow">Maker Provenance</p>
+            <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">The Hands Behind It</h2>
+            <p style="margin:14px 0 20px;max-width:460px;font-size:16px">
+              Every piece on Tapy store is linked to its workshop. Below are sample studio profiles showing how participating artisans share their voice, town, and craft.
+            </p>
+            <a href="artisans.html" style="font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">All artisans →</a>
+          </div>
+          <div id="home-artisans-track" style="display:flex;gap:20px;overflow-x:auto;padding-bottom:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Craft by Region -->
+    <section class="kk-section-pad kk-tone-section" data-tone="ivory">
+      <div class="kk-container">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px">
+          <div>
+            <p class="text-eyebrow kk-tone-eyebrow">Regional Roots</p>
+            <h2 class="text-h2 kk-tone-heading" style="margin-top:8px">Craft by Region</h2>
+          </div>
+          <p class="kk-tone-muted" style="margin:0;max-width:420px;font-size:15px">Explore six regional Indian craft belts—from desert terracotta to Assam split-bamboo weaving.</p>
+        </div>
+        <div class="kk-region-strip" id="home-region-desktop"></div>
+        <div class="kk-region-accordion" id="home-region-mobile"></div>
+      </div>
+    </section>
+
+    <!-- 7. Ask Kala Preview -->
+    <section class="kk-section-pad kk-bg-charcoal kk-jali-charcoal">
+      <div class="kk-container">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.16em;color:#9AD0C8">Ask Kala</span>
+              <span class="kk-tag kk-tag-ai">Sample</span>
+            </div>
+            <h2 class="text-h2" style="margin-top:8px;color:var(--kk-ivory)">Describe it. Or show it.</h2>
+          </div>
+          <a href="kala.html" class="kk-btn kk-btn-primary">Open Kala assistant</a>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px">
+          <div style="border-radius:12px;border:1px solid rgba(248,245,239,0.16);background:#1B1A18;padding:24px">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(248,245,239,0.12);padding-bottom:12px">
+              <span style="font-size:14px;color:#9AD0C8">Natural-language query</span>
+              <button type="button" id="kala-demo-next" style="background:none;border:0;color:var(--kk-gold-light);font-size:12px;text-decoration:underline;cursor:pointer">Next sample</button>
+            </div>
+            <p id="kala-demo-query" class="font-display" style="margin:18px 0 14px;padding:14px;border-radius:10px;border:1px solid rgba(248,245,239,0.15);background:var(--kk-charcoal);font-size:24px"></p>
+            <div id="kala-demo-chips" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px"></div>
+            <div id="kala-demo-results" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px"></div>
+          </div>
+
+          <div style="border-radius:12px;border:1px dashed rgba(248,245,239,0.28);background:#1D1C1A;padding:24px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:#9AD0C8">Visual Craft Search</span>
+              <h3 class="font-display" style="margin:10px 0 0;font-size:32px;color:var(--kk-ivory)">Have a photo of a vessel, weave, or lamp?</h3>
+              <p style="margin:12px 0 0;font-size:15px;color:rgba(248,245,239,0.82)">
+                Upload a photograph (JPG, PNG, WEBP up to 5 MB). Kala lists detected colour, material, and form attributes—editable before matching catalogue pieces.
+              </p>
+            </div>
+            <div style="margin:24px 0;padding:28px 18px;border-radius:12px;border:1px solid rgba(248,245,239,0.15);background:var(--kk-charcoal);text-align:center">
+              <p style="margin:0 0 14px;font-weight:600">Drop a craft photograph to test visual matching</p>
+              <a href="kala.html?mode=visual" class="kk-btn kk-btn-secondary" style="border-color:var(--kk-gold-light);color:var(--kk-ivory)">Try visual search →</a>
+            </div>
+            <p style="margin:0;font-size:12px;color:rgba(248,245,239,0.68)">Honest intelligence: Kala references catalogue items only and labels sample output.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. The Thread (with SX9 Chapter Indicator) -->
+    <section class="kk-section-pad kk-tone-section" data-tone="cream" id="thread-section">
+      <div class="kk-container">
+        <p class="text-eyebrow kk-tone-eyebrow">The Thread</p>
+        <h2 class="text-h2 kk-tone-heading" style="margin:8px 0 24px">Earth. Hand. Home.</h2>
+        <nav id="thread-chapter-nav" class="kk-chapter-indicator" aria-label="Story chapters">
+          <button type="button" class="kk-chapter-pill active" data-chapter-target="earth">01 Earth</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="kk-chapter-pill" data-chapter-target="hand">02 Hand</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="kk-chapter-pill" data-chapter-target="home">03 Home</button>
+        </nav>
+        <div id="home-thread-chapters" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px"></div>
+      </div>
+    </section>
+
+    <!-- 9. In Their Words (Honest empty state, SX6 shifts to forest) -->
+    <section class="kk-section-pad kk-tone-section" data-tone="forest">
+      <div class="kk-container">
+        <div style="max-width:680px;margin:0 auto;padding:48px 0;border-top:1px solid rgba(216,199,162,0.28);border-bottom:1px solid rgba(216,199,162,0.28);text-align:center">
+          <p class="text-eyebrow kk-tone-eyebrow">In Their Words</p>
+          <h2 class="font-display kk-tone-heading" style="margin:18px 0 0;font-style:italic;font-size:clamp(28px,3.2vw,40px)">
+            Reviews from customers and artisans appear here.
+          </h2>
+          <p class="kk-tone-muted" style="margin:14px auto 22px;max-width:500px;font-size:15px">
+            We publish only verified customer reviews and consenting artisan reflections—no invented ratings or unverified testimonials.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
+            <a href="shop.html" class="kk-btn kk-btn-secondary kk-btn-sm">Explore pieces</a>
+            <a href="sell.html" class="kk-btn kk-btn-ghost kk-btn-sm">Partner as an artisan</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Letters from the Workshop -->
+    <section class="kk-bg-forest kk-jali-forest" style="padding:72px 0;color:var(--kk-ivory)">
+      <div class="kk-container" style="max-width:660px;text-align:center">
+        <p style="margin:0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.16em;color:var(--kk-gold-light)">Studio Dispatches</p>
+        <h2 class="text-h2" style="margin-top:8px;color:var(--kk-ivory)">Letters from the Workshop</h2>
+        <p style="margin:12px 0 28px;color:rgba(216,199,162,0.9)">Seasonal studio visits, craft notes, and newly onboarded makers—sent thoughtfully.</p>
+
+        <form id="newsletter-form" style="text-align:left;display:flex;flex-direction:column;gap:14px" novalidate>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <label for="newsletter-email" class="sr-only">Email address</label>
+            <input id="newsletter-email" type="email" class="kk-input" style="flex:1;min-width:220px" placeholder="you@example.com">
+            <button type="submit" class="kk-btn kk-btn-primary kk-btn-lg">Subscribe</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--kk-gold-light);cursor:pointer">
+            <input type="checkbox" id="newsletter-consent" style="width:18px;height:18px">
+            <span>I agree to receive workshop updates from Tapy store. Read our <a href="about.html#privacy" style="text-decoration:underline">privacy note</a>.</span>
+          </label>
+          <p id="newsletter-msg" style="margin:0;font-size:14px" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <style>
+    @media (min-width: 1024px) {
+      #hero-mobile-arch { display: none !important; }
+      #hero-desktop-arch { display: block !important; }
+      #hands-grid { grid-template-columns: 4fr 8fr !important; align-items: start; }
+    }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { CRAFTS, PRODUCTS, ARTISANS, REGIONS, THREAD_CHAPTERS } = window.TapyData;
+      const { formatPaise, renderProductCardHTML, wireProductCardEvents, pic } = window.TapyApp;
+
+      // SX5. Velocity marquee items
+      document.getElementById("craft-marquee-track").innerHTML = CRAFTS.map((c) => `
+        <a href="craft.html?slug=${c.slug}" class="kk-marquee-item">
+          <span>${c.name}</span>
+          <span class="kk-marquee-dot" aria-hidden="true"></span>
+        </a>
+      `).join("");
+
+      // SX2. Workshop expanding image (READY Pexels 8063876, Illustrative)
+      document.getElementById("workshop-arch-inner").innerHTML =
+        pic("assets/images/craft/pottery-hands.jpg", {
+          alt: "Hands shaping a clay vessel on a spinning pottery wheel",
+          sizes: "100vw"
+        }) +
+        '<div id="workshop-arch-mask" class="kk-workshop-arch-mask" aria-hidden="true"></div>';
+
+      // SX3. Stacking featured crafts (3 full-height cards)
+      const featuredSlugs = ["pottery-terracotta", "handloom-textiles", "lacquer-toys"];
+      document.getElementById("home-featured-stack").innerHTML = featuredSlugs.map((slug, idx) => {
+        const c = CRAFTS.find((item) => item.slug === slug);
+        return `
+          <article class="kk-stack-card">
+            <div class="kk-stack-dim" aria-hidden="true"></div>
+            <div style="position:relative;z-index:2">
+              <span class="kk-tag">${c.tagLabel || "Illustrative"}</span>
+              <p class="text-eyebrow" style="margin-top:14px">0${idx + 1} · Featured Tradition</p>
+              <h3 class="text-h2" style="margin:8px 0 14px;color:var(--kk-forest)">${c.name}</h3>
+              <p style="margin:0 0 18px;font-size:17px;max-width:480px">${c.story[0]}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px">
+                ${c.subCrafts.map((sc) => `<span class="kk-chip">${sc}</span>`).join("")}
+              </div>
+              <a href="craft.html?slug=${c.slug}" class="kk-btn kk-btn-primary">Explore ${c.name} →</a>
+            </div>
+            <div class="kk-arch kk-arch-3-4" style="position:relative;z-index:2;max-width:400px;width:100%;margin-inline:auto;border:1px solid var(--kk-linen)">
+              ${pic(c.image, { alt: c.imageAlt, sizes: "(min-width:1024px) 36vw, 86vw", style: "width:100%;height:100%;object-fit:cover" })}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Hero rotating placeholder
+      const examples = [
+        "a brass lamp for a reading corner under ₹3,000",
+        "a handloom cotton stole gift for my mother under ₹2,000",
+        "terracotta water jug shaped in Kutch",
+        "Channapatna wooden toys dyed with turmeric lac"
+      ];
+      let exIdx = 0;
+      const heroInp = document.getElementById("hero-search-input");
+      setInterval(() => {
+        exIdx = (exIdx + 1) % examples.length;
+        heroInp.placeholder = examples[exIdx];
+      }, 4000);
+      document.getElementById("hero-search-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = heroInp.value.trim() || examples[exIdx];
+        window.location.href = "shop.html?q=" + encodeURIComponent(q);
+      });
+
+      // Craft Atlas
+      document.getElementById("home-craft-atlas").innerHTML = CRAFTS.map((c) => `
+        <a href="craft.html?slug=${c.slug}" class="kk-bento-tile">
+          ${pic(c.image, { alt: c.imageAlt, sizes: "(min-width:1024px) 25vw, 48vw" })}
+          <div class="kk-bento-scrim" aria-hidden="true"></div>
+          <div class="kk-bento-content">
+            <span class="kk-tag">${c.tagLabel || "Illustrative"}</span>
+            <h3 class="font-display" style="margin:8px 0 0;font-size:30px;font-weight:500;line-height:1.1;color:var(--kk-forest)">${c.name}</h3>
+            <span class="kk-bento-line"></span>
+          </div>
+        </a>
+      `).join("");
+
+      // Recently Added
+      const recentTrack = document.getElementById("home-recent-track");
+      recentTrack.innerHTML = PRODUCTS.slice(0, 8).map((p) => `<div class="kk-carousel-slide">${renderProductCardHTML(p)}</div>`).join("");
+      wireProductCardEvents(recentTrack);
+      document.getElementById("recent-prev").addEventListener("click", () => recentTrack.scrollBy({ left: -320, behavior: "smooth" }));
+      document.getElementById("recent-next").addEventListener("click", () => recentTrack.scrollBy({ left: 320, behavior: "smooth" }));
+
+      // The Hands Behind It
+      document.getElementById("home-artisans-track").innerHTML = ARTISANS.map((a) => `
+        <a href="artisan-profile.html?slug=${a.slug}" style="flex:0 0 260px;display:block">
+          <div class="kk-arch kk-arch-3-4" style="position:relative;border:1px solid var(--kk-linen)">
+            <img src="${a.portrait}" alt="${a.portraitAlt}" width="600" height="800" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+            <span class="kk-tag" style="position:absolute;top:12px;left:12px">Demo profile</span>
+          </div>
+          <p style="margin:12px 0 0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--kk-mist-cream)">${a.craft} · ${a.town}</p>
+          <h3 class="font-display" style="margin:4px 0 0;font-size:26px;color:var(--kk-forest)">${a.name}</h3>
+          <p class="font-display" style="margin:6px 0 0;font-style:italic;font-size:18px;color:var(--kk-charcoal)">“${a.quote}”</p>
+        </a>
+      `).join("");
+
+      // Craft by Region
+      const regDesk = document.getElementById("home-region-desktop");
+      regDesk.innerHTML = REGIONS.map((r, i) => `
+        <div class="kk-region-tile ${i === 1 ? "active" : ""}" tabindex="0">
+          ${pic(r.image, { alt: r.imageAlt, sizes: "(min-width:1024px) 28vw, 90vw" })}
+          <div class="kk-region-content">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-gold-light)">${r.shortLabel}</span>
+              <span class="kk-tag" style="color:var(--kk-charcoal)">${r.tagLabel || "Illustrative"}</span>
+            </div>
+            <h3 class="font-display" style="margin:4px 0 0;font-size:28px;color:var(--kk-ivory)">${r.name}</h3>
+            <div class="kk-region-extra">
+              <p style="margin:0 0 12px;font-size:14px;color:rgba(248,245,239,0.9)">${r.featuredCrafts.join(" · ")}</p>
+              <a href="region.html?slug=${r.slug}" class="kk-btn kk-btn-sm" style="background:var(--kk-ivory);color:var(--kk-forest)">Explore ${r.name} →</a>
+            </div>
+          </div>
+        </div>
+      `).join("");
+      regDesk.querySelectorAll(".kk-region-tile").forEach((tile) => {
+        const activate = () => {
+          regDesk.querySelectorAll(".kk-region-tile").forEach((t) => t.classList.remove("active"));
+          tile.classList.add("active");
+        };
+        tile.addEventListener("mouseenter", activate);
+        tile.addEventListener("focus", activate);
+      });
+
+      const regMob = document.getElementById("home-region-mobile");
+      regMob.innerHTML = REGIONS.map((r, i) => `
+        <div style="border-bottom:1px solid var(--kk-linen);padding:12px 0">
+          <button type="button" data-reg-acc="${r.id}" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;text-align:left;padding:6px 0;cursor:pointer">
+            <div>
+              <strong class="font-display" style="font-size:26px;color:var(--kk-forest);display:block">${r.name}</strong>
+              <span style="font-size:12px;color:var(--kk-mist)">${r.featuredCrafts.join(" · ")}</span>
+            </div>
+            <span>▾</span>
+          </button>
+          <div id="acc-${r.id}" style="display:${i === 1 ? "block" : "none"};padding-top:8px">
+            <p style="margin:0 0 8px;font-size:14px">${r.note}</p>
+            <a href="region.html?slug=${r.slug}" style="font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">Explore ${r.name} →</a>
+          </div>
+        </div>
+      `).join("");
+      regMob.querySelectorAll("[data-reg-acc]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-reg-acc");
+          const panel = document.getElementById("acc-" + id);
+          panel.style.display = panel.style.display === "none" ? "block" : "none";
+        });
+      });
+
+      // Ask Kala preview demo
+      const scenarios = [
+        { query: "Show me handmade gifts for my mother under ₹1,500.", chips: ["Gift intent", "Under ₹1,500", "Handmade textiles"], ids: ["prod-05", "prod-20", "prod-18"] },
+        { query: "A brass lamp for a reading corner under ₹3,000.", chips: ["Metalwork", "Brass & lighting", "Under ₹3,000"], ids: ["prod-10", "prod-12", "prod-22"] }
+      ];
+      let scIdx = 0;
+      function renderKalaScenario() {
+        const sc = scenarios[scIdx];
+        document.getElementById("kala-demo-query").textContent = "“" + sc.query + "”";
+        document.getElementById("kala-demo-chips").innerHTML =
+          `<span style="font-size:12px;text-transform:uppercase;color:var(--kk-gold-light)">Interpreted as:</span>` +
+          sc.chips.map((c) => `<span class="kk-chip kk-chip-ai" style="min-height:30px;font-size:12px">${c}</span>`).join("");
+        document.getElementById("kala-demo-results").innerHTML = sc.ids.map((id) => {
+          const p = PRODUCTS.find((item) => item.id === id);
+          return `
+            <a href="product.html?slug=${encodeURIComponent(p.slug)}" style="display:block;border-radius:10px;border:1px solid rgba(248,245,239,0.16);background:var(--kk-charcoal);padding:10px">
+              <img src="${p.images[0]}" alt="${p.name}" style="width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--kk-cream)">
+              <div style="margin-top:8px;font-size:11px;text-transform:uppercase;color:var(--kk-gold-light)">${p.artisanName}</div>
+              <div class="font-display" style="font-size:18px;color:var(--kk-ivory)">${p.name}</div>
+              <div class="text-price" style="font-size:14px">${formatPaise(p.pricePaise)}</div>
+            </a>
+          `;
+        }).join("");
+      }
+      renderKalaScenario();
+      document.getElementById("kala-demo-next").addEventListener("click", () => { scIdx = (scIdx + 1) % scenarios.length; renderKalaScenario(); });
+      setInterval(() => { scIdx = (scIdx + 1) % scenarios.length; renderKalaScenario(); }, 6000);
+
+      // The Thread chapters (with SX9 attributes + Illustrative tags)
+      document.getElementById("home-thread-chapters").innerHTML = THREAD_CHAPTERS.map((ch) => `
+        <article id="thread-ch-${ch.id}" class="kk-thread-chapter" data-chapter-id="${ch.id}" style="border-left:2px solid var(--kk-terracotta-deep);padding-left:20px">
+          <div class="kk-arch kk-arch-4-5" style="position:relative;margin-bottom:18px;border:1px solid var(--kk-linen);max-width:300px">
+            ${pic(ch.image, { alt: ch.imageAlt, sizes: "(min-width:1024px) 22vw, 80vw", style: "width:100%;height:100%;object-fit:cover" })}
+            <span class="kk-tag" style="position:absolute;top:12px;left:12px">${ch.tagLabel || "Illustrative"}</span>
+          </div>
+          <p class="text-eyebrow kk-tone-eyebrow">${ch.chapter}</p>
+          <h3 class="font-display kk-tone-heading" style="margin:6px 0 8px;font-size:28px">${ch.title}</h3>
+          <p style="margin:0;font-size:16px">${ch.summary}</p>
+        </article>
+      `).join("");
+
+      // Newsletter
+      document.getElementById("newsletter-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("newsletter-email").value.trim();
+        const consent = document.getElementById("newsletter-consent").checked;
+        const msg = document.getElementById("newsletter-msg");
+        if (!email.includes("@")) {
+          msg.style.color = "#F5C2B8";
+          msg.textContent = "Please enter a valid email address.";
+          return;
+        }
+        if (!consent) {
+          msg.style.color = "#F5C2B8";
+          msg.textContent = "Please tick the consent checkbox before subscribing.";
+          return;
+        }
+        msg.style.color = "#D8C7A2";
+        msg.textContent = "✓ Thank you. Your workshop dispatch preference has been saved in this session.";
+      });
+    });
+  </script>
+</body>
+</html>

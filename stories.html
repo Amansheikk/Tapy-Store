@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Craft Stories | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container" id="stories-root"></div>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { STORIES } = window.TapyData;
+      const { getParam, pic } = window.TapyApp;
+      const slug = getParam("slug");
+      const root = document.getElementById("stories-root");
+
+      if (slug) {
+        const s = STORIES.find((x) => x.slug === slug) || STORIES[0];
+        root.innerHTML = `
+          <div style="max-width:680px;margin:0 auto">
+            <a href="stories.html" style="font-size:13px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">← All stories</a>
+            <p class="text-eyebrow" style="margin-top:18px">${s.eyebrow}</p>
+            <h1 class="text-h1" style="margin:8px 0 12px;color:var(--kk-forest)">${s.title}</h1>
+            <p style="font-size:19px;color:var(--kk-mist)">${s.subtitle}</p>
+            <div class="kk-arch kk-arch-4-5" style="max-width:360px;margin:28px 0;border:1px solid var(--kk-linen)">
+              ${pic(s.image, { alt: s.title, sizes: "360px", style: "width:100%;height:100%;object-fit:cover" })}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.7">
+              ${s.paragraphs.map((p) => `<p style="margin:0">${p}</p>`).join("")}
+            </div>
+            ${s.artisanSlug ? `<a href="artisan-profile.html?slug=${s.artisanSlug}" class="kk-btn kk-btn-secondary" style="margin-top:24px">Visit featured studio</a>` : ""}
+          </div>
+        `;
+        return;
+      }
+
+      root.innerHTML = `
+        <div style="max-width:640px;margin-bottom:40px">
+          <span class="kk-tag">Sample</span>
+          <h1 class="text-h1" style="margin:8px 0 12px;color:var(--kk-forest)">Connected by Stories</h1>
+          <p style="margin:0;font-size:17px">Field notes, material studies, and artisan conversations from Tapy store.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px">
+          ${STORIES.map((s) => `
+            <a href="stories.html?slug=${s.slug}" style="display:block">
+              <div class="kk-arch kk-arch-4-5" style="border:1px solid var(--kk-linen)">
+                ${pic(s.image, { alt: s.title, sizes: "(min-width:1024px) 30vw, 90vw", style: "width:100%;height:100%;object-fit:cover" })}
+              </div>
+              <p class="text-eyebrow" style="margin-top:14px">${s.eyebrow} · ${s.readTime}</p>
+              <h2 class="font-display" style="margin:6px 0;font-size:28px;color:var(--kk-forest)">${s.title}</h2>
+              <p style="margin:0;font-size:15px;color:var(--kk-mist)">${s.subtitle}</p>
+            </a>
+          `).join("")}
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

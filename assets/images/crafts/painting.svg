@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" fill="none">
+  <rect width="600" height="750" fill="#EFE7DA"/>
+  <rect x="95" y="105" width="410" height="520" fill="#FFFDF9" stroke="#242321" stroke-width="4"/>
+  <rect x="115" y="125" width="370" height="480" stroke="#B85C38" stroke-width="2"/>
+  <circle cx="300" cy="315" r="105" stroke="#253D35" stroke-width="3" fill="#EFE7DA"/>
+  <path d="M300 210V420M195 315H405" stroke="#B85C38" stroke-width="2"/>
+  <circle cx="300" cy="315" r="42" fill="#B89B63"/>
+  <path d="M165 495C210 460 390 460 435 495" stroke="#253D35" stroke-width="3"/>
+  <text x="300" y="690" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="18" letter-spacing="3">ILLUSTRATIVE CRAFT</text>
+</svg>

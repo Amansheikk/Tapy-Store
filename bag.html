@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Bag | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container">
+      <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:20px">
+        <a href="index.html">Home</a> &rsaquo; <strong style="color:var(--kk-charcoal)">Shopping Bag</strong>
+      </nav>
+      <h1 class="text-h1" style="margin-bottom:28px;color:var(--kk-forest)">Your Bag</h1>
+      <div id="bag-root"></div>
+    </div>
+  </main>
+
+  <style>
+    @media (min-width: 1024px) {
+      #bag-grid { grid-template-columns: 8fr 4fr !important; align-items: start; }
+    }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { getState, saveState, formatPaise, removeFromCart } = window.TapyApp;
+
+      function groupCart(items) {
+        const map = new Map();
+        for (const item of items) {
+          const g = map.get(item.artisanId) || { artisanId: item.artisanId, artisanName: item.artisanName, artisanTown: item.artisanTown, storeSlug: item.storeSlug, subtotal: 0, items: [] };
+          g.subtotal += item.pricePaise * item.quantity;
+          g.items.push(item);
+          map.set(item.artisanId, g);
+        }
+        return Array.from(map.values());
+      }
+
+      function render() {
+        const st = getState();
+        const root = document.getElementById("bag-root");
+        if (!st.cart.length) {
+          root.innerHTML = `<div class="kk-card" style="text-align:center;padding:48px">
+            <h2 class="font-display" style="margin:0;font-size:28px;color:var(--kk-forest)">Your bag is empty</h2>
+            <p style="color:var(--kk-mist)">Browse handmade pieces from verified Indian artisan studios.</p>
+            <a href="shop.html" class="kk-btn kk-btn-secondary">Explore crafts</a>
+          </div>`;
+          return;
+        }
+        const groups = groupCart(st.cart);
+        const subtotal = st.cart.reduce((s, i) => s + i.pricePaise * i.quantity, 0);
+
+        root.innerHTML = `
+          <div id="bag-grid" style="display:grid;grid-template-columns:1fr;gap:32px">
+            <div style="display:flex;flex-direction:column;gap:24px">
+              ${groups.map((g) => `
+                <section class="kk-card">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:1px solid var(--kk-linen);padding-bottom:14px">
+                    <div>
+                      <a href="store.html?slug=${g.storeSlug}" class="font-display" style="font-size:24px;color:var(--kk-forest)">${g.artisanName}</a>
+                      <p style="margin:0;font-size:12px;color:var(--kk-mist)">Ships directly from ${g.artisanTown}</p>
+                    </div>
+                    <span class="text-price" style="color:var(--kk-forest)">Studio subtotal: ${formatPaise(g.subtotal)}</span>
+                  </div>
+                  ${g.items.map((item) => `
+                    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--kk-linen)">
+                      <img src="${item.image}" alt="${item.name}" style="width:84px;height:102px;object-fit:cover;background:var(--kk-cream)">
+                      <div style="flex:1;min-width:180px">
+                        <a href="product.html?slug=${encodeURIComponent(item.slug)}" class="font-display" style="font-size:22px;color:var(--kk-forest)">${item.name}</a>
+                        <p style="margin:2px 0;font-size:13px;color:var(--kk-mist)">${item.variantLabel}</p>
+                        <p class="text-price" style="margin:4px 0 0">${formatPaise(item.pricePaise)} each</p>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:12px">
+                        <div style="display:inline-flex;align-items:center;border:1px solid var(--kk-linen);border-radius:999px;background:var(--kk-ivory)">
+                          <button type="button" data-qty="${item.productId}|${item.variantId}|-1" style="width:36px;height:36px;border:0;background:none;cursor:pointer">−</button>
+                          <span style="padding:0 10px;font-weight:600">${item.quantity}</span>
+                          <button type="button" data-qty="${item.productId}|${item.variantId}|1" style="width:36px;height:36px;border:0;background:none;cursor:pointer">+</button>
+                        </div>
+                        <span class="text-price">${formatPaise(item.pricePaise * item.quantity)}</span>
+                        <button type="button" data-rm="${item.productId}|${item.variantId}" style="background:none;border:0;color:var(--kk-brick-text);text-decoration:underline;cursor:pointer;font-size:13px">Remove</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                  <p style="margin:12px 0 0;font-size:12px;color:var(--kk-mist)">Shipping calculated at checkout</p>
+                </section>
+              `).join("")}
+            </div>
+
+            <aside class="kk-card" style="position:sticky;top:96px">
+              <h2 class="font-display" style="margin:0 0 16px;font-size:28px;color:var(--kk-forest)">Order Summary</h2>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="color:var(--kk-mist)">Subtotal</span><span class="text-price">${formatPaise(subtotal)}</span></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:14px"><span style="color:var(--kk-mist)">Studio shipments</span><span>${groups.length}</span></div>
+              <p style="margin:0 0 16px;padding-top:12px;border-top:1px solid var(--kk-linen);font-size:13px;color:var(--kk-mist)">Shipping calculated at checkout. No promo field unless enabled in Admin.</p>
+              <a href="checkout.html" class="kk-btn kk-btn-primary kk-btn-lg kk-btn-full">Proceed to checkout</a>
+            </aside>
+          </div>
+        `;
+
+        root.querySelectorAll("[data-qty]").forEach((b) => b.addEventListener("click", () => {
+          const [pid, vid, delta] = b.getAttribute("data-qty").split("|");
+          const item = st.cart.find((c) => c.productId === pid && c.variantId === vid);
+          if (!item) return;
+          const next = item.quantity + Number(delta);
+          if (next <= 0) removeFromCart(pid, vid);
+          else { item.quantity = Math.min(item.maxStock, next); saveState(); }
+          render();
+        }));
+        root.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => {
+          const [pid, vid] = b.getAttribute("data-rm").split("|");
+          removeFromCart(pid, vid);
+          render();
+        }));
+      }
+      render();
+    });
+  </script>
+</body>
+</html>

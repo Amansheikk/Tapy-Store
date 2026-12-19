@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Pieces | Tapy store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-shell="public">
+  <main id="main-content" style="padding:48px 0 80px">
+    <div class="kk-container">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:28px">
+        <div>
+          <p class="text-eyebrow">Wishlist</p>
+          <h1 class="text-h1" style="margin-top:6px;color:var(--kk-forest)">Saved Pieces</h1>
+        </div>
+        <a href="auth.html?next=wishlist.html" style="font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">Sign in to sync across devices</a>
+      </div>
+      <div id="wish-root"></div>
+    </div>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { getState, saveState, formatPaise, addToCart, showToast } = window.TapyApp;
+      function render() {
+        const st = getState();
+        const root = document.getElementById("wish-root");
+        if (!st.wishlist.length) {
+          root.innerHTML = `<div class="kk-card" style="text-align:center;padding:48px">
+            <h2 class="font-display" style="margin:0;font-size:28px;color:var(--kk-forest)">No saved pieces yet</h2>
+            <p style="color:var(--kk-mist)">Tap the heart on any handmade piece to save it here.</p>
+            <a href="shop.html" class="kk-btn kk-btn-secondary">Explore crafts</a>
+          </div>`;
+          return;
+        }
+        root.innerHTML = `<div class="kk-product-grid kk-product-grid-4">
+          ${st.wishlist.map((w) => `
+            <article class="kk-card" style="padding:16px">
+              <a href="product.html?slug=${encodeURIComponent(w.slug)}">
+                <img src="${w.image}" alt="${w.name}" style="width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--kk-cream)">
+              </a>
+              <p style="margin:12px 0 2px;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--kk-mist)">${w.artisanName} · ${w.artisanTown}</p>
+              <a href="product.html?slug=${encodeURIComponent(w.slug)}" class="font-display" style="display:block;font-size:22px;color:var(--kk-forest)">${w.name}</a>
+              <p class="text-price" style="margin:6px 0 14px">${formatPaise(w.pricePaise)}</p>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="kk-btn kk-btn-primary kk-btn-sm" style="flex:1" data-move="${w.productId}">Move to bag</button>
+                <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-rm="${w.productId}">Remove</button>
+              </div>
+            </article>
+          `).join("")}
+        </div>`;
+
+        root.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => {
+          const pid = b.getAttribute("data-move");
+          addToCart(pid, null, 1);
+          st.wishlist = st.wishlist.filter((x) => x.productId !== pid);
+          saveState();
+          render();
+        }));
+        root.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => {
+          const pid = b.getAttribute("data-rm");
+          const idx = st.wishlist.findIndex((x) => x.productId === pid);
+          if (idx === -1) return;
+          const [removed] = st.wishlist.splice(idx, 1);
+          saveState();
+          render();
+          showToast("Removed " + removed.name, "Undo", () => { st.wishlist.push(removed); saveState(); render(); });
+        }));
+      }
+      render();
+    });
+  </script>
+</body>
+</html>

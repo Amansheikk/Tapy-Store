@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#EFE7DA"/>
+  <path d="M180 280L300 160L420 280" stroke="#B89B63" stroke-width="3"/>
+  <path d="M170 720C170 570 220 490 300 490C380 490 430 570 430 720" fill="#242321"/>
+  <circle cx="300" cy="340" r="66" fill="#5C7F66"/>
+  <path d="M220 580H380" stroke="#D8C7A2" stroke-width="3"/>
+  <text x="300" y="765" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="16" letter-spacing="3">DEMO PROFILE · CANE WEAVE</text>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#EFE7DA"/>
+  <circle cx="300" cy="240" r="95" fill="#D8C7A2" fill-opacity="0.4"/>
+  <path d="M175 720C175 565 225 495 300 495C375 495 425 565 425 720" fill="#2F7C74"/>
+  <circle cx="300" cy="340" r="66" fill="#242321"/>
+  <path d="M250 305C270 278 330 278 350 305" stroke="#B89B63" stroke-width="10" stroke-linecap="round"/>
+  <text x="300" y="765" text-anchor="middle" fill="#6B6A64" font-family="Georgia, serif" font-size="16" letter-spacing="3">DEMO PROFILE · LACQUER</text>
+</svg>
