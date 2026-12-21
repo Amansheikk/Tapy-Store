@@ -17,7 +17,7 @@ You can open the site immediately with zero build tools or servers:
 - **`shop.html`** — Faceted product exploration & AI natural-language smart search (`Interpreted as` chips).
 - **`craft.html` & `region.html`** — Craft traditions and regional craft atlas pages.
 - **`product.html`** — Product detail with 2× zoom gallery, live variants, specifications, pincode delivery estimate, 4-step *The Making* timeline, and *"Matched on"* recommendations.
-- **`artisans.html`, `artisan-profile.html`, `store.html`** — Artisan directory, studio profiles, and themed storefronts.
+- **`artisan-profile.html`, `store.html`** — Studio profiles and themed storefronts.
 - **`kala.html`** — Full Ask Kala shopping assistant + 5 MB Visual Craft Search dropzone.
 - **`wishlist.html`, `bag.html`, `checkout.html`, `checkout-result.html`** — Local wishlist, artisan-grouped bag, and 3-step test-mode checkout.
 - **`auth.html`, `account.html`** — Sign-in with demo quick-fill roles & order timeline tracking.

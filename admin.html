@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Console | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/vendor/gsap.min.js"></script>
@@ -18,7 +16,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="none">
+<body class="collection page-admin" data-shell="none">
   <div id="admin-gate" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px">
     <div class="kk-card" style="max-width:440px;width:100%;padding:32px;box-shadow:var(--shadow-lg)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
@@ -120,7 +118,7 @@
               <h1 class="text-h1" style="color:var(--kk-forest)">Admin Dashboard</h1>
               <span class="kk-tag">Demo Governance Console</span>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:28px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin-bottom:28px">
               <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Artisan Approvals</span><div class="font-display" style="font-size:34px">${pending}</div><span class="kk-badge ${pending ? "kk-badge-ochre" : "kk-badge-sage"}">${pending} pending</span></div>
               <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Moderated Pieces</span><div class="font-display" style="font-size:34px">${modState.length}</div><span class="kk-badge kk-badge-loom">Checklist active</span></div>
               <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Flagged Reviews</span><div class="font-display" style="font-size:34px">0</div><span class="kk-badge kk-badge-sage">Healthy</span></div>

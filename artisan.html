@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Artisan Studio Portal | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/vendor/gsap.min.js"></script>
@@ -18,7 +16,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="none">
+<body class="collection page-artisan" data-shell="none">
   <div class="kk-dash-topbar-mobile no-print">
     <a href="index.html" class="kk-wordmark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
     <div style="display:flex;align-items:center;gap:10px">
@@ -151,14 +149,14 @@
                 <button type="button" id="dash-add-shortcut" class="kk-btn kk-btn-primary kk-btn-sm">+ Add piece</button>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin-bottom:24px">
               <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Recorded Orders</span><div class="font-display" style="font-size:36px;color:var(--kk-forest)">${totalOrders}</div><span class="kk-badge kk-badge-sage">Active queue</span></div>
               <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">30-Day Demo Revenue</span><div class="font-display text-price" style="font-size:36px;color:var(--kk-forest)">${formatPaise(390000)}</div><span class="kk-badge kk-badge-loom">Test mode</span></div>
               <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Active Stock Units</span><div class="font-display" style="font-size:36px;color:var(--kk-forest)">${totalUnits}</div><span class="kk-badge kk-badge-neutral">${invRows.length} listings</span></div>
               <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Low-Stock Alerts</span><div class="font-display" style="font-size:36px;color:var(--kk-terracotta-deep)">${lowStockCount}</div><span class="kk-badge ${lowStockCount ? "kk-badge-ochre" : "kk-badge-sage"}">${lowStockCount ? "Restock soon" : "All healthy"}</span></div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;margin-bottom:24px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px;margin-bottom:24px">
               <div class="kk-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
                   <h2 class="font-display" style="margin:0;font-size:24px;color:var(--kk-forest)">Weekly Studio Inquiries (Demo)</h2>
@@ -195,7 +193,7 @@
         } else if (activeTab === "store") {
           main.innerHTML = `
             <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Storefront Editor</h1>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px">
               <div class="kk-card" style="display:flex;flex-direction:column;gap:14px">
                 <div class="kk-field"><label class="kk-label">Studio name</label><input id="st-ed-name" class="kk-input" value="Kumhar River Kiln — Demo Studio"></div>
                 <div class="kk-field"><label class="kk-label">Studio quote</label><input id="st-ed-quote" class="kk-input" value="Good clay remembers the river long after the kiln has cooled."></div>
@@ -214,7 +212,7 @@
         } else if (activeTab === "wizard") {
           main.innerHTML = `
             <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Add Handmade Piece</h1>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;align-items:start">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:start">
               <form id="wz-form" class="kk-card" style="display:flex;flex-direction:column;gap:14px" novalidate>
                 <div class="kk-field"><label class="kk-label" for="wz-name">Piece title *</label><input id="wz-name" class="kk-input" placeholder="e.g. Bhujodi Terracotta Water Jug" required></div>
                 <div class="kk-field"><label class="kk-label" for="wz-craft">Craft</label><select id="wz-craft" class="kk-select">${CRAFTS.map((c) => `<option>${c.name}</option>`).join("")}</select></div>

@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Craft Tradition | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
@@ -20,7 +18,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="public">
+<body class="collection page-craft" data-shell="public">
   <main id="main-content" style="padding:48px 0 80px">
     <div class="kk-container" id="craft-root"></div>
   </main>
@@ -43,7 +41,7 @@
           ${CRAFTS.map((c) => `<a href="craft.html?slug=${c.slug}" class="kk-chip ${c.slug === craft.slug ? "active" : ""}">${c.name}</a>`).join("")}
         </div>
 
-        <header style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px;align-items:center;border-bottom:1px solid var(--kk-linen);padding-bottom:44px;margin-bottom:36px">
+        <header style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:36px;align-items:center;border-bottom:1px solid var(--kk-linen);padding-bottom:44px;margin-bottom:36px">
           <div>
             <span class="kk-tag">${craft.tagLabel || "Illustrative"}</span>
             <h1 class="text-h1" style="margin-top:10px;color:var(--kk-forest)">${craft.name}</h1>

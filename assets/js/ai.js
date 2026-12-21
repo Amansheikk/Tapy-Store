@@ -5,16 +5,25 @@
     const q = String(query || "").toLowerCase().trim();
     const { CRAFTS, REGIONS } = window.TapyData;
     const chips = [];
+    const menswear = /\b(?:men(?:['’]?s)?(?:\s*wear)?|male|gents|him)\b/.test(q);
+    const garment = /\b(?:nehru|waistcoat|jackets?)\b/.test(q) ? "jacket"
+      : /\bshirts?\b/.test(q) ? "shirt"
+      : /\bshort kurtas?\b/.test(q) ? "short kurta"
+      : /\blong kurtas?\b/.test(q) ? "long kurta"
+      : /\bkurtas?\b/.test(q) ? "kurta" : "";
+    if (menswear) chips.push({key:"collection", label:"Menswear"});
     let craftSlug = "";
     const craftKeywords = {
-      "pottery-terracotta": ["pottery", "terracotta", "clay", "jug", "handi", "planter", "pot", "surahi", "earthen"],
-      "handloom-textiles": ["handloom", "textile", "cotton", "stole", "runner", "cushion", "indigo", "weave", "ilkal", "kala cotton"],
-      "woodcraft-inlay": ["wood", "rosewood", "sheesham", "inlay", "tray", "spice", "dabba", "desk", "timber", "teak"],
+      "handloom-textiles": ["kurta", "kurtas", "saree", "sarees", "dupatta", "clothing", "clothes", "apparel", "outfit", "wear", "handloom", "textile", "fabric", "embroidered", "embroidery", "cotton", "stole", "runner", "cushion", "indigo", "weave", "ilkal", "chanderi", "kala cotton"],
+      "tableware-ceramics": ["plate", "plates", "dinner", "dinnerware", "tableware", "bowl", "bowls", "serving", "dining", "ceramic", "glazed", "hand-painted"],
+      "jewellery": ["jewellery", "jewelry", "earring", "earrings", "jhumka", "jhumkas", "necklace", "cuff", "bracelet", "silver", "gold", "tarakasi", "filigree"],
+      "woodcraft-inlay": ["wood", "wooden", "rosewood", "sheesham", "inlay", "tray", "spice", "dabba", "desk", "timber", "teak", "carved", "furniture"],
       "metalwork": ["brass", "metal", "dhokra", "lamp", "diya", "urli", "bronze", "bell metal", "bidri"],
+      "handcrafted-bags": ["bag", "bags", "tote", "handbag", "handbags", "sling", "pouch", "clutch", "lambani", "mirrorwork"],
+      "home-decor": ["bamboo", "cane", "decor", "décor", "decoration", "basket", "baskets", "pendant", "platter", "sabai", "rattan", "wall", "living room"],
+      "folk-painting": ["painting", "paintings", "pattachitra", "scroll", "wall art", "palm leaf", "miniature", "folk", "madhubani", "warli"],
       "lacquer-toys": ["toy", "toys", "lacquer", "channapatna", "doll", "stacker", "child", "toddler", "lac", "mortar"],
-      "folk-painting": ["painting", "pattachitra", "scroll", "wall art", "palm leaf", "miniature", "folk", "madhubani", "warli"],
-      "jewellery": ["jewellery", "jewelry", "earring", "jhumka", "necklace", "cuff", "bracelet", "silver", "tarakasi", "filigree"],
-      "home-decor": ["bamboo", "cane", "decor", "décor", "basket", "pendant", "platter", "sabai", "rattan", "wall"]
+      "pottery-terracotta": ["pottery", "terracotta", "clay", "jug", "handi", "planter", "pot", "surahi", "earthen"]
     };
 
     for (const [slug, words] of Object.entries(craftKeywords)) {
@@ -95,11 +104,18 @@
       .split(/[\s,?.!]+/)
       .filter((w) => w.length > 2 && !stopWords.has(w) && !/^\d+$/.test(w));
 
-    return { craftSlug, regionSlug, maxPricePaise, minPricePaise, materialKeyword, roomTag, intentTag, keywords, chips };
+    return { menswear, garment, craftSlug, regionSlug, maxPricePaise, minPricePaise, materialKeyword, roomTag, intentTag, keywords, chips };
+  }
+
+  function matchesApparel(p, intent) {
+    if (intent?.menswear && p.collection !== "menswear") return false;
+    if (!intent?.garment) return true;
+    if (intent.garment === "kurta") return p.tags.includes("kurta");
+    return p.garment === intent.garment;
   }
 
   function matchProductsWithIntent(intent) {
-    const catalogue = window.TapyData.PRODUCTS;
+    const catalogue = window.TapyData.PRODUCTS.filter(p => matchesApparel(p, intent));
     function run(useCraft, useRegion, usePrice, useMat) {
       return catalogue.filter((p) => {
         if (useCraft && intent.craftSlug && p.craftSlug !== intent.craftSlug) return false;
@@ -171,8 +187,9 @@
     if (q.includes("compare")) {
       const intent = parseSearchIntent(message);
       const { results } = matchProductsWithIntent(intent);
-      const a = results[0] || catalogue[0];
-      const b = results[1] || catalogue[3];
+      if (results.length < 2) return { text: "Try a broader search to compare two pieces.", productIds: results.map(p => p.id), basis: "Catalogue matches" };
+      const a = results[0];
+      const b = results[1];
       return {
         text: `Comparing ${a.name} (${a.craft}, ${a.artisanName}, ${a.materials.join(", ")}) with ${b.name} (${b.craft}, ${b.artisanName}, ${b.materials.join(", ")}).`,
         productIds: [a.id, b.id],
@@ -216,6 +233,7 @@
   }
 
   window.TapyAI = {
+    matchesApparel,
     parseSearchIntent,
     matchProductsWithIntent,
     describeImageAttributes,

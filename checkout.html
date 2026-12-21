@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout (Test Mode) | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
@@ -20,7 +18,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="public">
+<body class="collection page-checkout" data-shell="public">
   <main id="main-content" style="padding:48px 0 80px">
     <div class="kk-container" id="co-root"></div>
   </main>
@@ -80,12 +78,12 @@
           <form id="co-form" style="display:flex;flex-direction:column;gap:18px" novalidate>
             <section class="kk-card">
               <h2 class="font-display" style="margin:0 0 16px;font-size:26px;color:var(--kk-forest)">1. Delivery Address</h2>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px">
                 <div class="kk-field"><label class="kk-label" for="co-name">Recipient name *</label><input id="co-name" class="kk-input" value="Ananya Rao" required></div>
                 <div class="kk-field"><label class="kk-label" for="co-phone">Mobile number *</label><input id="co-phone" class="kk-input" value="9845012345" required></div>
               </div>
               <div class="kk-field" style="margin-top:14px"><label class="kk-label" for="co-line1">Street / House address *</label><input id="co-line1" class="kk-input" value="42, 3rd Cross, Malleshwaram" required></div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:14px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:14px;margin-top:14px">
                 <div class="kk-field"><label class="kk-label" for="co-city">City *</label><input id="co-city" class="kk-input" value="Bengaluru" required></div>
                 <div class="kk-field"><label class="kk-label" for="co-state">State *</label><input id="co-state" class="kk-input" value="Karnataka" required></div>
                 <div class="kk-field"><label class="kk-label" for="co-pin">Pincode *</label><input id="co-pin" class="kk-input" maxlength="6" value="560003" required></div>

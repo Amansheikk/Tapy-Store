@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Artisan Profile | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
@@ -20,7 +18,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="public">
+<body class="collection page-artisan-profile" data-shell="public">
   <main id="main-content" id="ap-main"></main>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -36,9 +34,9 @@
         <section class="kk-bg-forest kk-jali-forest" style="padding:56px 0;color:var(--kk-ivory)">
           <div class="kk-container">
             <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-gold-light);margin-bottom:24px">
-              <a href="index.html">Home</a> &rsaquo; <a href="artisans.html">Artisans</a> &rsaquo; <span>${a.name}</span>
+              <a href="index.html">Home</a> &rsaquo; <span>${a.name}</span>
             </nav>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:36px;align-items:center">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:36px;align-items:center">
               <div class="kk-arch kk-arch-3-4" style="max-width:280px;border:1px solid rgba(216,199,162,0.3);position:relative">
                 <img src="${a.portrait}" alt="${a.portraitAlt}" style="width:100%;height:100%;object-fit:cover">
                 <span class="kk-tag" style="position:absolute;top:12px;left:12px">Demo profile</span>

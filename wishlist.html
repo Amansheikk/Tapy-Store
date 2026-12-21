@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Saved Pieces | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
@@ -20,7 +18,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="public">
+<body class="collection page-wishlist" data-shell="public">
   <main id="main-content" style="padding:48px 0 80px">
     <div class="kk-container">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:28px">
@@ -49,7 +47,7 @@
         }
         root.innerHTML = `<div class="kk-product-grid kk-product-grid-4">
           ${st.wishlist.map((w) => `
-            <article class="kk-card" style="padding:16px">
+            <article class="kk-card saved-item" style="padding:16px">
               <a href="product.html?slug=${encodeURIComponent(w.slug)}">
                 <img src="${w.image}" alt="${w.name}" style="width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--kk-cream)">
               </a>
@@ -57,7 +55,7 @@
               <a href="product.html?slug=${encodeURIComponent(w.slug)}" class="font-display" style="display:block;font-size:22px;color:var(--kk-forest)">${w.name}</a>
               <p class="text-price" style="margin:6px 0 14px">${formatPaise(w.pricePaise)}</p>
               <div style="display:flex;gap:8px">
-                <button type="button" class="kk-btn kk-btn-primary kk-btn-sm" style="flex:1" data-move="${w.productId}">Move to bag</button>
+                <button type="button" class="kk-btn kk-btn-primary kk-btn-sm" style="flex:1" data-move="${w.productId}">${window.TapyData.PRODUCTS.find(p => p.id === w.productId)?.collection === 'menswear' ? 'Choose size' : 'Move to bag'}</button>
                 <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-rm="${w.productId}">Remove</button>
               </div>
             </article>
@@ -66,6 +64,11 @@
 
         root.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => {
           const pid = b.getAttribute("data-move");
+          const item = window.TapyData.PRODUCTS.find(p => p.id === pid);
+          if (item?.collection === "menswear") {
+            location.href = "product.html?slug=" + encodeURIComponent(item.slug);
+            return;
+          }
           addToCart(pid, null, 1);
           st.wishlist = st.wishlist.filter((x) => x.productId !== pid);
           saveState();

@@ -241,6 +241,69 @@
     "hasAvif": false,
     "widths": [640, 1024, 1600],
     "blur": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAADwAwCdASoYAA0APrVInkmnJCKhMAgA4BaJYgCdIExCMtswt3/pw5LeAP4Ylyc6kdvR43RGa1jukfT96Pf1UIJ1FLSL5W5HOaxR771WZ03ta2qL1QRe0PvfSsPjZrzlbcxocXdBjebi/s5Pk9WuaX9CrRx6/88du+MmDt7iif0b1zHAPAk/PGzWytUyHgAA"
+  },
+  "brand/hero-marketplace.jpg": {
+    "base": "assets/images/brand/hero-marketplace",
+    "width": 1344,
+    "height": 756,
+    "aspect": 1.7778,
+    "hasAvif": false,
+    "widths": [640, 1024, 1600],
+    "blur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAAAwBQCdASoYAA4APt1kqU2opaQiMAgBEBuJZgCdMoMlj0eZvQY28CvwD+hTVA10f/ScAAD+5zdE9euQTWw5nTQPEUI96HBF2ZyKmD9N1XY9Wss/6vIO/jD+Wd3ml9acIVlH3H8FWiWHSUtZBVvTmFvVrori4dY8EAWnX4H0qc0VR5uI5t1pu/HW1sPVskCLzN22dIEG8YkkQkKQdwAAAA=="
+  },
+  "craft/indigo-kurta.jpg": {
+    "base": "assets/images/craft/indigo-kurta",
+    "width": 864,
+    "height": 1152,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRiABAABXRUJQVlA4IBQBAACQBgCdASoYACAAPt1eqU6opKOiMBgIARAbiWIAnTMKeAGuCAAda5craSZzChB9PIFQJB/p4l9AGHxnzcYAAP7tX/0OaU6BrDyN9iW1a3+VRcMLFLnPWO/uvVleQ/ruEiJm6bK4E///3HkaGAY6M0uZt8JW0XnzonLjof3mqsnBCmBRqPC7eKkFN2+zoMEoPwNWDrMolXM5oyoRxJJWPfdyFGC/zfR8FBztz+tzUgCRSf6w5I7NtqrL3mceAkG3lxjJEe/xkJSC0noYN+h86OFNxM3mAFLu6WvPcDEfaxdNkvrTsd0QzZU05HlcVmCNLpV7Dr23oigkI5+GezbTQ+G4NJFEW6SYF1h4MLlIoegva+AAAAA="
+  },
+  "craft/painted-plates.jpg": {
+    "base": "assets/images/craft/painted-plates",
+    "width": 864,
+    "height": 1152,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAAAwBgCdASoYACAAPt1YpU0opKMiMBgMARAbiWUAxNmM+TvmuesoarIL4qoMY3rTgCSL+XFPCacCYHkAAPz8c468UOJBb2zfS05rYKGyrwEfrcdUdeuzWwqzfHb7NYi08UqMTylEkTgV1cuf4uGQxATdhuWmoqKkUUOePeMthsqHtP+swD/V8RM9APQdyQ7DF8Ib1kn96rgH8WeGYIfsK5EGUnnakCY24Mk/0INxVT7irJvZKzNazFCD1XXpFxqLLgCrimepszkeFdLBLroReTGK4MRZxQYviZ1D9r5W2mgOfvSHmuYAAA=="
+  },
+  "craft/handwoven-saree.jpg": {
+    "base": "assets/images/craft/handwoven-saree",
+    "width": 864,
+    "height": 1152,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRiIBAABXRUJQVlA4IBYBAAAwBgCdASoYACAAPt1iq08opaQiKAqpEBuJQBfngWs+U3trgEj6Mymb5pJeOAYuk60lizzU5wZC0/bkAP2wDrXwz1uitV8MMbWI1l+7/f83jnFa3x46g5ZK+7iEO4a6E9uXcIK/KeC3lLKZYeIzQqK/OegWP9Y2Li4Y452ydq4Ci47i1tDaUsYU5L9sYUACxjLqwCbf1QodTHZDj+rkgZ558EpCb6InMipQ9wvC79i/jA/rmKb3mAN0JJzWl8d1Z5dLKqQRTNuWXhHtdMrI4DdolfsCKZpkZJGSExCJP9GX9FdmggN/C5JiXkHNARRhIpHJHaKUGm3gPXuiguvRTX6aVkPOfk858BfdTcvkXnQt04oLaQAAAA=="
+  },
+  "craft/embroidered-bag.jpg": {
+    "base": "assets/images/craft/embroidered-bag",
+    "width": 864,
+    "height": 1152,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRuAAAABXRUJQVlA4INQAAADQBQCdASoYACAAPt1WqUyopKQiMBgMARAbiWUAtOsuMqILb2w7XF3OIdTJ0pZjQtjOL6MfcmWIAP6MMJBHO8G3ncy9DHIELEa/SbKeSc9D5yFIdXYi8glIaJQ/F2OhaRDxfuKol1ol6JLquSvUnbHdnvmtN54Cx+o588d4+NtIl2uYCnP64CQtH0yfvUdsgtoygSV+EDCNjmbEafR2idJa8JYdCErTye6GWgvO2ZJ6MKPbj6+El0dbqSo4d5WAn4feY54Td9qoH5FAISC77au+pYQAAA=="
+  },
+  "craft/golden-jhumkas.jpg": {
+    "base": "assets/images/craft/golden-jhumkas",
+    "width": 864,
+    "height": 1152,
+    "aspect": 0.75,
+    "hasAvif": false,
+    "widths": [640, 1024],
+    "blur": "data:image/webp;base64,UklGRi4BAABXRUJQVlA4ICIBAAAwBwCdASoYACAAPt1apkyopSOiMAgBEBuJYgCdMoCGuGAR8puoQeHvyaLPi7P3fSSbZ53O79z/uYh2XGoA4C6xzgAA/rsFK7DyH7/YaGyC7V3ITQllHCz9boahyehVfd/X926cRJ+q11zmVkhg0yijG0HtGR2d+3xANyWYeBGsr5in9plZNVdaxwbQyY6cS7/5bGb1MzKV6weE7ciILD8kUDZmAyvH8FKat+/CeJvHp/9GmzUO7rsXwiIopcpxdTNYErcyDs5U4cw6yTio9F1/A6ConQ2+ejajtMUKO9oh7MV14THDWJBxXv76ZIufNTMuhmCXPEGVFDFAuLEbcIM0EYCD5s/d2TWBo/Vntt3aTm8dYFV+/Fw64mrYhwyeFyAAAA=="
+  },
+  "story/atelier-lifestyle.jpg": {
+    "base": "assets/images/story/atelier-lifestyle",
+    "width": 1344,
+    "height": 756,
+    "aspect": 1.7778,
+    "hasAvif": false,
+    "widths": [640, 1024, 1600],
+    "blur": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAAAwBACdASoYAA4APt1cp0yopSOiMAgBEBuJQBOmUABQthyFYk46fUpWUAAA/d9Fo/S404KWUBAyitKjIzVRiGmh8kyfGP57fmO0WsD9bBlk/oKYbSySkBGqS63NYRzffKbtBCU8ie9Exa9TJS9EdVsNh0J6HfzQv4ZubDfbEbY2KCD/tw2vEeHtwiXgCXkbb/QFNeAAAAA="
   }
 };
 
@@ -260,6 +323,14 @@
     const idAttr = o.id ? ` id="${escAttr(o.id)}"` : "";
     const sizes = escAttr(o.sizes || "(min-width: 1024px) 33vw, 90vw");
     const extraStyle = o.style ? o.style + ";" : "";
+
+    // Dedicated catalogue assets share a 4:5 crop at both resolutions.
+    if (key.startsWith("catalogue/") && key.endsWith(".webp")) {
+      const full = escAttr(src);
+      const small = full.slice(0, -5) + "-560.webp";
+      const aria = o.ariaHidden ? ' aria-hidden="true"' : "";
+      return `<img${idAttr}${cls} src="${full}" srcset="${small} 560w, ${full} 1024w" sizes="${sizes}" width="1024" height="1280" alt="${alt}" loading="${loading}" decoding="${decoding}"${priority}${aria} style="${escAttr(extraStyle)}">`;
+    }
 
     if (!meta) {
       const w = o.width || 600;

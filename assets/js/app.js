@@ -102,6 +102,11 @@
   }
 
   let state = loadState();
+  // Saved lines may still reference the previous catalogue photographs.
+  const currentPhotos = new Map(window.TapyData.PRODUCTS.map(p => [p.id,p.images[0]]));
+  for (const item of [...state.cart, ...state.wishlist]) {
+    if (currentPhotos.has(item.productId)) item.image = currentPhotos.get(item.productId);
+  }
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -338,13 +343,14 @@
     const o = opts || {};
     const saved = isWishlisted(product.id);
     const compared = getCompareIds().includes(product.id);
-    const secondImg = product.images[1] || product.images[0];
+    const sized = product.collection === "menswear";
+    const action = sized ? "data-qv" : "data-add";
+    const label = sized ? "Choose size" : "Add to bag";
     return `
       <article class="kk-product-card" data-product-id="${product.id}">
         <div class="kk-product-media">
           <a href="product.html?slug=${encodeURIComponent(product.slug)}">
-            ${pic(product.images[0], { alt: "Illustrative " + product.name, sizes: "(min-width:1024px) 24vw, 46vw" })}
-            ${pic(secondImg, { alt: "", className: "secondary", ariaHidden: true, sizes: "(min-width:1024px) 24vw, 46vw" })}
+            ${pic(product.images[0], { alt: "Illustrative " + product.name, sizes: "(min-width:1024px) 30vw, 62vw" })}
           </a>
           <span class="kk-tag" style="position:absolute;top:10px;left:10px;pointer-events:none">Illustrative</span>
           <div class="kk-card-actions-top">
@@ -357,8 +363,8 @@
             ${o.showCompare ? `<button type="button" class="kk-qv-trigger" data-compare="${product.id}" aria-label="Compare ${product.name}" aria-pressed="${compared}" title="Compare" style="${compared ? "background:var(--kk-forest);color:var(--kk-ivory)" : ""}">${ICONS.compare}</button>` : ""}
           </div>
           <div class="kk-quickadd-desktop">
-            <button type="button" class="kk-btn kk-btn-forest kk-btn-full kk-magnetic" data-add="${product.id}">
-              ${ICONS.bag} <span>Add to bag</span>
+            <button type="button" class="kk-btn kk-btn-forest kk-btn-full kk-magnetic" ${action}="${product.id}">
+              ${ICONS.bag} <span>${label}</span>
             </button>
           </div>
         </div>
@@ -370,8 +376,8 @@
             ${product.name}
           </a>
           <p class="text-price" style="margin:6px 0 0;font-size:18px;color:var(--kk-charcoal)">${formatPaise(product.pricePaise)}</p>
-          <button type="button" class="kk-btn kk-btn-secondary kk-btn-full kk-quickadd-mobile" style="margin-top:10px" data-add="${product.id}">
-            Add to bag
+          <button type="button" class="kk-btn kk-btn-secondary kk-btn-full kk-quickadd-mobile" style="margin-top:10px" ${action}="${product.id}">
+            ${label}
           </button>
         </div>
       </article>
@@ -545,7 +551,7 @@
           <p id="qv-price" class="text-price" style="margin:0;font-size:22px;color:var(--kk-forest)">${formatPaise(selVar.pricePaise)}</p>
           <p style="margin:0;font-size:15px">${product.description}</p>
           <div>
-            <p style="margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-mist)">Edition</p>
+            <p style="margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-mist)">${product.collection === "menswear" ? "Size · Chest" : "Edition"}</p>
             <div style="display:flex;flex-wrap:wrap;gap:8px" id="qv-vars">
               ${product.variants.map((v, i) => `<button type="button" class="kk-chip ${i === 0 ? "active" : ""}" data-qvv="${v.id}">${v.label}</button>`).join("")}
             </div>
@@ -697,9 +703,9 @@
         </a>
         <nav class="kk-nav-links" aria-label="Main navigation">
           <button type="button" id="kk-mega-toggle" class="kk-nav-link" aria-expanded="false" aria-controls="kk-megamenu" style="background:none;border:0;cursor:pointer">Shop</button>
-          <a href="craft.html?slug=pottery-terracotta" class="kk-nav-link ${page === "craft.html" ? "active" : ""}">Crafts</a>
+          <a href="shop.html?q=menswear" class="kk-nav-link">Menswear</a>
+          <a href="craft.html?slug=handloom-textiles" class="kk-nav-link ${page === "craft.html" ? "active" : ""}">Crafts</a>
           <a href="region.html?slug=south-india" class="kk-nav-link ${page === "region.html" ? "active" : ""}">Regions</a>
-          <a href="artisans.html" class="kk-nav-link ${page === "artisans.html" ? "active" : ""}">Artisans</a>
           <a href="stories.html" class="kk-nav-link ${page === "stories.html" ? "active" : ""}">Stories</a>
         </nav>
         <div class="kk-nav-actions">
@@ -729,13 +735,13 @@
         <div class="kk-container">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
             <div>
-              <p class="text-eyebrow">Eight Crafts, One Shelf</p>
-              <h2 class="font-display" style="margin:4px 0 0;font-size:26px;color:var(--kk-forest)">Explore handmade traditions</h2>
+              <p class="text-eyebrow">Indian Craft Traditions</p>
+              <h2 class="font-display" style="margin:4px 0 0;font-size:26px;color:var(--kk-forest)">Explore handmade collections</h2>
             </div>
-            <a href="shop.html" style="font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">View all pieces →</a>
+            <a href="shop.html" style="font-size:14px;font-weight:600;color:var(--kk-terracotta-deep);text-decoration:underline">View all ${window.TapyData.PRODUCTS.length} pieces →</a>
           </div>
           <div class="kk-megamenu-grid">
-            ${window.TapyData.CRAFTS.map((c) => `
+            ${window.TapyData.CRAFTS.slice(0, 8).map((c) => `
               <a href="craft.html?slug=${c.slug}" class="kk-megamenu-item">
                 ${pic(c.image, { alt: c.imageAlt, sizes: "64px" })}
                 <div>
@@ -763,14 +769,14 @@
     extra.innerHTML = `
       <div class="kk-thread-progress-desktop" aria-hidden="true">
         <svg viewBox="0 0 14 100" preserveAspectRatio="none">
-          <line x1="7" y1="0" x2="7" y2="100" stroke="#DED3C0" stroke-width="1.5"/>
-          <line class="kk-thread-line-fill" x1="7" y1="0" x2="7" y2="100" stroke="#9A4A2B" stroke-width="2" stroke-linecap="round" pathLength="100"/>
+          <line x1="7" y1="0" x2="7" y2="100" stroke="#DDD0BA" stroke-width="1.5"/>
+          <line class="kk-thread-line-fill" x1="7" y1="0" x2="7" y2="100" stroke="#C7A267" stroke-width="2.2" stroke-linecap="round" pathLength="100"/>
         </svg>
       </div>
       <div class="kk-thread-progress-mobile" aria-hidden="true">
         <svg viewBox="0 0 100 4" preserveAspectRatio="none">
-          <line x1="0" y1="2" x2="100" y2="2" stroke="#DED3C0" stroke-width="1.5"/>
-          <line class="kk-thread-line-fill" x1="0" y1="2" x2="100" y2="2" stroke="#9A4A2B" stroke-width="2.5" stroke-linecap="round" pathLength="100"/>
+          <line x1="0" y1="2" x2="100" y2="2" stroke="#DDD0BA" stroke-width="1.5"/>
+          <line class="kk-thread-line-fill" x1="0" y1="2" x2="100" y2="2" stroke="#C7A267" stroke-width="2.5" stroke-linecap="round" pathLength="100"/>
         </svg>
       </div>
       <div class="kk-backdrop" id="kk-backdrop"></div>
@@ -782,14 +788,16 @@
             <button type="button" class="kk-icon-btn" id="kk-close-search" aria-label="Close search">${ICONS.close}</button>
           </div>
           <form id="kk-overlay-search-form" style="display:flex;flex-wrap:wrap;gap:10px">
-            <input type="search" id="kk-overlay-search-input" class="kk-input" style="flex:1;min-width:220px" placeholder="Describe what you need, e.g. brass lamp under ₹3,000">
+            <input type="search" id="kk-overlay-search-input" class="kk-input" style="flex:1;min-width:220px" placeholder="Search kurtas, hand-painted plates, jhumkas, brass lamps...">
             <button type="submit" class="kk-btn kk-btn-primary kk-btn-lg">Search crafts</button>
           </form>
           <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px">
             ${[
-              "a brass lamp for a reading corner under ₹3,000",
-              "handloom cotton gift for my mother under ₹2,000",
-              "terracotta water jug from Kutch"
+              "men’s kurtas",
+              "indigo block-printed kurta",
+              "hand-painted dinner plates",
+              "handmade jewellery under ₹2,000",
+              "products from Karnataka"
             ].map((s) => `<a href="shop.html?q=${encodeURIComponent(s)}" class="kk-chip kk-chip-ai">${s}</a>`).join("")}
           </div>
         </div>
@@ -810,9 +818,9 @@
         </div>
         <nav style="padding:20px 24px;display:flex;flex-direction:column;gap:4px">
           <a href="shop.html" class="font-display" style="font-size:24px;padding:10px 0;border-bottom:1px solid var(--kk-linen);color:var(--kk-forest)">Shop All Crafts</a>
-          <a href="craft.html?slug=pottery-terracotta" class="font-display" style="font-size:24px;padding:10px 0;border-bottom:1px solid var(--kk-linen);color:var(--kk-forest)">Crafts</a>
+          <a href="shop.html?q=menswear" class="font-display" style="font-size:24px;padding:10px 0;border-bottom:1px solid var(--kk-linen);color:var(--kk-forest)">Menswear</a>
+          <a href="craft.html?slug=handloom-textiles" class="font-display" style="font-size:24px;padding:10px 0;border-bottom:1px solid var(--kk-linen);color:var(--kk-forest)">Crafts</a>
           <a href="region.html?slug=south-india" class="font-display" style="font-size:24px;padding:10px 0;border-bottom:1px solid var(--kk-linen);color:var(--kk-forest)">Regions</a>
-          <a href="artisans.html" class="font-display" style="font-size:24px;padding:10px 0;border-bottom:1px solid var(--kk-linen);color:var(--kk-forest)">Artisans</a>
           <a href="stories.html" class="font-display" style="font-size:24px;padding:10px 0;border-bottom:1px solid var(--kk-linen);color:var(--kk-forest)">Stories</a>
           <a href="kala.html" style="padding:14px 0 6px;font-weight:600;color:var(--kk-loom)">Ask Kala Assistant</a>
           <a href="account.html" style="padding:8px 0;font-weight:500">Customer Account</a>
@@ -879,7 +887,7 @@
               <h3 style="margin:0 0 14px;font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-gold-light)">Marketplace</h3>
               <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
                 <a href="shop.html">Explore All Crafts</a>
-                <a href="artisans.html">Artisan Directory</a>
+                <a href="shop.html?q=menswear">Menswear</a>
                 <a href="kala.html">Ask Kala Assistant</a>
                 <a href="stories.html">Craft Stories</a>
               </div>
@@ -1034,7 +1042,7 @@
           Namaste. Ask me to find a craft piece, compare two items, or plan a gift within your budget.
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
-          ${["Gifts for my mother under ₹1,500", "Brass lamp for a reading corner", "Compare two pieces"].map((c) => `
+          ${["Show me traditional clothing", "Find handmade jewellery under ₹2,000", "Show me hand-painted dinner plates", "Suggest gifts for my mother"].map((c) => `
             <button type="button" class="kk-chip kk-chip-ai" data-kala-prompt="${c}" style="font-size:12px">${c}</button>
           `).join("")}
         </div>

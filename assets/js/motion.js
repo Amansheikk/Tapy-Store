@@ -44,6 +44,9 @@
     };
     gsap.ticker.add(lenisTickerFn);
     gsap.ticker.lagSmoothing(0);
+    if (document.documentElement.classList.contains("kk-intro-locking")) {
+      lenis.stop();
+    }
 
     document.querySelectorAll("[data-scroll]").forEach((btn) => {
       if (btn.dataset.lenisWired) return;
@@ -163,9 +166,9 @@
     }
   }
 
-  // Signature Scroll Animation — The Birth of a Craft (100vh Viewport-Fitted)
+  // Signature Scroll Animation — The Craft Journey (6 Multi-Category Scenes)
   function initBirthOfCraft(ScrollTrigger) {
-    const section = document.getElementById("birth-of-craft");
+    const section = document.getElementById("craft-journey") || document.getElementById("birth-of-craft");
     const canvasEl = document.getElementById("birth-canvas-overlay");
     const layers = Array.from(document.querySelectorAll(".kk-birth-layer"));
     const cards = Array.from(document.querySelectorAll(".kk-birth-card"));
@@ -173,21 +176,61 @@
     const pctEl = document.getElementById("birth-progress-pct");
     const stageBadge = document.getElementById("birth-stage-badge");
     const stageHeading = document.getElementById("birth-stage-heading");
+    const stageOrigin = document.getElementById("birth-stage-origin");
     const ctaBtn = document.getElementById("birth-explore-btn");
     const slider = document.getElementById("birth-scrubber");
     if (!section || !layers.length || !cards.length) return;
 
     const STAGE_META = [
-      { badge: "Stage 01 · Earth", heading: "Every masterpiece begins with the earth." },
-      { badge: "Stage 02 · The Human Touch", heading: "Shaped by generations of knowledge." },
-      { badge: "Stage 03 · The Details", heading: "Imperfection is its own kind of beauty." },
-      { badge: "Stage 04 · The Masterpiece", heading: "From Earth to Art." }
+      {
+        badge: "Scene 01 · Clothing & Embroidery",
+        origin: "Bagru & Ilkal · Natural Indigo & Pit-Loom Cotton",
+        heading: "Woven thread by thread, stamped by carved teak blocks.",
+        ctaLabel: "Shop Apparel & Handloom →",
+        ctaHref: "craft.html?slug=handloom-textiles"
+      },
+      {
+        badge: "Scene 02 · Hand-Painted Tableware",
+        origin: "Jaipur · Cobalt & Saffron Oxide Stoneware",
+        heading: "Brushstrokes that turn everyday dining into ceremony.",
+        ctaLabel: "Shop Dinner Plates →",
+        ctaHref: "craft.html?slug=tableware-ceramics"
+      },
+      {
+        badge: "Scene 03 · Jewellery & Brass",
+        origin: "Cuttack & Bastar · Filigree, Pearls & Lost-Wax Bronze",
+        heading: "Molten brass and twisted wire shaped without factory moulds.",
+        ctaLabel: "Shop Jewellery →",
+        ctaHref: "craft.html?slug=jewellery"
+      },
+      {
+        badge: "Scene 04 · Woodcraft & Bags",
+        origin: "Mysuru & Sandur · Rosewood Inlay & Embroidered Canvas",
+        heading: "Carved botanical timber and stitchwork built for daily use.",
+        ctaLabel: "Shop Bags & Woodcraft →",
+        ctaHref: "craft.html?slug=handcrafted-bags"
+      },
+      {
+        badge: "Scene 05 · Home Décor & Cane",
+        origin: "Barpeta, Assam · Split-Bamboo & Coiled Sabai Grass",
+        heading: "Sun-seasoned cane that filters evening light across warm walls.",
+        ctaLabel: "Shop Home Décor →",
+        ctaHref: "craft.html?slug=home-decor"
+      },
+      {
+        badge: "Scene 06 · Pottery & Folk Painting",
+        origin: "Bhujodi & Raghurajpur · River Clay & Mineral Scrolls",
+        heading: "Breathable earthen vessels and living narrative brushwork.",
+        ctaLabel: "Shop Pottery & Folk Art →",
+        ctaHref: "craft.html?slug=pottery-terracotta"
+      }
     ];
 
     if (canvasEl && window.TapyCraftEngine && !prefersReduced()) {
       craftEngine = new window.TapyCraftEngine(canvasEl, { initialProgress: 0.08 });
     }
 
+    const totalStages = Math.min(layers.length, cards.length, STAGE_META.length);
     function applyProgress(p) {
       const clamped = Math.max(0, Math.min(1, p));
       if (craftEngine) craftEngine.setProgress(clamped);
@@ -196,24 +239,27 @@
       if (pctEl) pctEl.textContent = pct + "%";
       if (slider) slider.value = String(pct);
 
-      const idx = Math.min(3, Math.floor(clamped * 3.99));
+      const idx = Math.min(totalStages - 1, Math.floor(clamped * (totalStages - 0.01)));
       layers.forEach((l, i) => l.classList.toggle("is-active", i === idx));
       cards.forEach((c, i) => {
         c.classList.toggle("active", i === idx);
         c.setAttribute("aria-pressed", String(i === idx));
       });
-      if (stageBadge) stageBadge.textContent = STAGE_META[idx].badge;
-      if (stageHeading) stageHeading.textContent = STAGE_META[idx].heading;
+      const meta = STAGE_META[idx] || STAGE_META[0];
+      if (stageBadge) stageBadge.textContent = meta.badge;
+      if (stageOrigin) stageOrigin.textContent = meta.origin;
+      if (stageHeading) stageHeading.textContent = meta.heading;
       if (ctaBtn) {
-        ctaBtn.style.opacity = idx === 3 ? "1" : "0.78";
-        ctaBtn.style.transform = idx === 3 ? "scale(1.03)" : "scale(1)";
+        ctaBtn.textContent = meta.ctaLabel;
+        ctaBtn.setAttribute("href", meta.ctaHref);
+        ctaBtn.style.opacity = "1";
       }
     }
 
     cards.forEach((c, idx) => {
       if (c.dataset.wired) return;
       c.dataset.wired = "1";
-      c.addEventListener("click", () => applyProgress((idx + 0.45) / 4));
+      c.addEventListener("click", () => applyProgress((idx + 0.5) / totalStages));
     });
 
     if (slider && !slider.dataset.wired) {
@@ -222,7 +268,7 @@
     }
 
     if (prefersReduced()) {
-      applyProgress(0.95);
+      applyProgress(0.05);
       return;
     }
 
@@ -230,14 +276,14 @@
       const st = ScrollTrigger.create({
         trigger: section,
         start: "top top",
-        end: "+=1900",
+        end: "+=2200",
         pin: true,
         scrub: 0.6,
         anticipatePin: 1,
         onUpdate: (self) => applyProgress(self.progress)
       });
       triggers.push(st);
-      applyProgress(0.05);
+      applyProgress(0.03);
     } else if (ScrollTrigger) {
       const st = ScrollTrigger.create({
         trigger: section,
@@ -247,24 +293,25 @@
         onUpdate: (self) => applyProgress(self.progress)
       });
       triggers.push(st);
-      applyProgress(0.05);
+      applyProgress(0.03);
     }
   }
 
-  // Eight Traditions — Horizontal Gallery with Dynamic Background Transitions
+  // Craft Traditions — Horizontal Gallery with Dynamic Background Transitions
   function initEightTraditions(gsap, ScrollTrigger) {
-    const section = document.getElementById("eight-traditions");
+    const section = document.getElementById("ten-traditions") || document.getElementById("eight-traditions");
     const track = document.getElementById("traditions-track");
     if (!section || !track) return;
 
     const panels = Array.from(track.querySelectorAll(".kk-tradition-panel"));
     const bgPalette = [
-      "#253D35", "#3A2A22", "#2C2824", "#1F2B28",
-      "#3F281E", "#253430", "#322524", "#1E3028"
+      "#142441", "#243B63", "#4A1B24", "#1A293D",
+      "#2C221E", "#162A35", "#3A2128", "#1D2A42",
+      "#2D211D", "#122138"
     ];
 
     const setActiveTradition = (idx) => {
-      section.style.setProperty("--tradition-bg", bgPalette[idx] || "#253D35");
+      section.style.setProperty("--tradition-bg", bgPalette[idx % bgPalette.length] || "#142441");
       panels.forEach((p, i) => p.classList.toggle("is-active", i === idx));
     };
 
@@ -645,7 +692,20 @@
     destroy: killAll,
     getLenis: () => lenis,
     stopLenis: () => { if (lenis) try { lenis.stop(); } catch {} },
-    startLenis: () => { if (lenis) try { lenis.start(); } catch {} },
+    startLenis: () => {
+      if (lenis) {
+        try {
+          lenis.start();
+          lenis.resize();
+        } catch {}
+      }
+      requestAnimationFrame(() => {
+        try {
+          if (lenis) lenis.resize();
+          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+        } catch {}
+      });
+    },
     flipContainer
   };
 })();

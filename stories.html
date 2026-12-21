@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Craft Stories | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
@@ -20,7 +18,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="public">
+<body class="collection page-stories" data-shell="public">
   <main id="main-content" style="padding:48px 0 80px">
     <div class="kk-container" id="stories-root"></div>
   </main>
@@ -54,10 +52,10 @@
       root.innerHTML = `
         <div style="max-width:640px;margin-bottom:40px">
           <span class="kk-tag">Sample</span>
-          <h1 class="text-h1" style="margin:8px 0 12px;color:var(--kk-forest)">Connected by Stories</h1>
+          <h1 class="text-h1" style="margin:8px 0 12px;color:var(--kk-forest)">The craft <i>journal</i></h1>
           <p style="margin:0;font-size:17px">Field notes, material studies, and artisan conversations from Tapy store.</p>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px">
           ${STORIES.map((s) => `
             <a href="stories.html?slug=${s.slug}" style="display:block">
               <div class="kk-arch kk-arch-4-5" style="border:1px solid var(--kk-linen)">

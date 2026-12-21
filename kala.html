@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ask Kala Craft Assistant | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
@@ -20,7 +18,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="public">
+<body class="collection page-kala" data-shell="public">
   <main id="main-content" style="padding:48px 0 80px">
     <div class="kk-container">
       <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--kk-mist);margin-bottom:20px">
@@ -29,16 +27,16 @@
 
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:24px">
         <div>
-          <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-loom)">Honest Intelligence · Catalogue-Grounded</span>
-          <h1 class="text-h1" style="margin-top:6px;color:var(--kk-forest)">Kala Craft Assistant</h1>
+          <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--kk-loom)">Search the collection</span>
+          <h1 class="text-h1" style="margin-top:6px;color:var(--kk-forest)">Kala <i>Craft Assistant</i></h1>
         </div>
-        <span class="kk-tag kk-tag-ai">Deterministic Guide (No External LLM)</span>
+        <span class="kk-tag kk-tag-ai">Local catalogue guide · Rule-based</span>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px">
         <div style="display:flex;gap:8px" role="tablist" aria-label="Kala assistant modes">
-          <button type="button" id="tab-chat" class="kk-chip active" role="tab" aria-selected="true">Kala Shopping Assistant</button>
-          <button type="button" id="tab-visual" class="kk-chip" role="tab" aria-selected="false">Visual Craft Search (Simulated)</button>
+          <button type="button" id="tab-chat" class="kk-chip active" role="tab" aria-selected="true">Ask Kala</button>
+          <button type="button" id="tab-visual" class="kk-chip" role="tab" aria-selected="false">Visual search (simulated)</button>
         </div>
         <button type="button" id="kala-page-reset" class="kk-btn kk-btn-ghost kk-btn-sm">Reset conversation</button>
       </div>
@@ -46,16 +44,18 @@
       <section id="pane-chat" class="kk-card" style="display:flex;flex-direction:column;gap:18px">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--kk-linen);padding-bottom:12px">
           <p style="margin:0;font-size:13px;color:var(--kk-mist)">
-            Kala matches natural-language queries deterministically against our 24-piece craft catalogue. Prices and stock come directly from studio records.
+            Kala matches natural-language queries deterministically against our Indian craft catalogue. Prices and stock come directly from studio records.
           </p>
           <span class="kk-tag">Sample</span>
         </div>
         <div id="kala-page-msgs" aria-live="polite" style="display:flex;flex-direction:column;gap:14px;min-height:180px"></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button type="button" class="kk-chip kk-chip-ai" data-kp="Show me handmade gifts for my mother under ₹1,500">Gifts for my mother under ₹1,500</button>
-          <button type="button" class="kk-chip kk-chip-ai" data-kp="A brass lamp for a reading corner under ₹3,000">Brass lamp under ₹3,000</button>
-          <button type="button" class="kk-chip kk-chip-ai" data-kp="Compare terracotta jug and cotton stole">Compare two pieces</button>
-          <button type="button" class="kk-chip kk-chip-ai" data-kp="Bamboo pendant lamp from Assam">Assam bamboo decor</button>
+          <button type="button" class="kk-chip kk-chip-ai" data-kp="Show me menswear">Menswear</button>
+          <button type="button" class="kk-chip kk-chip-ai" data-kp="Show me traditional clothing">Traditional clothing</button>
+          <button type="button" class="kk-chip kk-chip-ai" data-kp="Find handmade jewellery under ₹2,000">Jewellery under ₹2,000</button>
+          <button type="button" class="kk-chip kk-chip-ai" data-kp="Show me hand-painted dinner plates">Hand-painted dinner plates</button>
+          <button type="button" class="kk-chip kk-chip-ai" data-kp="Suggest gifts for my mother">Gifts for my mother</button>
+          <button type="button" class="kk-chip kk-chip-ai" data-kp="Show me handmade products from Karnataka">Crafts from Karnataka</button>
         </div>
         <form id="kala-page-form" style="display:flex;flex-wrap:wrap;gap:10px">
           <label for="kala-page-inp" class="sr-only">Ask Kala a question</label>
@@ -149,7 +149,7 @@
                 <p class="text-price" style="margin:4px 0 0;font-size:14px">${formatPaise(p.pricePaise)}</p>
               </a>
             `).join("");
-          b.innerHTML = `<p style="margin:0 0 6px">${reply.text}</p><p style="margin:0 0 10px;font-size:12px;color:var(--kk-loom)">Basis: ${reply.basis}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">${cards}</div>`;
+          b.innerHTML = `<p style="margin:0 0 6px">${reply.text}</p><p style="margin:0 0 10px;font-size:12px;color:var(--kk-loom)">Basis: ${reply.basis}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px">${cards}</div>`;
           box.appendChild(b);
         }, 200);
       }

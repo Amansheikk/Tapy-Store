@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Handmade Piece | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
@@ -20,7 +18,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="public">
+<body class="collection page-product" data-shell="public">
   <main id="main-content" style="padding:40px 0 110px">
     <div class="kk-container" id="product-root"></div>
   </main>
@@ -57,7 +55,6 @@
         .slice(0, 4);
 
       let selectedVariant = product.variants[0];
-      let activeImgIdx = 0;
       let zoomed = false;
       let activeHotspotIdx = 0;
 
@@ -76,7 +73,7 @@
               <button type="button" id="pd-zoom-btn" aria-label="Toggle 2x product zoom" style="display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in">
                 <img id="pd-main-img" src="${product.images[0]}" alt="Illustrative ${product.name}" style="width:100%;height:100%;object-fit:cover;transition:transform 360ms var(--ease-out)">
               </button>
-              <span class="kk-tag" style="position:absolute;top:12px;left:12px;z-index:5;pointer-events:none">Illustrative · 2.5D Stage</span>
+              <span class="kk-tag" style="position:absolute;top:12px;left:12px;z-index:5;pointer-events:none">Illustrative</span>
               <span id="pd-zoom-label" style="position:absolute;bottom:12px;right:12px;z-index:5;background:rgba(255,253,249,0.92);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;pointer-events:none">Click to zoom 2×</span>
               ${hotspots.map((hs, i) => `
                 <button type="button" class="kk-hotspot-pin ${i === 0 ? "active" : ""}" data-hs="${i}" style="left:${hs.x}%;top:${hs.y}%" aria-label="Inspect detail ${i + 1}: ${hs.title}" aria-pressed="${i === 0}">
@@ -93,9 +90,9 @@
             ` : ""}
 
             <div style="display:flex;gap:10px;margin-top:12px">
-              ${product.images.map((src, i) => `
-                <button type="button" data-thumb="${i}" aria-label="View angle ${i + 1}" style="width:74px;aspect-ratio:4/5;padding:0;border:2px solid ${i === 0 ? "var(--kk-terracotta-deep)" : "var(--kk-linen)"};background:var(--kk-cream);cursor:pointer;overflow:hidden">
-                  <img src="${src}" alt="View ${i + 1}" style="width:100%;height:100%;object-fit:cover">
+              ${[product.images[0], product.images[0]].map((src, i) => `
+                <button type="button" data-thumb="${i}" aria-label="${i ? "View enlarged detail" : "View full product"}" style="width:74px;aspect-ratio:4/5;padding:0;border:2px solid ${i === 0 ? "var(--kk-terracotta-deep)" : "var(--kk-linen)"};background:var(--kk-cream);cursor:pointer;overflow:hidden">
+                  <img src="${src}" alt="" style="transform:scale(${i ? 1.6 : 1});width:100%;height:100%;object-fit:cover">
                 </button>
               `).join("")}
             </div>
@@ -120,7 +117,7 @@
             </div>
 
             <div>
-              <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-mist)">Select edition</p>
+              <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-mist)">${product.collection === 'menswear' ? 'Select size · Chest' : 'Select edition'}</p>
               <div style="display:flex;flex-wrap:wrap;gap:8px" id="pd-variants">
                 ${product.variants.map((v, i) => `
                   <button type="button" class="kk-chip ${i === 0 ? "active" : ""}" data-variant="${v.id}">${v.label}</button>
@@ -170,7 +167,7 @@
         <hr style="border:0;border-top:1px solid var(--kk-linen);margin:64px 0">
 
         <!-- About This Piece & Material Close-Up -->
-        <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:32px;align-items:center">
+        <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px;align-items:center">
           <div>
             <p class="text-eyebrow">About This Piece</p>
             <h2 class="text-h2" style="margin:6px 0 14px;color:var(--kk-forest)">Crafted in ${product.artisanTown}</h2>
@@ -192,9 +189,9 @@
             </div>
             <div class="kk-card" style="padding:14px">
               <div style="aspect-ratio:4/5;overflow:hidden;background:var(--kk-cream)">
-                ${pic(product.images[1] || product.images[0], { alt: product.name + " material study", sizes: "280px", style: "width:100%;height:100%;object-fit:cover" })}
+                ${pic(product.images[0], { alt: product.name + " material study", sizes: "280px", style: "transform:scale(1.55);width:100%;height:100%;object-fit:cover" })}
               </div>
-              <p style="margin:10px 0 0;font-size:12px;font-weight:600;color:var(--kk-forest)">Studio Context · Illustrative</p>
+              <p style="margin:10px 0 0;font-size:12px;font-weight:600;color:var(--kk-forest)">Material detail · Illustrative</p>
             </div>
           </div>
         </section>
@@ -298,10 +295,16 @@
       const zoomBtn = document.getElementById("pd-zoom-btn");
       zoomBtn.addEventListener("click", () => {
         zoomed = !zoomed;
+        zoomBtn.setAttribute("aria-pressed", String(zoomed));
+        root.querySelectorAll("[data-hs]").forEach(pin => pin.hidden = zoomed);
+        root.querySelectorAll("[data-thumb]").forEach((t,i) => {
+          t.setAttribute("aria-pressed",String(i === Number(zoomed)));
+          t.style.borderColor = i === Number(zoomed) ? "var(--kk-terracotta-deep)" : "var(--kk-linen)";
+        });
         mainImg.style.transform = zoomed ? "scale(2)" : "scale(1)";
         mainImg.style.transformOrigin = "center center";
         zoomBtn.style.cursor = zoomed ? "zoom-out" : "zoom-in";
-        document.getElementById("pd-zoom-label").textContent = zoomed ? "2× Zoom (Move cursor to pan)" : "Click to zoom 2×";
+        document.getElementById("pd-zoom-label").textContent = zoomed ? "2× · Tap to reset" : "Click to zoom 2×";
       });
       zoomBtn.addEventListener("mousemove", (e) => {
         if (!zoomed) return;
@@ -313,13 +316,8 @@
 
       root.querySelectorAll("[data-thumb]").forEach((b) => {
         b.addEventListener("click", () => {
-          activeImgIdx = Number(b.getAttribute("data-thumb"));
-          root.querySelectorAll("[data-thumb]").forEach((t, idx) => {
-            t.style.borderColor = idx === activeImgIdx ? "var(--kk-terracotta-deep)" : "var(--kk-linen)";
-          });
-          mainImg.src = product.images[activeImgIdx];
-          zoomed = false;
-          mainImg.style.transform = "scale(1)";
+          zoomed = b.dataset.thumb === "0";
+          zoomBtn.click();
         });
       });
 

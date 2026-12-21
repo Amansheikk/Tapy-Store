@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Regional Crafts | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
   <script defer src="assets/js/data.js"></script>
   <script defer src="assets/js/ai.js"></script>
   <script defer src="assets/js/media.js"></script>
@@ -20,7 +18,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
-<body data-shell="public">
+<body class="collection page-region" data-shell="public">
   <main id="main-content" style="padding:48px 0 80px">
     <div class="kk-container" id="region-root"></div>
   </main>
@@ -43,7 +41,7 @@
           ${REGIONS.map((r) => `<a href="region.html?slug=${r.slug}" class="kk-chip ${r.slug === region.slug ? "active" : ""}">${r.name}</a>`).join("")}
         </div>
 
-        <header style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px;align-items:center;border-bottom:1px solid var(--kk-linen);padding-bottom:44px;margin-bottom:44px">
+        <header style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:36px;align-items:center;border-bottom:1px solid var(--kk-linen);padding-bottom:44px;margin-bottom:44px">
           <div>
             <span class="kk-tag">${region.tagLabel || "Illustrative"}</span>
             <h1 class="text-h1" style="margin-top:10px;color:var(--kk-forest)">${region.name}</h1>
@@ -60,7 +58,7 @@
 
         <h2 class="text-h2" style="margin-bottom:20px;color:var(--kk-forest)">Studios in ${region.name}</h2>
         ${studios.length === 0 ? `<div class="kk-card" style="margin-bottom:44px">Studios from ${region.name} are being onboarded during community outreach. <a href="sell-register.html" style="color:var(--kk-terracotta-deep);text-decoration:underline;font-weight:600">Register a studio →</a></div>` : `
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-bottom:48px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-bottom:48px">
             ${studios.map((a) => `
               <a href="artisan-profile.html?slug=${a.slug}" class="kk-card" style="display:flex;align-items:center;gap:16px">
                 <div class="kk-arch kk-arch-3-4" style="width:72px;flex-shrink:0"><img src="${a.portrait}" alt="${a.portraitAlt}" style="width:100%;height:100%;object-fit:cover"></div>
