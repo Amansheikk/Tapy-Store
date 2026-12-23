@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In or Join | Tapy store</title>
+  <title>Buyer Sign In &amp; Register | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -17,43 +17,119 @@
   <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
 </head>
 <body class="collection page-auth" data-shell="public">
-  <main id="main-content" style="padding:48px 0 80px">
+  <main id="main-content" style="padding:40px 0 84px">
     <div class="kk-container">
-      <div id="auth-split" style="display:grid;grid-template-columns:1fr;gap:48px;align-items:center">
-        <div id="auth-arch" style="display:none">
-          <div class="kk-arch kk-arch-3-4" style="max-width:420px;margin:0 auto;border:1px solid var(--kk-linen);box-shadow:var(--shadow-md)">
-            <img src="assets/images/craft/handloom-stole.jpg" alt="Illustrative pit-loom woven cotton stole" style="width:100%;height:100%;object-fit:cover">
+      <div id="auth-split" style="display:grid;grid-template-columns:1fr;gap:44px;align-items:center">
+        <div id="auth-showcase" style="display:none">
+          <div style="max-width:480px;margin:0 auto">
+            <div class="kk-arch kk-arch-3-4" style="border:1px solid var(--kk-linen);box-shadow:var(--shadow-md);position:relative;overflow:hidden">
+              <img src="assets/images/craft/indigo-kurta.jpg" alt="Hand-block-printed indigo cotton kurta, jewellery and handcrafted Indian wares" style="width:100%;height:100%;object-fit:cover">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
+              <img src="assets/images/craft/painted-plates.jpg" alt="Hand-painted ceramic plates" style="aspect-ratio:4/3;width:100%;object-fit:cover;border:1px solid var(--kk-linen)">
+              <img src="assets/images/craft/golden-jhumkas.jpg" alt="Handcrafted traditional golden jhumkas" style="aspect-ratio:4/3;width:100%;object-fit:cover;border:1px solid var(--kk-linen)">
+              <img src="assets/images/craft/handloom-stole.jpg" alt="Pit-loom cotton stole" style="aspect-ratio:4/3;width:100%;object-fit:cover;border:1px solid var(--kk-linen)">
+            </div>
           </div>
         </div>
-        <div style="max-width:440px;width:100%;margin:0 auto">
-          <p class="text-eyebrow">Welcome to Tapy store</p>
-          <h1 class="text-h1" style="margin:6px 0 18px;color:var(--kk-forest)">Sign in</h1>
 
-          <form id="auth-form" style="display:flex;flex-direction:column;gap:14px">
-            <div class="kk-field"><label class="kk-label" for="auth-email">Email</label><input id="auth-email" type="email" class="kk-input" required placeholder="you@example.com"></div>
-            <div class="kk-field"><label class="kk-label" for="auth-pass">Password</label><input id="auth-pass" type="password" class="kk-input" required placeholder="••••••••"></div>
+        <div class="kk-card kk-fade-in" style="max-width:480px;width:100%;margin:0 auto;padding:32px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+            <p class="text-eyebrow" style="margin:0">Buyer Account</p>
+            <span id="auth-env-badge" class="kk-badge kk-badge-neutral">Checking…</span>
+          </div>
+          <h1 class="text-h2" style="margin:0 0 18px;color:var(--kk-forest)">Welcome to <i>Tapy store</i></h1>
+
+          <div style="display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--kk-linen);padding-bottom:12px" role="tablist">
+            <button type="button" class="kk-btn kk-btn-sm kk-btn-primary" id="tab-signin" role="tab" aria-selected="true">Sign in</button>
+            <button type="button" class="kk-btn kk-btn-sm kk-btn-ghost" id="tab-signup" role="tab" aria-selected="false">Create account</button>
+          </div>
+
+          <div id="auth-alert" style="display:none;margin-bottom:14px;padding:12px;border-radius:8px;font-size:13px" role="alert"></div>
+
+          <!-- Sign In Form -->
+          <form id="buyer-signin-form" style="display:flex;flex-direction:column;gap:14px" novalidate>
             <div class="kk-field">
-              <span class="kk-label">Role</span>
-              <div style="display:flex;gap:18px;font-size:14px">
-                <label><input type="radio" name="arole" value="customer" checked> Customer</label>
-                <label><input type="radio" name="arole" value="artisan"> Artisan</label>
+              <label class="kk-label" for="si-email">Email address</label>
+              <input id="si-email" type="email" class="kk-input" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+            <div class="kk-field">
+              <label class="kk-label" for="si-pass">Password</label>
+              <div class="kk-pass-wrap">
+                <input id="si-pass" type="password" class="kk-input" autocomplete="current-password" placeholder="Enter your password" required>
+                <button type="button" class="kk-pass-toggle" data-toggle-pass="si-pass" aria-label="Show password">Show</button>
               </div>
             </div>
-            <button type="submit" class="kk-btn kk-btn-primary kk-btn-lg kk-btn-full">Continue</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" id="si-remember" checked>
+                <span>Remember me</span>
+              </label>
+              <button type="button" id="forgot-pass-btn" style="background:none;border:0;color:var(--kk-terracotta-deep);font-weight:600;text-decoration:underline;cursor:pointer;padding:0">Forgot password?</button>
+            </div>
+            <button type="submit" id="si-submit" class="kk-btn kk-btn-primary kk-btn-lg kk-btn-full">Sign in</button>
           </form>
 
-          <div class="kk-card" style="background:var(--kk-cream);margin-top:24px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span style="font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-forest)">Demo Quick Accounts</span>
-              <span class="kk-tag">Demo</span>
+          <!-- Create Account Form -->
+          <form id="buyer-signup-form" style="display:none;flex-direction:column;gap:14px" novalidate>
+            <div class="kk-field">
+              <label class="kk-label" for="su-name">Full name</label>
+              <input id="su-name" type="text" class="kk-input" autocomplete="name" placeholder="e.g. Rahul Kumar" required>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px">
-              <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-demo="customer">Demo Customer</button>
-              <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-demo="artisan-ok">Approved Artisan</button>
-              <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-demo="artisan-wait">Unapproved Artisan</button>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px">
+              <div class="kk-field">
+                <label class="kk-label" for="su-email">Email address</label>
+                <input id="su-email" type="email" class="kk-input" autocomplete="email" placeholder="you@example.com" required>
+              </div>
+              <div class="kk-field">
+                <label class="kk-label" for="su-phone">Mobile number</label>
+                <input id="su-phone" type="tel" inputmode="numeric" maxlength="14" class="kk-input" autocomplete="tel" placeholder="10-digit mobile" required>
+              </div>
             </div>
+            <div class="kk-field">
+              <label class="kk-label" for="su-pass">Password (min 8 characters)</label>
+              <div class="kk-pass-wrap">
+                <input id="su-pass" type="password" class="kk-input" autocomplete="new-password" placeholder="Create a strong password" required>
+                <button type="button" class="kk-pass-toggle" data-toggle-pass="su-pass" aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <div class="kk-field">
+              <label class="kk-label" for="su-pass2">Confirm password</label>
+              <div class="kk-pass-wrap">
+                <input id="su-pass2" type="password" class="kk-input" autocomplete="new-password" placeholder="Re-enter password" required>
+                <button type="button" class="kk-pass-toggle" data-toggle-pass="su-pass2" aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer">
+              <input type="checkbox" id="su-terms" style="margin-top:3px">
+              <span>I agree to Tapy Store’s buyer terms and privacy notice.</span>
+            </label>
+            <button type="submit" id="su-submit" class="kk-btn kk-btn-primary kk-btn-lg kk-btn-full">Create buyer account</button>
+          </form>
+
+          <!-- Forgot Password Form -->
+          <form id="buyer-forgot-form" style="display:none;flex-direction:column;gap:14px" novalidate>
+            <p style="margin:0;font-size:14px;color:var(--kk-mist)">Enter your registered email address and we will send a password recovery link.</p>
+            <div class="kk-field">
+              <label class="kk-label" for="fp-email">Email address</label>
+              <input id="fp-email" type="email" class="kk-input" placeholder="you@example.com" required>
+            </div>
+            <button type="submit" class="kk-btn kk-btn-primary kk-btn-full">Send recovery link</button>
+            <button type="button" id="fp-back" class="kk-btn kk-btn-ghost kk-btn-sm">Back to sign in</button>
+          </form>
+
+          <div id="google-wrap" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--kk-linen)">
+            <button type="button" id="google-signin-btn" class="kk-btn kk-btn-secondary kk-btn-full">Continue with Google</button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--kk-linen);font-size:13px">
+            <a href="shop.html" style="color:var(--kk-forest);font-weight:600;text-decoration:underline">Continue browsing →</a>
+            <a href="seller-login.html" style="color:var(--kk-terracotta-deep);font-weight:600;text-decoration:underline">Are you an artisan? Seller login →</a>
           </div>
         </div>
       </div>
@@ -63,36 +139,140 @@
   <style>
     @media (min-width: 1024px) {
       #auth-split { grid-template-columns: 5fr 7fr !important; }
-      #auth-arch { display: block !important; }
+      #auth-showcase { display: block !important; }
     }
   </style>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
       const { getState, saveState, getParam } = window.TapyApp;
+      const svc = window.TapyService;
+      const core = window.TapyCore;
       const next = getParam("next") || "account.html";
 
-      function signInUser(user) {
-        const st = getState();
-        st.user = user;
-        saveState();
-        if (user.role === "artisan") {
-          window.location.href = "artisan.html";
-        } else {
-          window.location.href = next;
-        }
+      document.getElementById("auth-env-badge").textContent = svc.isCloudConnected() ? "Supabase Auth" : "Local Dev Auth";
+      if (svc.getConfig().enableGoogleSignIn) {
+        document.getElementById("google-wrap").style.display = "block";
       }
 
-      document.getElementById("auth-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = document.getElementById("auth-email").value.trim();
-        const role = document.querySelector("input[name='arole']:checked").value;
-        signInUser({ email, name: email.split("@")[0], role, artisanApproved: role === "artisan" });
+      const alertBox = document.getElementById("auth-alert");
+      function showAlert(msg, isError) {
+        alertBox.style.display = "block";
+        alertBox.className = isError ? "kk-tone-red" : "kk-tone-green";
+        alertBox.textContent = msg;
+      }
+      function hideAlert() { alertBox.style.display = "none"; }
+
+      document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const inp = document.getElementById(btn.getAttribute("data-toggle-pass"));
+          if (!inp) return;
+          const isPw = inp.type === "password";
+          inp.type = isPw ? "text" : "password";
+          btn.textContent = isPw ? "Hide" : "Show";
+        });
       });
 
-      document.querySelector("[data-demo='customer']").addEventListener("click", () => signInUser({ email: "customer@tapystore.demo", name: "Ananya Rao (Demo)", role: "customer" }));
-      document.querySelector("[data-demo='artisan-ok']").addEventListener("click", () => signInUser({ email: "artisan@tapystore.demo", name: "Mohan Kumhar (Demo)", role: "artisan", artisanApproved: true }));
-      document.querySelector("[data-demo='artisan-wait']").addEventListener("click", () => signInUser({ email: "pending@tapystore.demo", name: "Kaveri Devi (Pending)", role: "artisan", artisanApproved: false }));
+      const siForm = document.getElementById("buyer-signin-form");
+      const suForm = document.getElementById("buyer-signup-form");
+      const fpForm = document.getElementById("buyer-forgot-form");
+      const tabSi = document.getElementById("tab-signin");
+      const tabSu = document.getElementById("tab-signup");
+
+      function switchMode(mode) {
+        hideAlert();
+        siForm.style.display = mode === "signin" ? "flex" : "none";
+        suForm.style.display = mode === "signup" ? "flex" : "none";
+        fpForm.style.display = mode === "forgot" ? "flex" : "none";
+        tabSi.className = "kk-btn kk-btn-sm " + (mode === "signin" ? "kk-btn-primary" : "kk-btn-ghost");
+        tabSu.className = "kk-btn kk-btn-sm " + (mode === "signup" ? "kk-btn-primary" : "kk-btn-ghost");
+      }
+
+      tabSi.addEventListener("click", () => switchMode("signin"));
+      tabSu.addEventListener("click", () => switchMode("signup"));
+      document.getElementById("forgot-pass-btn").addEventListener("click", () => switchMode("forgot"));
+      document.getElementById("fp-back").addEventListener("click", () => switchMode("signin"));
+
+      function syncLegacyUiUser(user) {
+        const st = getState();
+        st.user = { id: user.id, email: user.email, name: user.fullName, role: user.roles[0] || "buyer" };
+        saveState();
+      }
+
+      siForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideAlert();
+        const email = document.getElementById("si-email").value.trim();
+        const pass = document.getElementById("si-pass").value;
+        const remember = document.getElementById("si-remember").checked;
+        const btn = document.getElementById("si-submit");
+        btn.disabled = true;
+        btn.textContent = "Signing in…";
+        try {
+          const user = await svc.signIn({ email, password: pass, remember, expectedRole: "buyer" });
+          syncLegacyUiUser(user);
+          window.location.href = next;
+        } catch (err) {
+          showAlert(err.message || "Sign-in failed.", true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign in";
+        }
+      });
+
+      suForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideAlert();
+        const fullName = document.getElementById("su-name").value.trim();
+        const email = document.getElementById("su-email").value.trim();
+        const phone = core.normalizeIndianMobile(document.getElementById("su-phone").value);
+        const pass = document.getElementById("su-pass").value;
+        const pass2 = document.getElementById("su-pass2").value;
+        if (!fullName || fullName.length < 2) return showAlert("Please enter your full name.", true);
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showAlert("Please enter a valid email address.", true);
+        if (!phone) return showAlert("Please enter a valid 10-digit Indian mobile number.", true);
+        if (pass.length < 8) return showAlert("Password must be at least 8 characters.", true);
+        if (pass !== pass2) return showAlert("Passwords do not match.", true);
+        if (!document.getElementById("su-terms").checked) return showAlert("Please accept the buyer terms and privacy notice.", true);
+
+        const btn = document.getElementById("su-submit");
+        btn.disabled = true;
+        btn.textContent = "Creating account…";
+        try {
+          const res = await svc.signUpBuyer({ fullName, email, phone, password: pass });
+          if (res.needsEmailVerification) {
+            showAlert("Account created! Please verify your email inbox, then sign in.", false);
+            switchMode("signin");
+          } else if (res.user) {
+            syncLegacyUiUser(res.user);
+            window.location.href = next;
+          }
+        } catch (err) {
+          showAlert(err.message || "Could not create account.", true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Create buyer account";
+        }
+      });
+
+      fpForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideAlert();
+        try {
+          const res = await svc.sendPasswordReset(document.getElementById("fp-email").value.trim());
+          showAlert(res.message, false);
+        } catch (err) {
+          showAlert(err.message || "Unable to send reset email.", true);
+        }
+      });
+
+      const gBtn = document.getElementById("google-signin-btn");
+      if (gBtn) {
+        gBtn.addEventListener("click", async () => {
+          try { await svc.signInWithGoogle(next); }
+          catch (err) { showAlert(err.message || "Google sign-in unavailable.", true); }
+        });
+      }
     });
   </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Artisan Studio Portal | Tapy store</title>
+  <title>Seller Dashboard | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -15,351 +15,612 @@
   <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
 </head>
 <body class="collection page-artisan" data-shell="none">
-  <div class="kk-dash-topbar-mobile no-print">
-    <a href="index.html" class="kk-wordmark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
-    <div style="display:flex;align-items:center;gap:10px">
-      <span class="kk-tag">Artisan Demo</span>
-      <button type="button" id="art-signout-m" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-brick-text)">Sign out</button>
+  <div id="seller-mob-bar">
+    <div class="kk-dash-topbar-mobile" style="background:var(--kk-forest);color:var(--kk-ivory)">
+      <a href="index.html" class="kk-wordmark kk-wordmark-dark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
+      <button type="button" id="art-signout-m" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-gold-light)">Logout</button>
     </div>
+    <nav class="kk-dash-mobile-pills" id="art-nav-m" aria-label="Seller navigation"></nav>
   </div>
-  <nav class="kk-dash-mobile-pills no-print" id="art-nav-m" aria-label="Artisan navigation"></nav>
 
   <div class="kk-dash-shell">
-    <aside class="kk-dash-sidebar no-print">
+    <aside class="kk-dash-sidebar forest">
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-          <a href="index.html" class="kk-wordmark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
-          <span class="kk-tag">Demo</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <a href="index.html" class="kk-wordmark kk-wordmark-dark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
+          <span class="kk-tag" style="color:var(--kk-forest)">Seller</span>
         </div>
-        <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-mist);margin-bottom:10px">Artisan Studio</p>
-        <nav id="art-nav" style="display:flex;flex-direction:column;gap:4px" aria-label="Artisan workspace"></nav>
+        <div id="art-studio-badge" style="font-size:12px;color:var(--kk-gold-light);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.12)"></div>
+        <nav id="art-nav" style="display:flex;flex-direction:column;gap:2px" aria-label="Seller workspace"></nav>
       </div>
-      <div style="border-top:1px solid var(--kk-linen);padding-top:14px">
-        <p id="art-user-label" style="margin:0 0 8px;font-size:13px;font-weight:600;color:var(--kk-forest)"></p>
-        <p style="margin:0 0 10px;font-size:11px;color:var(--kk-mist)">Client-side demo session only</p>
-        <a href="index.html" class="kk-btn kk-btn-ghost kk-btn-sm" style="justify-content:flex-start;width:100%">← Storefront</a>
-        <button type="button" id="art-signout" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-brick-text);justify-content:flex-start;width:100%">Sign out</button>
+      <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;display:flex;flex-direction:column;gap:4px">
+        <a href="shop.html" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-gold-light);justify-content:flex-start;width:100%">← Marketplace</a>
+        <button type="button" id="art-signout" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8;justify-content:flex-start;width:100%">Logout</button>
       </div>
     </aside>
-
     <main class="kk-dash-main" id="art-main"></main>
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const { PRODUCTS, CRAFTS } = window.TapyData;
-      const { getState, saveState, formatPaise, showToast } = window.TapyApp;
-      const { draftArtisanDescription } = window.TapyAI;
-      let st = getState();
+    document.addEventListener("DOMContentLoaded", async function () {
+      const { CRAFTS } = window.TapyData;
+      const { showToast, getParam, getState, saveState } = window.TapyApp;
+      const svc = window.TapyService;
+      const core = window.TapyCore;
+      const esc = core.escHtml;
 
-      if (!st.user || st.user.role !== "artisan") {
-        window.location.href = "auth.html?next=artisan.html";
+      const user = await svc.getSessionUser();
+      if (!user) {
+        window.location.href = "seller-login.html";
         return;
       }
 
-      const approved = Boolean(st.user.artisanApproved);
-      let activeTab = approved ? "dashboard" : "onboarding";
-      let invSearch = "";
-      const tabs = approved
-        ? [
-            { id: "dashboard", label: "Dashboard" },
-            { id: "onboarding", label: "Onboarding" },
-            { id: "store", label: "Storefront Editor" },
-            { id: "wizard", label: "Add Piece + AI Draft" },
-            { id: "inventory", label: "Inventory" },
-            { id: "orders", label: "Orders & Pack Slip" },
-            { id: "analytics", label: "Analytics" }
-          ]
-        : [{ id: "onboarding", label: "Onboarding & Status" }];
-
-      document.getElementById("art-user-label").textContent = st.user.name + " (" + st.user.email + ")";
-      const doSignOut = () => {
+      const doSignOut = async () => {
+        await svc.signOut();
+        const st = getState();
         st.user = null;
         saveState();
-        window.location.href = "index.html";
+        window.location.href = "seller-login.html";
       };
       document.getElementById("art-signout").addEventListener("click", doSignOut);
       document.getElementById("art-signout-m").addEventListener("click", doSignOut);
 
-      let invRows = PRODUCTS.slice(0, 8).map((p) => ({
-        id: p.id,
-        name: p.name,
-        craft: p.craft,
-        pricePaise: p.pricePaise,
-        stock: p.stock,
-        image: p.images[0]
-      }));
+      let dashData = await svc.getSellerDashboardData();
+      let activeTab = getParam("tab") || "dashboard";
+      let invFilter = "ALL";
+      let dateRange = "30d";
+      let editingProductId = null;
+      let uploadedImgs = [];
 
-      function render() {
-        const navDesktop = document.getElementById("art-nav");
-        const navMobile = document.getElementById("art-nav-m");
-        const navHtml = tabs.map((t) => `
-          <button type="button" data-atab="${t.id}" class="kk-btn kk-btn-sm ${activeTab === t.id ? "kk-btn-forest" : "kk-btn-ghost"}" style="justify-content:flex-start">${t.label}</button>
+      const navItems = [
+        { id: "dashboard", label: "Dashboard" },
+        { id: "products", label: "My Products" },
+        { id: "add-product", label: "Add Product" },
+        { id: "inventory", label: "Available Inventory" },
+        { id: "sold", label: "Sold Products" },
+        { id: "unsold", label: "Unsold Products" },
+        { id: "orders", label: "Orders" },
+        { id: "earnings", label: "Earnings" },
+        { id: "transactions", label: "Transactions" },
+        { id: "analytics", label: "Analytics" },
+        { id: "profile", label: "Store Profile" },
+        { id: "notifications", label: "Notifications" },
+        { id: "settings", label: "Settings" },
+      ];
+
+      function computeInventoryStats() {
+        const products = dashData.products || [];
+        const variants = dashData.variants || [];
+        const invRows = dashData.inventory || [];
+        const invByVar = new Map(invRows.map((i) => [i.variant_id, i]));
+        const items = [];
+
+        for (const p of products) {
+          const pVars = variants.filter((v) => v.product_id === p.id);
+          const pImgs = (dashData.images || []).filter((im) => im.product_id === p.id);
+          const thumb = (pImgs.find((i) => i.is_primary) || pImgs[0] || {}).public_url || "assets/images/craft/pottery-vessel.jpg";
+
+          let orig = 0, avail = 0, res = 0, sold = 0;
+          for (const v of pVars) {
+            const inv = invByVar.get(v.id) || { original_stock: 0, available_stock: 0, reserved_stock: 0, sold_stock: 0, low_stock_threshold: 5 };
+            orig += inv.original_stock || 0;
+            avail += inv.available_stock || 0;
+            res += inv.reserved_stock || 0;
+            sold += inv.sold_stock || 0;
+          }
+          const pricePaise = pVars[0] ? (pVars[0].discount_price_paise || pVars[0].price_paise) : p.price_paise;
+          const grossSalesPaise = sold * pricePaise;
+          const cls = core.classifyInventoryRecord(
+            { original_stock: orig, available_stock: avail, reserved_stock: res, sold_stock: sold, low_stock_threshold: 5 },
+            p,
+            5
+          );
+          items.push({ product: p, variants: pVars, thumb, orig, avail, res, sold, pricePaise, grossSalesPaise, tags: cls.tags });
+        }
+        return items;
+      }
+
+      function renderPendingGate() {
+        const app = dashData.application;
+        const status = (app && app.status) || "PENDING_VERIFICATION";
+        const badgeTone = status === "REJECTED" || status === "SUSPENDED" ? "kk-tone-red" : "kk-tone-amber";
+        document.getElementById("art-studio-badge").textContent = (app && app.store_name) || user.fullName;
+        document.getElementById("art-nav").innerHTML = "";
+        document.getElementById("art-nav-m").innerHTML = "";
+        document.getElementById("art-main").innerHTML = `
+          <div class="kk-card kk-fade-in" style="max-width:680px;padding:32px">
+            <span class="kk-status-pill ${badgeTone}">${esc(status.replace(/_/g, " "))}</span>
+            <h1 class="text-h2" style="margin:14px 0 10px;color:var(--kk-forest)">
+              ${status === "REJECTED" ? "Seller Application Needs Changes" : status === "SUSPENDED" ? "Studio Account Suspended" : "Studio Application Under Review"}
+            </h1>
+            <p style="font-size:15px;color:var(--kk-mist);margin:0 0 16px">
+              ${status === "REJECTED"
+                ? `Reason: <strong>${esc(app.rejection_reason || "Please update your studio details and resubmit.")}</strong>`
+                : status === "SUSPENDED"
+                ? `Reason: <strong>${esc(app.rejection_reason || "Contact Tapy Store administrator.")}</strong>`
+                : "Your studio application is awaiting administrator verification. You cannot publish products until approved."}
+            </p>
+            ${app ? `
+              <div style="padding:14px;border-radius:10px;background:var(--kk-ivory);border:1px solid var(--kk-linen);font-size:14px;margin-bottom:18px">
+                <div><strong>Studio:</strong> ${esc(app.store_name)}</div>
+                <div><strong>Craft:</strong> ${esc(app.craft_type)} · ${esc(app.city)}, ${esc(app.state)}</div>
+              </div>
+            ` : ""}
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+              ${status === "REJECTED" || !app ? `<a href="sell-register.html" class="kk-btn kk-btn-primary">Edit &amp; Resubmit Application</a>` : ""}
+              <a href="index.html" class="kk-btn kk-btn-secondary">Return to Marketplace</a>
+            </div>
+          </div>
+        `;
+      }
+
+      async function render() {
+        if (!dashData.approved) {
+          renderPendingGate();
+          return;
+        }
+
+        const sp = dashData.sellerProfile;
+        document.getElementById("art-studio-badge").innerHTML = `<strong>${esc(sp.store_name)}</strong><br><span style="opacity:0.8">${esc(sp.town)}, ${esc(sp.state)}</span>`;
+        document.getElementById("art-nav").innerHTML = navItems.map((t) => `
+          <button type="button" data-arttab="${t.id}" class="kk-dash-nav-btn ${activeTab === t.id ? "active" : ""}">${t.label}</button>
         `).join("");
-        navDesktop.innerHTML = navHtml;
-        navMobile.innerHTML = navHtml;
-        document.querySelectorAll("[data-atab]").forEach((b) => b.addEventListener("click", () => {
-          activeTab = b.getAttribute("data-atab");
+        document.getElementById("art-nav-m").innerHTML = navItems.map((t) => `
+          <button type="button" data-arttab="${t.id}" class="kk-btn kk-btn-sm ${activeTab === t.id ? "kk-btn-primary" : "kk-btn-ghost"}">${t.label}</button>
+        `).join("");
+        document.querySelectorAll("[data-arttab]").forEach((b) => b.addEventListener("click", () => {
+          activeTab = b.getAttribute("data-arttab");
+          if (activeTab === "add-product") { editingProductId = null; uploadedImgs = []; }
+          if (activeTab === "sold") invFilter = "PARTIALLY_SOLD";
+          if (activeTab === "unsold") invFilter = "NEVER_SOLD";
+          if (activeTab === "inventory") invFilter = "ALL";
           render();
         }));
 
         const main = document.getElementById("art-main");
-        if (activeTab === "onboarding") {
-          main.innerHTML = `
-            <div style="max-width:680px;display:flex;flex-direction:column;gap:20px">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-                <div>
-                  <p class="text-eyebrow">Studio Verification</p>
-                  <h1 class="text-h1" style="color:var(--kk-forest)">Studio Onboarding</h1>
-                </div>
-                <span class="kk-badge ${approved ? "kk-badge-sage" : "kk-badge-ochre"}">${approved ? "Approved studio" : "Pending coordinator approval"}</span>
-              </div>
-              ${!approved ? `<div class="kk-card" style="background:#F6EBD8;color:var(--kk-ochre-text)">Unapproved studios see only this onboarding checklist and status view until a coordinator approves the studio in Admin Console.</div>` : ""}
-              <div class="kk-card">
-                <p style="margin:0 0 12px;font-weight:600">Checklist (Demo)</p>
-                <ul style="margin:0;padding-left:20px;line-height:2.1">
-                  <li>Studio profile &amp; craft crest configured — <span class="kk-badge kk-badge-sage">Done</span></li>
-                  <li>First three handmade pieces prepared — <span class="kk-badge kk-badge-sage">Done</span></li>
-                  <li>Dispatch pincode verified — <span class="kk-badge kk-badge-sage">Done</span></li>
-                  <li>Payout settlement mode (Demo labelled, no real bank details) — <span class="kk-badge kk-badge-ochre">Demo Only</span></li>
-                </ul>
-              </div>
-            </div>
-          `;
-          return;
-        }
+        const invItems = computeInventoryStats();
+        const orders = dashData.sellerOrders || [];
+        const earnings = dashData.earnings || [];
+        const settlements = dashData.settlements || [];
+
+        const totalGross = earnings.reduce((s, e) => s + (e.gross_sales_paise || 0), 0);
+        const totalCommission = earnings.reduce((s, e) => s + (e.commission_paise || 0), 0);
+        const totalNet = earnings.reduce((s, e) => s + (e.net_earnings_paise || 0), 0);
+        const totalPaidOut = settlements.reduce((s, x) => s + (x.amount_paise || 0), 0);
+        const outstandingBalance = Math.max(0, totalNet - totalPaidOut);
 
         if (activeTab === "dashboard") {
-          const totalUnits = invRows.reduce((s, r) => s + r.stock, 0);
-          const lowStockCount = invRows.filter((r) => r.stock <= 6).length;
-          const totalOrders = st.orders.length;
-          const chartSeries = [
-            { label: "W1", val: 42 },
-            { label: "W2", val: 68 },
-            { label: "W3", val: 54 },
-            { label: "W4", val: 92 }
-          ];
+          const publishedCount = invItems.filter((i) => i.product.publication_status === "PUBLISHED").length;
+          const pendingReviewCount = invItems.filter((i) => i.product.publication_status === "PENDING_REVIEW").length;
+          const rejectedCount = invItems.filter((i) => i.product.publication_status === "REJECTED").length;
+          const unitsAvail = invItems.reduce((s, i) => s + i.avail, 0);
+          const unitsSold = invItems.reduce((s, i) => s + i.sold, 0);
+          const neverSoldCount = invItems.filter((i) => i.sold === 0).length;
+          const partialSoldCount = invItems.filter((i) => i.sold > 0 && i.avail > 0).length;
+          const soldOutCount = invItems.filter((i) => i.avail === 0 && i.sold > 0).length;
+          const awaitingFulfilment = orders.filter((o) => ["CONFIRMED", "PROCESSING", "PACKED"].includes(o.fulfilment_status)).length;
+          const completedOrders = orders.filter((o) => o.fulfilment_status === "DELIVERED").length;
+
           main.innerHTML = `
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px">
-              <div><p class="text-eyebrow">Kumhar River Kiln</p><h1 class="text-h1" style="color:var(--kk-forest)">Studio Dashboard</h1></div>
-              <div style="display:flex;gap:8px;align-items:center">
-                <span class="kk-tag">Demo</span>
-                <button type="button" id="dash-add-shortcut" class="kk-btn kk-btn-primary kk-btn-sm">+ Add piece</button>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px">
+              <div>
+                <h1 class="text-h1" style="margin:0;color:var(--kk-forest)">Seller Dashboard</h1>
+                <p style="margin:4px 0 0;font-size:14px;color:var(--kk-mist)">Live studio metrics from verified database records.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <select id="sd-range" class="kk-select" style="width:auto;min-height:40px" aria-label="Filter timeframe">
+                  <option value="today" ${dateRange === "today" ? "selected" : ""}>Today</option>
+                  <option value="7d" ${dateRange === "7d" ? "selected" : ""}>Last 7 days</option>
+                  <option value="30d" ${dateRange === "30d" ? "selected" : ""}>Last 30 days</option>
+                  <option value="month" ${dateRange === "month" ? "selected" : ""}>This month</option>
+                  <option value="year" ${dateRange === "year" ? "selected" : ""}>This year</option>
+                </select>
+                <button type="button" id="sd-new-prod" class="kk-btn kk-btn-primary kk-btn-sm">+ Add Product</button>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin-bottom:24px">
-              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Recorded Orders</span><div class="font-display" style="font-size:36px;color:var(--kk-forest)">${totalOrders}</div><span class="kk-badge kk-badge-sage">Active queue</span></div>
-              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">30-Day Demo Revenue</span><div class="font-display text-price" style="font-size:36px;color:var(--kk-forest)">${formatPaise(390000)}</div><span class="kk-badge kk-badge-loom">Test mode</span></div>
-              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Active Stock Units</span><div class="font-display" style="font-size:36px;color:var(--kk-forest)">${totalUnits}</div><span class="kk-badge kk-badge-neutral">${invRows.length} listings</span></div>
-              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Low-Stock Alerts</span><div class="font-display" style="font-size:36px;color:var(--kk-terracotta-deep)">${lowStockCount}</div><span class="kk-badge ${lowStockCount ? "kk-badge-ochre" : "kk-badge-sage"}">${lowStockCount ? "Restock soon" : "All healthy"}</span></div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:14px;margin-bottom:24px">
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Uploaded Products</span><div class="font-display" style="font-size:34px;color:var(--kk-forest)">${invItems.length}</div><span class="kk-status-pill kk-tone-green">${publishedCount} published</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Awaiting / Rejected</span><div class="font-display" style="font-size:34px;color:var(--kk-forest)">${pendingReviewCount} / ${rejectedCount}</div><span class="kk-status-pill kk-tone-amber">${pendingReviewCount} pending review</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Units Available / Sold</span><div class="font-display" style="font-size:34px;color:var(--kk-forest)">${unitsAvail} / ${unitsSold}</div><span class="kk-status-pill kk-tone-blue">${neverSoldCount} never sold · ${soldOutCount} sold out</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Confirmed Orders</span><div class="font-display" style="font-size:34px;color:var(--kk-forest)">${orders.length}</div><span class="kk-status-pill kk-tone-purple">${awaitingFulfilment} awaiting fulfilment · ${completedOrders} delivered</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Gross Confirmed Sales</span><div class="font-display text-price" style="font-size:32px;color:var(--kk-forest)">${core.formatINR(totalGross)}</div><span class="kk-status-pill kk-tone-green">Net: ${core.formatINR(totalNet)}</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Settlement Balance</span><div class="font-display text-price" style="font-size:32px;color:var(--kk-forest)">${core.formatINR(outstandingBalance)}</div><span class="kk-status-pill kk-tone-teal">Paid: ${core.formatINR(totalPaidOut)}</span></div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px;margin-bottom:24px">
-              <div class="kk-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-                  <h2 class="font-display" style="margin:0;font-size:24px;color:var(--kk-forest)">Weekly Studio Inquiries (Demo)</h2>
-                  <span class="kk-tag">Sample</span>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px">
+              <section class="kk-card">
+                <h2 class="font-display" style="margin:0 0 12px;font-size:24px;color:var(--kk-forest)">Inventory Distribution</h2>
+                <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+                  <div style="display:flex;justify-content:space-between"><span>Never sold</span><strong>${neverSoldCount}</strong></div>
+                  <div style="display:flex;justify-content:space-between"><span>Partially sold</span><strong>${partialSoldCount}</strong></div>
+                  <div style="display:flex;justify-content:space-between"><span>Sold out</span><strong>${soldOutCount}</strong></div>
+                  <div style="display:flex;justify-content:space-between"><span>Reserved in pending orders</span><strong>${invItems.reduce((s, i) => s + i.res, 0)} unit(s)</strong></div>
                 </div>
-                <svg viewBox="0 0 320 130" style="width:100%;height:auto" role="img" aria-label="Sample weekly studio inquiries bar chart">
-                  ${chartSeries.map((b, idx) => {
-                    const x = 24 + idx * 74;
-                    const h = Math.round((b.val / 100) * 84);
-                    const y = 96 - h;
-                    return `<rect x="${x}" y="${y}" width="44" height="${h}" rx="6" fill="${idx === 3 ? "#9A4A2B" : "#253D35"}"/>
-                            <text x="${x + 22}" y="116" text-anchor="middle" fill="#6B6A64" font-size="11">${b.label}</text>
-                            <text x="${x + 22}" y="${y - 6}" text-anchor="middle" fill="#242321" font-size="11" font-weight="600">${b.val}</text>`;
-                  }).join("")}
-                </svg>
-              </div>
-
-              <div class="kk-card" style="background:rgba(220,237,232,0.45);border-color:rgba(47,124,116,0.35);display:flex;flex-direction:column;justify-content:space-between">
-                <div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                    <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:var(--kk-forest)">This month in your shop</strong>
-                    <span class="kk-tag kk-tag-ai">Deterministic summary</span>
+              </section>
+              <section class="kk-card">
+                <h2 class="font-display" style="margin:0 0 12px;font-size:24px;color:var(--kk-forest)">Best-Selling Products</h2>
+                ${unitsSold === 0 ? `<p style="margin:0;color:var(--kk-mist);font-size:14px">No confirmed sales yet. Approved customer orders appear here automatically.</p>` : `
+                  <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+                    ${invItems.filter((i) => i.sold > 0).sort((a, b) => b.sold - a.sold).slice(0, 5).map((i) => `
+                      <div style="display:flex;justify-content:space-between"><span>${esc(i.product.name)}</span><strong>${i.sold} sold (${core.formatINR(i.grossSalesPaise)})</strong></div>
+                    `).join("")}
                   </div>
-                  <p style="margin:0;font-size:15px;line-height:1.65">Based strictly on your studio records: ${totalOrders} demo order(s) recorded, with <strong>Bhujodi Slip-Painted Water Jug</strong> leading studio interest and ${lowStockCount} listing(s) at or below 6 units.</p>
-                </div>
-                <div style="margin-top:16px">
-                  <button type="button" id="dash-orders-shortcut" class="kk-btn kk-btn-forest btn-sm kk-btn-sm">Inspect orders &amp; pack slip →</button>
-                </div>
-              </div>
+                `}
+              </section>
             </div>
           `;
-          document.getElementById("dash-add-shortcut").addEventListener("click", () => { activeTab = "wizard"; render(); });
-          document.getElementById("dash-orders-shortcut").addEventListener("click", () => { activeTab = "orders"; render(); });
-        } else if (activeTab === "store") {
-          main.innerHTML = `
-            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Storefront Editor</h1>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px">
-              <div class="kk-card" style="display:flex;flex-direction:column;gap:14px">
-                <div class="kk-field"><label class="kk-label">Studio name</label><input id="st-ed-name" class="kk-input" value="Kumhar River Kiln — Demo Studio"></div>
-                <div class="kk-field"><label class="kk-label">Studio quote</label><input id="st-ed-quote" class="kk-input" value="Good clay remembers the river long after the kiln has cooled."></div>
-                <div class="kk-field"><label class="kk-label">Banner palette</label><select id="st-ed-pal" class="kk-select"><option value="var(--kk-terracotta-deep)">Terracotta Deep</option><option value="var(--kk-forest)">Deep Forest</option><option value="var(--kk-loom)">Loom Teal</option><option value="var(--kk-charcoal)">Charcoal</option></select></div>
-              </div>
-              <div id="st-preview" style="border-radius:14px;padding:32px;background:var(--kk-terracotta-deep);color:var(--kk-ivory)">
-                <p style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:0.14em">Bhujodi, Gujarat</p>
-                <h2 id="st-prev-h" class="font-display" style="margin:8px 0;font-size:34px">Kumhar River Kiln — Demo Studio</h2>
-                <p id="st-prev-q" class="font-display" style="margin:0;font-style:italic;font-size:20px">“Good clay remembers the river long after the kiln has cooled.”</p>
-              </div>
-            </div>
-          `;
-          document.getElementById("st-ed-name").addEventListener("input", (e) => { document.getElementById("st-prev-h").textContent = e.target.value; });
-          document.getElementById("st-ed-quote").addEventListener("input", (e) => { document.getElementById("st-prev-q").textContent = "“" + e.target.value + "”"; });
-          document.getElementById("st-ed-pal").addEventListener("change", (e) => { document.getElementById("st-preview").style.background = e.target.value; });
-        } else if (activeTab === "wizard") {
-          main.innerHTML = `
-            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Add Handmade Piece</h1>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:start">
-              <form id="wz-form" class="kk-card" style="display:flex;flex-direction:column;gap:14px" novalidate>
-                <div class="kk-field"><label class="kk-label" for="wz-name">Piece title *</label><input id="wz-name" class="kk-input" placeholder="e.g. Bhujodi Terracotta Water Jug" required></div>
-                <div class="kk-field"><label class="kk-label" for="wz-craft">Craft</label><select id="wz-craft" class="kk-select">${CRAFTS.map((c) => `<option>${c.name}</option>`).join("")}</select></div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-                  <div class="kk-field"><label class="kk-label" for="wz-price">Price (₹ INR)</label><input id="wz-price" type="number" class="kk-input" value="1450" min="100"></div>
-                  <div class="kk-field"><label class="kk-label" for="wz-stock">Initial stock</label><input id="wz-stock" type="number" class="kk-input" value="8" min="1"></div>
-                </div>
-                <div class="kk-field"><label class="kk-label" for="wz-kw">Three keywords</label><input id="wz-kw" class="kk-input" value="wheel-thrown, porous, summer cooling"></div>
-                <div class="kk-field"><label class="kk-label" for="wz-mat">Materials</label><input id="wz-mat" class="kk-input" value="Alluvial river clay, mineral slip"></div>
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <span class="kk-label">Description</span>
-                  <button type="button" id="wz-ai-btn" class="kk-chip kk-chip-ai">Draft description</button>
-                </div>
-                <div id="wz-ai-badge" style="display:none"><span class="kk-tag kk-tag-ai">Deterministic AI draft — review before publishing</span></div>
-                <textarea id="wz-desc" class="kk-textarea" placeholder="Editable product description..."></textarea>
-                <p id="wz-err" class="kk-error" style="margin:0"></p>
-                <button type="submit" class="kk-btn kk-btn-primary">Submit for moderation (Demo)</button>
-              </form>
-
-              <div class="kk-card" style="background:var(--kk-cream)">
-                <p class="text-eyebrow" style="margin-bottom:10px">Live Card Preview</p>
-                <div style="background:var(--kk-surface);border:1px solid var(--kk-linen);padding:16px;border-radius:12px">
-                  <img src="assets/images/craft/pottery-vessel.jpg" alt="Preview" style="width:100%;aspect-ratio:4/5;object-fit:cover;margin-bottom:12px">
-                  <p id="wz-prev-meta" style="margin:0;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--kk-mist)">${st.user.name} · ${CRAFTS[0].name}</p>
-                  <h3 id="wz-prev-title" class="font-display" style="margin:4px 0;font-size:24px;color:var(--kk-forest)">Your New Handmade Piece</h3>
-                  <p id="wz-prev-price" class="text-price" style="margin:0;font-size:18px">₹1,450</p>
-                </div>
-              </div>
-            </div>
-          `;
-          const syncPrev = () => {
-            document.getElementById("wz-prev-title").textContent = document.getElementById("wz-name").value.trim() || "Your New Handmade Piece";
-            document.getElementById("wz-prev-meta").textContent = st.user.name + " · " + document.getElementById("wz-craft").value;
-            document.getElementById("wz-prev-price").textContent = formatPaise((Number(document.getElementById("wz-price").value) || 0) * 100);
-          };
-          ["wz-name", "wz-craft", "wz-price"].forEach((id) => document.getElementById(id).addEventListener("input", syncPrev));
-          document.getElementById("wz-ai-btn").addEventListener("click", () => {
-            document.getElementById("wz-desc").value = draftArtisanDescription({
-              productName: document.getElementById("wz-name").value,
-              keywords: document.getElementById("wz-kw").value.split(","),
-              materials: document.getElementById("wz-mat").value,
-              technique: "traditional studio craftsmanship",
-              storyNotes: "Shaped by hand in small batches."
-            });
-            document.getElementById("wz-ai-badge").style.display = "block";
-          });
-          document.getElementById("wz-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const title = document.getElementById("wz-name").value.trim();
-            const err = document.getElementById("wz-err");
-            if (!title) { err.textContent = "Please enter a piece title before submitting."; return; }
-            err.textContent = "";
-            invRows.unshift({
-              id: "new-" + Date.now(),
-              name: title,
-              craft: document.getElementById("wz-craft").value,
-              pricePaise: (Number(document.getElementById("wz-price").value) || 1000) * 100,
-              stock: Math.max(1, Number(document.getElementById("wz-stock").value) || 1),
-              image: "assets/images/craft/pottery-vessel.jpg"
-            });
-            showToast("Listing queued for admin moderation (Demo)");
-            activeTab = "inventory";
-            render();
-          });
-        } else if (activeTab === "inventory") {
-          const filtered = invRows.filter((r) => !invSearch || (r.name + " " + r.craft).toLowerCase().includes(invSearch.toLowerCase()));
+          document.getElementById("sd-range").addEventListener("change", (e) => { dateRange = e.target.value; render(); });
+          document.getElementById("sd-new-prod").addEventListener("click", () => { activeTab = "add-product"; editingProductId = null; uploadedImgs = []; render(); });
+        } else if (activeTab === "products") {
           main.innerHTML = `
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
-              <h1 class="text-h1" style="color:var(--kk-forest)">Inventory</h1>
-              <input type="search" id="inv-search" class="kk-input" style="max-width:280px" placeholder="Filter pieces..." value="${invSearch}">
+              <h1 class="text-h1" style="margin:0;color:var(--kk-forest)">My Products</h1>
+              <button type="button" id="mp-add" class="kk-btn kk-btn-primary">+ Add Product</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              ${invItems.length ? invItems.map((it) => {
+                const st = it.product.publication_status;
+                const tone = st === "PUBLISHED" ? "kk-tone-green" : st === "PENDING_REVIEW" ? "kk-tone-amber" : st === "REJECTED" ? "kk-tone-red" : "kk-tone-grey";
+                return `
+                  <article class="kk-card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+                    <img src="${esc(it.thumb)}" alt="${esc(it.product.name)}" style="width:72px;height:86px;object-fit:cover;background:var(--kk-cream)">
+                    <div style="flex:1;min-width:200px">
+                      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                        <strong class="font-display" style="font-size:22px;color:var(--kk-forest)">${esc(it.product.name)}</strong>
+                        <span class="kk-status-pill ${tone}">${esc(st.replace(/_/g, " "))}</span>
+                      </div>
+                      <p style="margin:4px 0;font-size:13px;color:var(--kk-mist)">SKU: ${esc(it.product.sku || it.product.id)} · ${esc(it.product.craft)} · ${core.formatINR(it.pricePaise)}</p>
+                      <p style="margin:0;font-size:13px">Available: <strong>${it.avail}</strong> · Reserved: <strong>${it.res}</strong> · Sold: <strong>${it.sold}</strong></p>
+                      ${it.product.rejection_reason ? `<p style="margin:6px 0 0;font-size:12px;color:#991B1B">Rejection reason: ${esc(it.product.rejection_reason)}</p>` : ""}
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-edit-prod="${esc(it.product.id)}">Edit</button>
+                      <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-arch-prod="${esc(it.product.id)}">Archive</button>
+                    </div>
+                  </article>
+                `;
+              }).join("") : `<div class="kk-card" style="text-align:center;padding:36px"><p style="color:var(--kk-mist)">No products uploaded yet.</p></div>`}
+            </div>
+          `;
+          document.getElementById("mp-add").addEventListener("click", () => { activeTab = "add-product"; editingProductId = null; uploadedImgs = []; render(); });
+          main.querySelectorAll("[data-edit-prod]").forEach((b) => b.addEventListener("click", () => {
+            editingProductId = b.getAttribute("data-edit-prod");
+            uploadedImgs = (dashData.images || []).filter((im) => im.product_id === editingProductId).map((im) => im.public_url);
+            activeTab = "add-product";
+            render();
+          }));
+          main.querySelectorAll("[data-arch-prod]").forEach((b) => b.addEventListener("click", async () => {
+            const pid = b.getAttribute("data-arch-prod");
+            const prod = dashData.products.find((p) => p.id === pid);
+            if (!prod) return;
+            await svc.saveSellerProduct({ ...prod, priceRupees: prod.price_paise / 100, publication_status: "ARCHIVED" }, null);
+            dashData = await svc.getSellerDashboardData();
+            showToast("Product archived");
+            render();
+          }));
+        } else if (activeTab === "add-product") {
+          const editing = editingProductId ? dashData.products.find((p) => p.id === editingProductId) : null;
+          const editVars = editing ? dashData.variants.filter((v) => v.product_id === editing.id) : [];
+          const editInv = editing && editVars[0] ? (dashData.inventory.find((i) => i.variant_id === editVars[0].id) || { available_stock: 10 }) : { available_stock: 10 };
+
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">${editing ? "Edit Product" : "Add New Product"}</h1>
+            <form id="prod-upload-form" class="kk-card" style="max-width:860px;display:flex;flex-direction:column;gap:16px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="pu-name">Product name *</label><input id="pu-name" class="kk-input" value="${esc((editing && editing.name) || "")}" required></div>
+                <div class="kk-field"><label class="kk-label" for="pu-sku">Product SKU</label><input id="pu-sku" class="kk-input" value="${esc((editing && editing.sku) || "")}" placeholder="Auto-generated if blank"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="pu-cat">Category *</label><select id="pu-cat" class="kk-select">${CRAFTS.map((c) => `<option value="${esc(c.slug)}|${esc(c.name)}" ${editing && editing.craft_slug === c.slug ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
+                <div class="kk-field"><label class="kk-label" for="pu-sub">Subcategory</label><input id="pu-sub" class="kk-input" value="${esc((editing && editing.subcategory) || "")}" placeholder="e.g. Men’s Kurta"></div>
+              </div>
+              <div class="kk-field"><label class="kk-label" for="pu-desc">Product description *</label><textarea id="pu-desc" class="kk-textarea" rows="3" required>${esc((editing && editing.description) || "")}</textarea></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="pu-price">Selling price (₹) *</label><input id="pu-price" type="number" min="1" step="1" class="kk-input" value="${editing ? Math.round(editing.price_paise / 100) : ""}" required></div>
+                <div class="kk-field"><label class="kk-label" for="pu-disc">Discount price (₹)</label><input id="pu-disc" type="number" min="1" step="1" class="kk-input" value="${editing && editing.discount_price_paise ? Math.round(editing.discount_price_paise / 100) : ""}"></div>
+                <div class="kk-field"><label class="kk-label" for="pu-qty">Available quantity *</label><input id="pu-qty" type="number" min="0" step="1" class="kk-input" value="${editInv.available_stock}" required></div>
+                <div class="kk-field"><label class="kk-label" for="pu-wt">Weight (grams)</label><input id="pu-wt" type="number" min="0" class="kk-input" value="${editing ? (editing.weight_grams || 300) : 300}"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="pu-mat">Materials (comma separated)</label><input id="pu-mat" class="kk-input" value="${esc(editing ? (editing.materials || []).join(", ") : "")}" placeholder="e.g. Handspun cotton, Natural indigo"></div>
+                <div class="kk-field"><label class="kk-label" for="pu-dim">Dimensions</label><input id="pu-dim" class="kk-input" value="${esc((editing && editing.dimensions) || "")}" placeholder="e.g. Sizes S–XL or 26 cm Ø"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="pu-sizes">Available sizes (comma sep)</label><input id="pu-sizes" class="kk-input" value="${esc(editVars.map((v) => v.size).filter(Boolean).join(", "))}" placeholder="e.g. M, L, XL"></div>
+                <div class="kk-field"><label class="kk-label" for="pu-cols">Available colours (comma sep)</label><input id="pu-cols" class="kk-input" value="${esc(editVars.map((v) => v.colour).filter(Boolean).join(", "))}" placeholder="e.g. Indigo Blue, Ivory"></div>
+                <div class="kk-field"><label class="kk-label" for="pu-orig">Craft origin</label><input id="pu-orig" class="kk-input" value="${esc((editing && editing.craft_origin) || `${sp.town}, ${sp.state}`)}"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="pu-care">Care instructions</label><input id="pu-care" class="kk-input" value="${esc((editing && editing.care_note) || "")}"></div>
+                <div class="kk-field"><label class="kk-label" for="pu-tags">Tags (comma sep)</label><input id="pu-tags" class="kk-input" value="${esc(editing ? (editing.tags || []).join(", ") : "")}"></div>
+              </div>
+
+              <div>
+                <span class="kk-label">Product Photographs (Drag &amp; Drop or Choose Files · JPG/PNG/WebP max 5 MB)</span>
+                <div id="pu-dropzone" class="kk-dropzone">
+                  <input id="pu-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple style="display:none">
+                  <p style="margin:0;font-size:14px;color:var(--kk-forest)">Drop images here or <strong>click to browse</strong></p>
+                  <p id="pu-upload-prog" style="margin:6px 0 0;font-size:12px;color:var(--kk-mist)"></p>
+                </div>
+                <div id="pu-previews" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"></div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid var(--kk-linen)">
+                <button type="button" id="pu-draft" class="kk-btn kk-btn-secondary">Save as Draft</button>
+                <button type="button" id="pu-preview-btn" class="kk-btn kk-btn-ghost">Preview Product</button>
+                <button type="submit" id="pu-submit" class="kk-btn kk-btn-primary">${editing ? "Update & Submit for Approval" : "Submit for Approval"}</button>
+              </div>
+            </form>
+          `;
+
+          const renderPreviews = () => {
+            document.getElementById("pu-previews").innerHTML = uploadedImgs.map((u, idx) => `
+              <div style="position:relative;width:88px;border:2px solid ${idx === 0 ? "var(--kk-terracotta-deep)" : "var(--kk-linen)"};padding:4px;background:#fff">
+                <img src="${esc(u)}" alt="Preview ${idx + 1}" style="width:100%;height:90px;object-fit:cover">
+                <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px">
+                  <button type="button" data-prim="${idx}" style="background:none;border:0;cursor:pointer;color:var(--kk-forest)">${idx === 0 ? "Primary" : "Set 1st"}</button>
+                  <button type="button" data-delimg="${idx}" style="background:none;border:0;cursor:pointer;color:#991B1B">×</button>
+                </div>
+              </div>
+            `).join("");
+            document.querySelectorAll("[data-prim]").forEach((b) => b.addEventListener("click", () => {
+              const idx = Number(b.getAttribute("data-prim"));
+              const [picked] = uploadedImgs.splice(idx, 1);
+              uploadedImgs.unshift(picked);
+              renderPreviews();
+            }));
+            document.querySelectorAll("[data-delimg]").forEach((b) => b.addEventListener("click", () => {
+              uploadedImgs.splice(Number(b.getAttribute("data-delimg")), 1);
+              renderPreviews();
+            }));
+          };
+          renderPreviews();
+
+          const handleFiles = async (files) => {
+            const prog = document.getElementById("pu-upload-prog");
+            for (const f of Array.from(files)) {
+              prog.textContent = `Uploading ${f.name}…`;
+              try {
+                const url = await svc.uploadMediaFile(f, "products");
+                uploadedImgs.push(url);
+                renderPreviews();
+                prog.textContent = "Uploaded successfully.";
+              } catch (err) {
+                prog.textContent = err.message || "Upload failed.";
+              }
+            }
+          };
+          const dz = document.getElementById("pu-dropzone");
+          const fileInp = document.getElementById("pu-files");
+          dz.addEventListener("click", () => fileInp.click());
+          dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+          dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+          dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("dragover"); handleFiles(e.dataTransfer.files); });
+          fileInp.addEventListener("change", (e) => handleFiles(e.target.files));
+
+          const collectAndSave = async (pubStatus) => {
+            const [craftSlug, craftName] = document.getElementById("pu-cat").value.split("|");
+            const priceRupees = Number(document.getElementById("pu-price").value);
+            const discVal = document.getElementById("pu-disc").value;
+            const qty = Math.max(0, Math.floor(Number(document.getElementById("pu-qty").value) || 0));
+            const sizes = document.getElementById("pu-sizes").value.split(",").map((s) => s.trim()).filter(Boolean);
+            const colours = document.getElementById("pu-cols").value.split(",").map((s) => s.trim()).filter(Boolean);
+            const materials = document.getElementById("pu-mat").value.split(",").map((s) => s.trim()).filter(Boolean);
+
+            const variants = [];
+            if (sizes.length || colours.length) {
+              const sList = sizes.length ? sizes : [""];
+              const cList = colours.length ? colours : [""];
+              for (const sz of sList) {
+                for (const cl of cList) {
+                  const lbl = [sz, cl].filter(Boolean).join(" · ");
+                  variants.push({
+                    label: lbl,
+                    size: sz || null,
+                    colour: cl || null,
+                    material: materials.join(", "),
+                    pricePaise: Math.round(priceRupees * 100),
+                    discountPaise: discVal ? Math.round(Number(discVal) * 100) : null,
+                    stock: qty,
+                  });
+                }
+              }
+            } else {
+              variants.push({
+                id: editVars[0] && editVars[0].id,
+                label: "Standard Edition",
+                material: materials.join(", "),
+                pricePaise: Math.round(priceRupees * 100),
+                discountPaise: discVal ? Math.round(Number(discVal) * 100) : null,
+                stock: qty,
+              });
+            }
+
+            await svc.saveSellerProduct({
+              id: editing ? editing.id : undefined,
+              name: document.getElementById("pu-name").value.trim(),
+              sku: document.getElementById("pu-sku").value.trim(),
+              craft_slug: craftSlug,
+              craft: craftName,
+              subcategory: document.getElementById("pu-sub").value.trim(),
+              description: document.getElementById("pu-desc").value.trim(),
+              priceRupees,
+              discountRupees: discVal ? Number(discVal) : null,
+              stock: qty,
+              weightGrams: Number(document.getElementById("pu-wt").value) || 0,
+              materials,
+              dimensions: document.getElementById("pu-dim").value.trim(),
+              craftOrigin: document.getElementById("pu-orig").value.trim(),
+              careNote: document.getElementById("pu-care").value.trim(),
+              tags: document.getElementById("pu-tags").value.split(",").map((s) => s.trim()).filter(Boolean),
+              variants,
+              publication_status: pubStatus,
+            }, uploadedImgs.length ? uploadedImgs : ["assets/images/craft/pottery-vessel.jpg"]);
+
+            dashData = await svc.getSellerDashboardData();
+            showToast(pubStatus === "DRAFT" ? "Saved as draft" : "Submitted for administrator approval");
+            activeTab = "products";
+            render();
+          };
+
+          document.getElementById("pu-draft").addEventListener("click", () => collectAndSave("DRAFT").catch((e) => showToast(e.message)));
+          document.getElementById("pu-preview-btn").addEventListener("click", () => {
+            showToast(`Preview: ${document.getElementById("pu-name").value || "Untitled"} — ₹${document.getElementById("pu-price").value || 0}`);
+          });
+          document.getElementById("prod-upload-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            collectAndSave("PENDING_REVIEW").catch((err) => showToast(err.message));
+          });
+        } else if (["inventory", "sold", "unsold"].includes(activeTab)) {
+          const filters = [
+            { id: "ALL", label: "All Products" },
+            { id: "NEVER_SOLD", label: "Never Sold" },
+            { id: "PARTIALLY_SOLD", label: "Partially Sold" },
+            { id: "SOLD_OUT", label: "Sold Out" },
+            { id: "LOW_STOCK", label: "Low Stock" },
+            { id: "PENDING_APPROVAL", label: "Pending Approval" },
+            { id: "RESERVED_STOCK", label: "Reserved Stock" },
+          ];
+          const filtered = invItems.filter((i) => invFilter === "ALL" || i.tags.includes(invFilter));
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:14px;color:var(--kk-forest)">Sold &amp; Unsold Inventory</h1>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
+              ${filters.map((f) => `<button type="button" data-invf="${f.id}" class="kk-btn kk-btn-sm ${invFilter === f.id ? "kk-btn-primary" : "kk-btn-secondary"}">${f.label}</button>`).join("")}
             </div>
             <div class="kk-table-wrap">
               <table class="kk-table">
-                <thead><tr><th>Piece</th><th>Craft</th><th>Price</th><th>Status</th><th>Stock</th></tr></thead>
+                <thead>
+                  <tr><th>Product</th><th>Status</th><th>Original</th><th>Sold</th><th>Reserved</th><th>Available</th><th>Price</th><th>Gross Confirmed Sales</th></tr>
+                </thead>
                 <tbody>
-                  ${filtered.length ? filtered.map((r) => {
-                    const realIdx = invRows.indexOf(r);
-                    return `
-                      <tr>
-                        <td><div style="display:flex;align-items:center;gap:10px"><img src="${r.image}" alt="" style="width:40px;height:48px;object-fit:cover"><strong>${r.name}</strong></div></td>
-                        <td>${r.craft}</td>
-                        <td class="text-price">${formatPaise(r.pricePaise)}</td>
-                        <td><span class="kk-badge ${r.stock <= 6 ? "kk-badge-ochre" : "kk-badge-sage"}">${r.stock <= 6 ? "Low stock" : "Healthy"}</span></td>
-                        <td><input type="number" min="0" data-inv="${realIdx}" value="${r.stock}" class="kk-input" style="width:86px;min-height:38px" aria-label="Stock for ${r.name}"></td>
-                      </tr>
-                    `;
-                  }).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--kk-mist);padding:28px">No inventory items match "${invSearch}".</td></tr>`}
+                  ${filtered.length ? filtered.map((i) => `
+                    <tr>
+                      <td><strong>${esc(i.product.name)}</strong><div style="font-size:12px;color:var(--kk-mist)">${i.variants.length} variant(s)</div></td>
+                      <td><span class="kk-status-pill ${i.product.publication_status === "PUBLISHED" ? "kk-tone-green" : "kk-tone-amber"}">${esc(i.product.publication_status)}</span></td>
+                      <td>${i.orig}</td>
+                      <td><strong>${i.sold}</strong></td>
+                      <td>${i.res}</td>
+                      <td><strong>${i.avail}</strong></td>
+                      <td>${core.formatINR(i.pricePaise)}</td>
+                      <td><strong>${core.formatINR(i.grossSalesPaise)}</strong></td>
+                    </tr>
+                  `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--kk-mist);padding:24px">No products match this inventory filter.</td></tr>`}
                 </tbody>
               </table>
             </div>
           `;
-          document.getElementById("inv-search").addEventListener("input", (e) => { invSearch = e.target.value; render(); });
-          main.querySelectorAll("[data-inv]").forEach((inp) => inp.addEventListener("change", () => {
-            invRows[Number(inp.getAttribute("data-inv"))].stock = Math.max(0, Number(inp.value) || 0);
-            render();
-          }));
+          main.querySelectorAll("[data-invf]").forEach((b) => b.addEventListener("click", () => { invFilter = b.getAttribute("data-invf"); render(); }));
         } else if (activeTab === "orders") {
-          const ord = st.orders[0];
           main.innerHTML = `
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px" class="no-print">
-              <h1 class="text-h1" style="color:var(--kk-forest)">Orders &amp; Pack Slip</h1>
-              <button type="button" onclick="window.print()" class="kk-btn kk-btn-primary">Print pack slip</button>
+              <div><h1 class="text-h1" style="margin:0;color:var(--kk-forest)">Confirmed Studio Orders</h1><p style="margin:4px 0 0;font-size:13px;color:var(--kk-mist)">Only orders approved by the marketplace administrator appear here.</p></div>
+              <button type="button" onclick="window.print()" class="kk-btn kk-btn-secondary kk-btn-sm">Print Pack Slip</button>
             </div>
-            <div style="display:flex;flex-direction:column;gap:18px">
-              ${st.orders.map((o, oIdx) => `
-                <div class="kk-card" style="max-width:720px">
-                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--kk-linen);padding-bottom:12px;margin-bottom:12px">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              ${orders.length ? orders.map((so) => `
+                <article class="kk-card">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--kk-linen);padding-bottom:12px;margin-bottom:12px">
                     <div>
-                      <p class="text-eyebrow">Tapy store · Workshop Pack Slip</p>
-                      <h2 class="font-display" style="margin:4px 0 0;font-size:28px;color:var(--kk-forest)">${o.orderNumber}</h2>
+                      <strong class="font-display" style="font-size:24px;color:var(--kk-forest)">${esc(so.seller_order_number)}</strong>
+                      <div style="font-size:12px;color:var(--kk-mist)">Ship to: ${esc((so.orders && so.orders.customer_name) || "Customer")} · ${esc((so.orders && so.orders.shipping_address_json && so.orders.shipping_address_json.city) || "")}</div>
                     </div>
-                    <select class="kk-select no-print" data-ostatus="${oIdx}" style="width:180px;min-height:38px" aria-label="Order status for ${o.orderNumber}">
-                      ${["PLACED", "CONFIRMED", "PACKED", "SHIPPED", "DELIVERED"].map((s) => `<option ${o.groups[0]?.status === s ? "selected" : ""}>${s}</option>`).join("")}
-                    </select>
+                    <div style="display:flex;gap:8px;align-items:center">
+                      <span class="kk-status-pill kk-tone-blue">${esc(so.fulfilment_status.replace(/_/g, " "))}</span>
+                      <select class="kk-select no-print" data-fulfil="${esc(so.id)}" style="width:auto;min-height:38px" aria-label="Update fulfilment status">
+                        ${["CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED"].map((s) => `<option value="${s}" ${so.fulfilment_status === s ? "selected" : ""}>${s.replace(/_/g, " ")}</option>`).join("")}
+                      </select>
+                    </div>
                   </div>
-                  <p style="font-size:14px;margin:0 0 8px"><strong>Ship to:</strong> ${o.address.fullName} · ${o.address.line1}, ${o.address.city} ${o.address.pincode}</p>
-                  ${o.groups.map((g) => g.items.map((it) => `<p style="font-size:14px;margin:4px 0"><strong>Item:</strong> ${it.quantity} × ${it.name} (${it.variantLabel}) — ${formatPaise(it.pricePaise * it.quantity)}</p>`).join("")).join("")}
-                </div>
-              `).join("")}
+                  ${(so.order_items || []).map((it) => `<div style="font-size:14px;margin-bottom:4px">• ${esc(it.product_name)} (${esc(it.variant_label)}) × ${it.quantity} — ${core.formatINR(it.subtotal_paise)}</div>`).join("")}
+                </article>
+              `).join("") : `<div class="kk-card" style="text-align:center;padding:36px"><p style="margin:0;color:var(--kk-mist)">No confirmed orders yet.</p></div>`}
             </div>
           `;
-          main.querySelectorAll("[data-ostatus]").forEach((sel) => sel.addEventListener("change", () => {
-            const idx = Number(sel.getAttribute("data-ostatus"));
-            if (st.orders[idx] && st.orders[idx].groups[0]) {
-              st.orders[idx].groups[0].status = sel.value;
-              saveState();
-              showToast("Updated shipment status to " + sel.value);
-            }
+          main.querySelectorAll("[data-fulfil]").forEach((sel) => sel.addEventListener("change", async () => {
+            try {
+              await svc.updateSellerFulfilment(sel.getAttribute("data-fulfil"), sel.value);
+              dashData = await svc.getSellerDashboardData();
+              showToast("Fulfilment updated to " + sel.value);
+              render();
+            } catch (err) { showToast(err.message); }
           }));
-        } else if (activeTab === "analytics") {
-          const cities = [{ city: "Bengaluru", buyers: 12 }, { city: "Pune", buyers: 8 }, { city: "Mysuru", buyers: 3 }];
+        } else if (activeTab === "earnings" || activeTab === "transactions") {
+          const txs = dashData.transactions || [];
           main.innerHTML = `
-            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Studio Analytics</h1>
-            <div class="kk-card" style="max-width:560px">
-              <h2 class="font-display" style="margin:0 0 8px;font-size:26px;color:var(--kk-forest)">Buyer Cities (Aggregated)</h2>
-              <p style="font-size:13px;color:var(--kk-mist);margin-bottom:16px">For buyer privacy, cities with fewer than 5 buyers are hidden.</p>
-              ${cities.filter((c) => c.buyers >= 5).map((c) => `
-                <div style="margin-bottom:14px">
-                  <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><span>${c.city}</span><strong>${c.buyers} buyers</strong></div>
-                  <div style="height:8px;border-radius:999px;background:var(--kk-cream);overflow:hidden"><div style="height:100%;width:${Math.min(100, c.buyers * 6)}%;background:var(--kk-forest)"></div></div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
+              <h1 class="text-h1" style="margin:0;color:var(--kk-forest)">${activeTab === "earnings" ? "Seller Earnings & Settlements" : "Transaction Ledger"}</h1>
+              <button type="button" id="se-csv" class="kk-btn kk-btn-secondary kk-btn-sm">Download CSV Report</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-bottom:22px">
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">GROSS CONFIRMED SALES</span><div class="font-display text-price" style="font-size:30px">${core.formatINR(totalGross)}</div></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">PLATFORM COMMISSION</span><div class="font-display text-price" style="font-size:30px">${core.formatINR(totalCommission)}</div></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">NET SELLER EARNINGS</span><div class="font-display text-price" style="font-size:30px">${core.formatINR(totalNet)}</div></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">ALREADY PAID TO SELLER</span><div class="font-display text-price" style="font-size:30px">${core.formatINR(totalPaidOut)}</div></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">OUTSTANDING BALANCE</span><div class="font-display text-price" style="font-size:30px">${core.formatINR(outstandingBalance)}</div></div>
+            </div>
+            <div class="kk-table-wrap">
+              <table class="kk-table">
+                <thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Description</th><th>Amount</th></tr></thead>
+                <tbody>
+                  ${txs.length ? txs.map((t) => `<tr><td>${core.formatISTDateTime(t.created_at)}</td><td>${esc(t.type)}</td><td>${esc(t.reference_id || "—")}</td><td>${esc(t.description)}</td><td><strong>${core.formatINR(t.amount_paise)}</strong></td></tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--kk-mist);padding:24px">No financial transactions yet.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          `;
+          document.getElementById("se-csv").addEventListener("click", () => {
+            const csv = "Date,Type,Reference,Description,AmountINR\n" + txs.map((t) => `"${t.created_at}","${t.type}","${t.reference_id || ""}","${(t.description || "").replace(/"/g, '""')}",${(t.amount_paise / 100).toFixed(2)}`).join("\n");
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+            a.download = "tapy-seller-earnings.csv";
+            a.click();
+          });
+        } else if (activeTab === "analytics") {
+          const maxSold = Math.max(1, ...invItems.map((i) => i.sold));
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Studio Analytics</h1>
+            <div class="kk-card">
+              <h2 class="font-display" style="margin:0 0 14px;font-size:24px">Product Performance (Confirmed Units Sold)</h2>
+              ${invItems.some((i) => i.sold > 0) ? invItems.filter((i) => i.sold > 0).map((i) => `
+                <div style="margin-bottom:12px">
+                  <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><span>${esc(i.product.name)}</span><strong>${i.sold} sold · ${core.formatINR(i.grossSalesPaise)}</strong></div>
+                  <div style="height:8px;border-radius:999px;background:var(--kk-cream)"><div style="height:100%;border-radius:999px;width:${Math.round((i.sold / maxSold) * 100)}%;background:var(--kk-forest)"></div></div>
                 </div>
-              `).join("")}
+              `).join("") : `<p style="margin:0;color:var(--kk-mist)">Analytics populate automatically once orders are confirmed by the administrator.</p>`}
+            </div>
+          `;
+        } else if (activeTab === "profile" || activeTab === "settings") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Store Profile &amp; Policies</h1>
+            <div class="kk-card" style="max-width:620px;font-size:15px">
+              <p><strong>Store Name:</strong> ${esc(sp.store_name)}</p>
+              <p><strong>Artisan:</strong> ${esc(sp.artisan_name)}</p>
+              <p><strong>Craft &amp; Origin:</strong> ${esc(sp.craft)} · ${esc(sp.town)}, ${esc(sp.state)}</p>
+              <p><strong>Dispatch Time:</strong> ${esc(sp.dispatch_time)}</p>
+              <p><strong>Return Policy:</strong> ${esc(sp.return_policy)}</p>
+            </div>
+          `;
+        } else if (activeTab === "notifications") {
+          const notes = await svc.getNotifications("seller");
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Studio Notifications</h1>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              ${notes.length ? notes.map((n) => `<div class="kk-card"><strong>${esc(n.title)}</strong><p style="margin:4px 0 0;font-size:14px;color:var(--kk-mist)">${esc(n.body)}</p></div>`).join("") : `<div class="kk-card"><p style="margin:0;color:var(--kk-mist)">No studio notifications yet.</p></div>`}
             </div>
           `;
         }
       }
-      render();
+
+      await render();
+      svc.subscribeRealtime(async () => {
+        dashData = await svc.getSellerDashboardData();
+        render();
+      });
     });
   </script>
 </body>

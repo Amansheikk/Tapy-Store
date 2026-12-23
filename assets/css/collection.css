@@ -204,3 +204,76 @@ html:has(#mobile-filter-drawer[open]){overflow:hidden}
  .collection .kk-product-card .kk-card-actions-top{gap:6px}
 }
 
+/* ==========================================================================
+   Marketplace Status Badges, Auth Panels, Timeline & Responsive Utilities
+   ========================================================================== */
+.kk-status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  line-height: 1.25; letter-spacing: 0.01em; border: 1px solid transparent;
+}
+.kk-tone-amber { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+.kk-tone-blue { background: #DBEAFE; color: #1E40AF; border-color: #93C5FD; }
+.kk-tone-purple { background: #EDE9FE; color: #5B21B6; border-color: #C4B5FD; }
+.kk-tone-indigo { background: #E0E7FF; color: #3730A3; border-color: #A5B4FC; }
+.kk-tone-green { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+.kk-tone-red { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+.kk-tone-grey { background: #F3F4F6; color: #374151; border-color: #D1D5DB; }
+.kk-tone-teal { background: #CCFBF1; color: #115E59; border-color: #5EEAD4; }
+
+.kk-input-invalid {
+  border-color: #991B1B !important;
+  box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.14) !important;
+}
+
+.kk-btn-whatsapp {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(135deg, #128C7E 0%, #075E54 100%);
+  color: #ffffff !important; border: 2px solid #25D366; border-radius: 999px;
+  font-weight: 600; box-shadow: 0 8px 20px rgba(7, 94, 84, 0.22);
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.kk-btn-whatsapp:hover:not(:disabled) {
+  background: linear-gradient(135deg, #075E54 0%, #054a42 100%);
+  transform: translateY(-1px); box-shadow: 0 12px 24px rgba(7, 94, 84, 0.28);
+}
+.kk-btn-whatsapp:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.kk-pass-wrap { position: relative; display: flex; align-items: center; }
+.kk-pass-wrap .kk-input { padding-right: 68px; width: 100%; }
+.kk-pass-toggle {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: none; border: 0; font-size: 12px; font-weight: 600;
+  color: var(--kk-forest); cursor: pointer; padding: 6px 8px;
+}
+
+.kk-dash-nav-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--kk-ivory); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: background 160ms ease;
+}
+.kk-dash-nav-btn:hover { background: rgba(255, 255, 255, 0.09); }
+.kk-dash-nav-btn.active { background: var(--kk-terracotta-deep); color: #fff; font-weight: 600; }
+
+.kk-dropzone {
+  border: 2px dashed var(--kk-linen); border-radius: 12px; padding: 24px;
+  text-align: center; background: var(--kk-ivory); cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.kk-dropzone.dragover { border-color: var(--kk-terracotta-deep); background: rgba(168, 82, 32, 0.06); }
+
+.kk-timeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.kk-timeline-step {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border-radius: 999px; font-size: 12px; border: 1px solid var(--kk-linen); background: var(--kk-ivory);
+}
+.kk-timeline-step.done { background: #DCFCE7; border-color: #86EFAC; color: #166534; font-weight: 600; }
+.kk-timeline-step.current { background: #DBEAFE; border-color: #93C5FD; color: #1E40AF; font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kk-fade-in { animation: kkFadeUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes kkFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+}
+
+

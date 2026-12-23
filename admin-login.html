@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator Sign In | Tapy store</title>
+  <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/js/vendor/lenis.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
+</head>
+<body class="collection page-admin" data-shell="none">
+  <main id="main-content" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(125deg,#0D182B 0%,#142441 55%,#243B63 100%)">
+    <div class="kk-card kk-fade-in" style="max-width:460px;width:100%;padding:34px;box-shadow:var(--shadow-xl)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <a href="index.html" class="kk-wordmark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
+        <span class="kk-badge kk-badge-loom">Protected Admin</span>
+      </div>
+      <h1 class="font-display" style="margin:0 0 6px;font-size:34px;color:var(--kk-forest)">Administrator Console</h1>
+      <p style="margin:0 0 18px;font-size:13px;color:var(--kk-mist)">Server-verified administrator sign-in. Buyer and seller accounts cannot access marketplace governance.</p>
+
+      <div id="adml-alert" style="display:none;margin-bottom:14px;padding:12px;border-radius:8px;font-size:13px" role="alert"></div>
+
+      <form id="admin-signin-form" style="display:flex;flex-direction:column;gap:14px" novalidate>
+        <div class="kk-field">
+          <label class="kk-label" for="adml-email">Administrator email</label>
+          <input id="adml-email" type="email" class="kk-input" autocomplete="email" placeholder="admin@yourdomain.com" required>
+        </div>
+        <div class="kk-field">
+          <label class="kk-label" for="adml-pass">Password</label>
+          <div class="kk-pass-wrap">
+            <input id="adml-pass" type="password" class="kk-input" autocomplete="current-password" placeholder="Enter administrator password" required>
+            <button type="button" class="kk-pass-toggle" data-toggle-pass="adml-pass" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="adml-submit" class="kk-btn kk-btn-forest kk-btn-lg kk-btn-full">Sign in to Admin Console</button>
+      </form>
+
+      <!-- Shown ONLY in Local Dev Sandbox when zero admins exist yet -->
+      <div id="local-bootstrap-box" style="display:none;margin-top:20px;padding:16px;border-radius:10px;background:var(--kk-cream);border:1px solid var(--kk-linen)">
+        <p style="margin:0 0 8px;font-size:13px;font-weight:600;color:var(--kk-forest)">First-Time Local Dev Setup</p>
+        <p style="margin:0 0 10px;font-size:12px;color:var(--kk-mist)">No administrator exists in this local browser sandbox yet. Create your initial admin account (min 10 chars):</p>
+        <form id="bootstrap-local-form" style="display:flex;flex-direction:column;gap:10px">
+          <input id="bs-name" class="kk-input" placeholder="Administrator full name" required>
+          <input id="bs-email" type="email" class="kk-input" placeholder="Administrator email" required>
+          <input id="bs-pass" type="password" class="kk-input" placeholder="Strong password (min 10 chars)" required>
+          <button type="submit" class="kk-btn kk-btn-primary kk-btn-sm">Initialize Local Admin</button>
+        </form>
+      </div>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--kk-linen);display:flex;justify-content:space-between;font-size:12px;color:var(--kk-mist)">
+        <a href="index.html" style="text-decoration:underline">← Public Storefront</a>
+        <span>See <code>ADMIN_SETUP.md</code> for cloud setup</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      const svc = window.TapyService;
+      const alertBox = document.getElementById("adml-alert");
+      function showAlert(msg, isError) {
+        alertBox.style.display = "block";
+        alertBox.className = isError ? "kk-tone-red" : "kk-tone-green";
+        alertBox.textContent = msg;
+      }
+
+      document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const inp = document.getElementById(btn.getAttribute("data-toggle-pass"));
+          if (!inp) return;
+          const isPw = inp.type === "password";
+          inp.type = isPw ? "text" : "password";
+          btn.textContent = isPw ? "Hide" : "Show";
+        });
+      });
+
+      const hasAdmin = await svc.hasAnyAdmin();
+      if (!hasAdmin && !svc.isCloudConnected()) {
+        document.getElementById("local-bootstrap-box").style.display = "block";
+      }
+
+      document.getElementById("admin-signin-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alertBox.style.display = "none";
+        const email = document.getElementById("adml-email").value.trim();
+        const password = document.getElementById("adml-pass").value;
+        const btn = document.getElementById("adml-submit");
+        btn.disabled = true;
+        btn.textContent = "Verifying administrator role…";
+        try {
+          await svc.signIn({ email, password, expectedRole: "admin" });
+          window.location.href = "admin.html";
+        } catch (err) {
+          showAlert(err.message || "Administrator authentication failed.", true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign in to Admin Console";
+        }
+      });
+
+      const bsForm = document.getElementById("bootstrap-local-form");
+      if (bsForm) {
+        bsForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            await svc.bootstrapLocalAdmin({
+              fullName: document.getElementById("bs-name").value.trim(),
+              email: document.getElementById("bs-email").value.trim(),
+              password: document.getElementById("bs-pass").value,
+            });
+            window.location.href = "admin.html";
+          } catch (err) {
+            showAlert(err.message || "Bootstrap failed.", true);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

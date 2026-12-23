@@ -17,6 +17,9 @@
   <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
 </head>
 <body class="collection page-shop" data-shell="public">
   <main id="main-content">
@@ -67,7 +70,10 @@
     <button type="button" class="kk-btn kk-btn-forest" id="see-results"></button>
   </dialog>
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
+      if (window.TapyService && window.TapyService.syncPublicCatalog) {
+        await window.TapyService.syncPublicCatalog().catch(() => {});
+      }
       const { CRAFTS, REGIONS, PRODUCTS } = window.TapyData;
       const { getParam, renderProductCardHTML, wireProductCardEvents, getRecentlyViewed } = window.TapyApp;
       const badgeEl = document.getElementById("shop-total-badge");

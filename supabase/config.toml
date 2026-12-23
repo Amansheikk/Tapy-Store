@@ -1,0 +1,18 @@
+project_id = "tapy-store"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[functions.bootstrap-admin]
+verify_jwt = false
+
+[functions.expire-reservations]
+verify_jwt = false

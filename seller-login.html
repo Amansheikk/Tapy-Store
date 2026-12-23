@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller &amp; Artisan Sign In | Tapy store</title>
+  <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/js/vendor/lenis.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/collection.css">
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/ai.js"></script>
+  <script defer src="assets/js/media.js"></script>
+  <script defer src="assets/js/vendor/gsap.min.js"></script>
+  <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/vendor/Flip.min.js"></script>
+  <script defer src="assets/js/vendor/lenis.min.js"></script>
+  <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
+</head>
+<body class="collection page-auth" data-shell="public">
+  <main id="main-content" style="padding:40px 0 84px">
+    <div class="kk-container">
+      <div id="seller-auth-split" style="display:grid;grid-template-columns:1fr;gap:44px;align-items:center">
+        <div id="seller-showcase" style="display:none">
+          <div style="max-width:480px;margin:0 auto">
+            <div class="kk-arch kk-arch-3-4" style="border:1px solid var(--kk-linen);box-shadow:var(--shadow-md);overflow:hidden">
+              <img src="assets/images/craft/pottery-hands.jpg" alt="Artisan hands shaping clay on a traditional wheel" style="width:100%;height:100%;object-fit:cover">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
+              <img src="assets/images/craft/workshop-tools.jpg" alt="Woodworking tools in studio" style="aspect-ratio:4/3;width:100%;object-fit:cover;border:1px solid var(--kk-linen)">
+              <img src="assets/images/craft/filigree-jewellery.jpg" alt="Handcrafted silver filigree" style="aspect-ratio:4/3;width:100%;object-fit:cover;border:1px solid var(--kk-linen)">
+              <img src="assets/images/craft/dhokra-lamp.jpg" alt="Lost-wax dhokra metalwork" style="aspect-ratio:4/3;width:100%;object-fit:cover;border:1px solid var(--kk-linen)">
+            </div>
+          </div>
+        </div>
+
+        <div class="kk-card kk-fade-in" style="max-width:480px;width:100%;margin:0 auto;padding:32px;border-top:4px solid var(--kk-forest)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+            <p class="text-eyebrow" style="margin:0;color:var(--kk-terracotta-deep)">Artisan &amp; Studio Portal</p>
+            <span class="kk-badge kk-badge-loom">Verified Studios</span>
+          </div>
+          <h1 class="text-h2" style="margin:0 0 8px;color:var(--kk-forest)">Your craft.<br><i>Your marketplace.</i></h1>
+          <p style="margin:0 0 20px;font-size:14px;color:var(--kk-mist)">Sign in with your approved studio account to manage listings, inventory, fulfilment, and earnings.</p>
+
+          <div id="sl-alert" style="display:none;margin-bottom:14px;padding:12px;border-radius:8px;font-size:13px" role="alert"></div>
+
+          <form id="seller-signin-form" style="display:flex;flex-direction:column;gap:14px" novalidate>
+            <div class="kk-field">
+              <label class="kk-label" for="sl-email">Seller email</label>
+              <input id="sl-email" type="email" class="kk-input" autocomplete="email" placeholder="studio@example.com" required>
+            </div>
+            <div class="kk-field">
+              <label class="kk-label" for="sl-pass">Password</label>
+              <div class="kk-pass-wrap">
+                <input id="sl-pass" type="password" class="kk-input" autocomplete="current-password" placeholder="Enter your password" required>
+                <button type="button" class="kk-pass-toggle" data-toggle-pass="sl-pass" aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;font-size:13px">
+              <button type="button" id="sl-forgot-btn" style="background:none;border:0;color:var(--kk-terracotta-deep);font-weight:600;text-decoration:underline;cursor:pointer;padding:0">Forgot password?</button>
+            </div>
+            <button type="submit" id="sl-submit" class="kk-btn kk-btn-forest kk-btn-lg kk-btn-full">Sign in to Seller Dashboard</button>
+          </form>
+
+          <form id="seller-forgot-form" style="display:none;flex-direction:column;gap:14px" novalidate>
+            <p style="margin:0;font-size:14px;color:var(--kk-mist)">Enter your seller account email to receive a password recovery link.</p>
+            <div class="kk-field">
+              <label class="kk-label" for="sl-fp-email">Seller email</label>
+              <input id="sl-fp-email" type="email" class="kk-input" required>
+            </div>
+            <button type="submit" class="kk-btn kk-btn-forest kk-btn-full">Send recovery link</button>
+            <button type="button" id="sl-fp-back" class="kk-btn kk-btn-ghost kk-btn-sm">Back to seller sign in</button>
+          </form>
+
+          <div style="margin-top:20px;padding:16px;border-radius:10px;background:var(--kk-cream);border:1px solid var(--kk-linen)">
+            <p style="margin:0 0 8px;font-size:13px;color:var(--kk-charcoal)"><strong>New artisan or craft studio?</strong> Buyer accounts cannot list products without studio verification.</p>
+            <a href="sell-register.html" class="kk-btn kk-btn-secondary kk-btn-sm kk-btn-full">Register as a Seller →</a>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--kk-linen);font-size:13px">
+            <a href="auth.html" style="color:var(--kk-forest);font-weight:600;text-decoration:underline">← Return to Buyer Login</a>
+            <a href="index.html" style="color:var(--kk-mist);text-decoration:underline">Return to Marketplace</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <style>
+    @media (min-width: 1024px) {
+      #seller-auth-split { grid-template-columns: 5fr 7fr !important; }
+      #seller-showcase { display: block !important; }
+    }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const { getState, saveState } = window.TapyApp;
+      const svc = window.TapyService;
+      const alertBox = document.getElementById("sl-alert");
+
+      function showAlert(msg, isError) {
+        alertBox.style.display = "block";
+        alertBox.className = isError ? "kk-tone-red" : "kk-tone-green";
+        alertBox.textContent = msg;
+      }
+
+      document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const inp = document.getElementById(btn.getAttribute("data-toggle-pass"));
+          if (!inp) return;
+          const isPw = inp.type === "password";
+          inp.type = isPw ? "text" : "password";
+          btn.textContent = isPw ? "Hide" : "Show";
+        });
+      });
+
+      const siForm = document.getElementById("seller-signin-form");
+      const fpForm = document.getElementById("seller-forgot-form");
+      document.getElementById("sl-forgot-btn").addEventListener("click", () => { siForm.style.display = "none"; fpForm.style.display = "flex"; });
+      document.getElementById("sl-fp-back").addEventListener("click", () => { fpForm.style.display = "none"; siForm.style.display = "flex"; });
+
+      siForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alertBox.style.display = "none";
+        const email = document.getElementById("sl-email").value.trim();
+        const password = document.getElementById("sl-pass").value;
+        const btn = document.getElementById("sl-submit");
+        btn.disabled = true;
+        btn.textContent = "Verifying studio credentials…";
+        try {
+          const user = await svc.signIn({ email, password, expectedRole: "seller" });
+          const st = getState();
+          st.user = { id: user.id, email: user.email, name: user.fullName, role: "artisan", artisanApproved: user.roles.includes("seller") };
+          saveState();
+          window.location.href = "artisan.html";
+        } catch (err) {
+          showAlert(err.message || "Unable to verify seller permissions.", true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign in to Seller Dashboard";
+        }
+      });
+
+      fpForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await svc.sendPasswordReset(document.getElementById("sl-fp-email").value.trim());
+          showAlert(res.message, false);
+        } catch (err) {
+          showAlert(err.message || "Failed to send recovery email.", true);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

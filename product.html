@@ -17,6 +17,9 @@
   <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
 </head>
 <body class="collection page-product" data-shell="public">
   <main id="main-content" style="padding:40px 0 110px">
@@ -31,7 +34,10 @@
   </style>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
+      if (window.TapyService && window.TapyService.syncPublicCatalog) {
+        await window.TapyService.syncPublicCatalog().catch(() => {});
+      }
       const { PRODUCTS, ARTISANS, CRAFT_HOTSPOTS } = window.TapyData;
       const { getParam, formatPaise, addToCart, toggleWishlist, isWishlisted, renderProductCardHTML, wireProductCardEvents, recordRecentlyViewed, getRecentlyViewed, toggleCompare, getCompareIds, pic } = window.TapyApp;
 
@@ -122,6 +128,15 @@
                 ${product.variants.map((v, i) => `
                   <button type="button" class="kk-chip ${i === 0 ? "active" : ""}" data-variant="${v.id}">${v.label}</button>
                 `).join("")}
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:14px">
+              <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--kk-mist)">Quantity</span>
+              <div style="display:inline-flex;align-items:center;border:1px solid var(--kk-linen);border-radius:999px;background:var(--kk-ivory)">
+                <button type="button" id="pd-qty-dec" aria-label="Decrease quantity" style="width:36px;height:36px;border:0;background:none;cursor:pointer;font-size:16px">−</button>
+                <span id="pd-qty-val" style="min-width:28px;text-align:center;font-weight:600">1</span>
+                <button type="button" id="pd-qty-inc" aria-label="Increase quantity" style="width:36px;height:36px;border:0;background:none;cursor:pointer;font-size:16px">+</button>
               </div>
             </div>
 
@@ -336,6 +351,16 @@
         });
       });
 
+      let selectedQty = 1;
+      const qtyValEl = document.getElementById("pd-qty-val");
+      function setQty(next) {
+        const max = Math.max(1, Number(selectedVariant.stock) || 1);
+        selectedQty = Math.min(max, Math.max(1, next));
+        qtyValEl.textContent = String(selectedQty);
+      }
+      document.getElementById("pd-qty-dec").addEventListener("click", () => setQty(selectedQty - 1));
+      document.getElementById("pd-qty-inc").addEventListener("click", () => setQty(selectedQty + 1));
+
       root.querySelectorAll("[data-variant]").forEach((btn) => {
         btn.addEventListener("click", () => {
           root.querySelectorAll("[data-variant]").forEach((b) => b.classList.remove("active"));
@@ -345,13 +370,14 @@
           document.getElementById("pd-mob-price").textContent = formatPaise(selectedVariant.pricePaise);
           document.getElementById("pd-mob-label").textContent = selectedVariant.label;
           document.getElementById("pd-stock").textContent = selectedVariant.stock + " available in studio";
+          setQty(selectedQty);
         });
       });
 
-      document.getElementById("pd-add").addEventListener("click", () => addToCart(product.id, selectedVariant.id, 1));
-      document.getElementById("pd-mob-add").addEventListener("click", () => addToCart(product.id, selectedVariant.id, 1));
+      document.getElementById("pd-add").addEventListener("click", () => addToCart(product.id, selectedVariant.id, selectedQty));
+      document.getElementById("pd-mob-add").addEventListener("click", () => addToCart(product.id, selectedVariant.id, selectedQty));
       document.getElementById("pd-buy").addEventListener("click", () => {
-        addToCart(product.id, selectedVariant.id, 1);
+        addToCart(product.id, selectedVariant.id, selectedQty);
         window.location.href = "checkout.html";
       });
       document.getElementById("pd-save").addEventListener("click", (e) => {

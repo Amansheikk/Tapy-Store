@@ -15,244 +15,607 @@
   <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
 </head>
 <body class="collection page-admin" data-shell="none">
-  <div id="admin-gate" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px">
-    <div class="kk-card" style="max-width:440px;width:100%;padding:32px;box-shadow:var(--shadow-lg)">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <a href="index.html" class="kk-wordmark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
-        <span class="kk-tag kk-tag-warn">Demo Gate</span>
-      </div>
-      <h1 class="font-display" style="margin:0 0 8px;font-size:34px;color:var(--kk-forest)">Admin Sign-in</h1>
-      <p style="margin:0 0 18px;font-size:13px;color:var(--kk-mist)">Client-side academic coordinator console (not production authentication).</p>
-      <form id="admin-login-form" style="display:flex;flex-direction:column;gap:12px">
-        <div class="kk-field"><label class="kk-label" for="adm-email">Coordinator email</label><input id="adm-email" type="email" class="kk-input" value="admin@tapystore.demo" required></div>
-        <div class="kk-field"><label class="kk-label" for="adm-pass">Password</label><input id="adm-pass" type="password" class="kk-input" value="TapyAdmin@2026" required></div>
-        <div class="kk-field"><label class="kk-label" for="adm-2fa">2FA Code (Placeholder)</label><input id="adm-2fa" class="kk-input" placeholder="Optional in demo"></div>
-        <button type="submit" class="kk-btn kk-btn-forest kk-btn-lg kk-btn-full">Sign in to Admin Console</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="admin-mob-bar" style="display:none">
+  <div id="admin-mob-bar">
     <div class="kk-dash-topbar-mobile" style="background:var(--kk-charcoal);color:var(--kk-ivory)">
       <a href="index.html" class="kk-wordmark kk-wordmark-dark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
-      <button type="button" id="adm-signout-m" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8">Sign out</button>
+      <button type="button" id="adm-signout-m" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8">Logout</button>
     </div>
     <nav class="kk-dash-mobile-pills" id="adm-nav-m" aria-label="Admin navigation"></nav>
   </div>
 
-  <div class="kk-dash-shell" id="admin-shell" style="display:none">
+  <div class="kk-dash-shell">
     <aside class="kk-dash-sidebar charcoal">
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
           <a href="index.html" class="kk-wordmark kk-wordmark-dark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
           <span class="kk-tag" style="color:var(--kk-charcoal)">Admin</span>
         </div>
-        <nav id="adm-nav" style="display:flex;flex-direction:column;gap:4px" aria-label="Admin workspace"></nav>
+        <div id="adm-actor-badge" style="font-size:12px;color:var(--kk-gold-light);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12)"></div>
+        <nav id="adm-nav" style="display:flex;flex-direction:column;gap:2px" aria-label="Admin workspace"></nav>
       </div>
-      <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:14px">
+      <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;display:flex;flex-direction:column;gap:4px">
         <a href="index.html" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-gold-light);justify-content:flex-start;width:100%">← Public Storefront</a>
-        <button type="button" id="adm-signout" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8;justify-content:flex-start;width:100%">Sign out</button>
+        <button type="button" id="adm-signout" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8;justify-content:flex-start;width:100%">Logout</button>
       </div>
     </aside>
     <main class="kk-dash-main" id="adm-main"></main>
   </div>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const { PRODUCTS, CRAFTS } = window.TapyData;
-      const { getState, saveState, showToast, confirmDialog } = window.TapyApp;
-      let st = getState();
-      let activeTab = "dashboard";
-      let logFilter = "";
-      let modSearch = "";
-      const modState = PRODUCTS.slice(0, 6).map((p) => ({ id: p.id, name: p.name, artisan: p.artisanName, craft: p.craft, img: p.images[0], status: "APPROVED" }));
+  <!-- Admin Payment Verification & Approval Modal -->
+  <div id="pay-modal-backdrop" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(13,24,43,0.58);align-items:center;justify-content:center;padding:16px">
+    <div id="pay-modal-card" class="kk-card kk-fade-in" style="max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:28px;box-shadow:var(--shadow-xl)" role="dialog" aria-modal="true" aria-labelledby="pm-title"></div>
+  </div>
 
-      function checkAuth() {
-        const isAuthed = st.user && st.user.role === "admin";
-        document.getElementById("admin-gate").style.display = isAuthed ? "none" : "flex";
-        document.getElementById("admin-shell").style.display = isAuthed ? "flex" : "none";
-        document.getElementById("admin-mob-bar").style.display = isAuthed ? "block" : "none";
-        return isAuthed;
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      const { showToast, confirmDialog, getParam, getState, saveState } = window.TapyApp;
+      const svc = window.TapyService;
+      const core = window.TapyCore;
+      const esc = core.escHtml;
+
+      const user = await svc.getSessionUser();
+      if (!user || !user.roles.includes("admin")) {
+        window.location.href = "admin-login.html";
+        return;
       }
 
-      document.getElementById("admin-login-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        st.user = { email: document.getElementById("adm-email").value, name: "VTU Coordinator", role: "admin" };
-        saveState();
-        if (checkAuth()) render();
-      });
-
-      const doSignOut = () => {
+      const doSignOut = async () => {
+        await svc.signOut();
+        const st = getState();
         st.user = null;
         saveState();
-        checkAuth();
+        window.location.href = "admin-login.html";
       };
       document.getElementById("adm-signout").addEventListener("click", doSignOut);
       document.getElementById("adm-signout-m").addEventListener("click", doSignOut);
 
+      let data = await svc.getAdminDashboardData();
+      let activeTab = getParam("tab") || "dashboard";
+      let orderSearch = getParam("order") || "";
+      let orderStatusFilter = "ALL";
+      let payStatusFilter = "ALL";
+      let dateFilter = "";
+      let expandedOrderId = null;
+
+      function openPaymentModal(order) {
+        const backdrop = document.getElementById("pay-modal-backdrop");
+        const card = document.getElementById("pay-modal-card");
+        const items = (data.orderItems || []).filter((i) => i.order_id === order.id);
+        const now = new Date();
+        const defaultDate = now.toISOString().slice(0, 10);
+        const defaultTime = now.toTimeString().slice(0, 5);
+
+        card.innerHTML = `
+          <h2 id="pm-title" class="font-display" style="margin:0 0 6px;font-size:28px;color:var(--kk-forest)">Verify Payment &amp; Approve Order</h2>
+          <p style="margin:0 0 14px;font-size:13px;color:var(--kk-mist)">Only approve after independently confirming payment receipt in your bank / UPI app.</p>
+
+          <div style="padding:12px 14px;border-radius:10px;background:var(--kk-ivory);border:1px solid var(--kk-linen);font-size:13px;margin-bottom:14px">
+            <div><strong>Order ID:</strong> ${esc(order.order_number)}</div>
+            <div><strong>Customer:</strong> ${esc(order.customer_name)} (${esc(order.customer_phone)})</div>
+            <div><strong>Expected Amount:</strong> ${core.formatINR(order.grand_total_paise)}</div>
+            <div><strong>Current Payment Status:</strong> ${esc(order.payment_status)}</div>
+            <div style="margin-top:6px"><strong>Products:</strong> ${items.map((i) => `${esc(i.product_name)} × ${i.quantity}`).join(", ")}</div>
+          </div>
+
+          <form id="pm-form" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="kk-field">
+                <label class="kk-label" for="pm-method">Payment method *</label>
+                <select id="pm-method" class="kk-select">
+                  <option value="UPI">UPI</option>
+                  <option value="BANK_TRANSFER">Bank transfer</option>
+                  <option value="CASH">Cash</option>
+                  <option value="OTHER">Other authorized method</option>
+                </select>
+              </div>
+              <div class="kk-field">
+                <label class="kk-label" for="pm-amount">Amount received (₹) *</label>
+                <input id="pm-amount" type="number" step="0.01" class="kk-input" value="${(order.grand_total_paise / 100).toFixed(2).replace(/\.00$/, "")}" required>
+              </div>
+            </div>
+            <div class="kk-field">
+              <label class="kk-label" for="pm-ref">Transaction reference *</label>
+              <input id="pm-ref" class="kk-input" placeholder="e.g. UPI Ref / UTR number" required>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="kk-field"><label class="kk-label" for="pm-date">Payment received date *</label><input id="pm-date" type="date" class="kk-input" value="${defaultDate}" required></div>
+              <div class="kk-field"><label class="kk-label" for="pm-time">Payment received time *</label><input id="pm-time" type="time" class="kk-input" value="${defaultTime}" required></div>
+            </div>
+            <div class="kk-field">
+              <label class="kk-label" for="pm-notes">Optional internal notes</label>
+              <textarea id="pm-notes" class="kk-textarea" rows="2" placeholder="Verification notes for audit log"></textarea>
+            </div>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:10px;border-radius:8px;background:#FEF3C7;color:#92400E;cursor:pointer">
+              <input type="checkbox" id="pm-verify-cb" style="margin-top:3px">
+              <span><strong>I have independently verified that the payment has been received.</strong></span>
+            </label>
+            <p id="pm-err" class="kk-error" style="margin:0"></p>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px">
+              <button type="button" id="pm-cancel" class="kk-btn kk-btn-secondary">Cancel</button>
+              <button type="submit" id="pm-confirm" class="kk-btn kk-btn-forest">Confirm Payment &amp; Approve Order</button>
+            </div>
+          </form>
+        `;
+
+        backdrop.style.display = "flex";
+        document.getElementById("pm-cancel").addEventListener("click", () => { backdrop.style.display = "none"; });
+        document.getElementById("pm-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const errBox = document.getElementById("pm-err");
+          errBox.textContent = "";
+          if (!document.getElementById("pm-verify-cb").checked) {
+            errBox.textContent = "Please check the independent payment verification confirmation box.";
+            return;
+          }
+          const receivedPaise = Math.round(Number(document.getElementById("pm-amount").value) * 100);
+          const recIso = new Date(`${document.getElementById("pm-date").value}T${document.getElementById("pm-time").value || "00:00"}:00+05:30`).toISOString();
+          const confirmBtn = document.getElementById("pm-confirm");
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = "Recording approval…";
+          try {
+            await svc.adminVerifyPaymentAndApproveOrder({
+              orderId: order.id,
+              paymentMethod: document.getElementById("pm-method").value,
+              transactionReference: document.getElementById("pm-ref").value.trim(),
+              receivedAmountPaise: receivedPaise,
+              paymentReceivedAt: recIso,
+              internalNotes: document.getElementById("pm-notes").value.trim(),
+              verifiedCheckbox: true,
+            });
+            backdrop.style.display = "none";
+            data = await svc.getAdminDashboardData();
+            showToast(`Order ${order.order_number} confirmed!`);
+            render();
+          } catch (err) {
+            errBox.textContent = err.message || "Payment verification failed.";
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = "Confirm Payment & Approve Order";
+          }
+        });
+      }
+
+      function renderOrderList(ordersSubset, title, subtitle) {
+        const itemsAll = data.orderItems || [];
+        const sellerOrdersAll = data.sellerOrders || [];
+        const sellerMap = new Map((data.sellerProfiles || []).map((s) => [s.id, s]));
+
+        const filtered = ordersSubset.filter((o) => {
+          if (orderStatusFilter !== "ALL" && o.order_status !== orderStatusFilter) return false;
+          if (payStatusFilter !== "ALL" && o.payment_status !== payStatusFilter) return false;
+          if (dateFilter && !String(o.created_at).startsWith(dateFilter)) return false;
+          if (!orderSearch.trim()) return true;
+          const q = orderSearch.trim().toLowerCase();
+          const oItems = itemsAll.filter((i) => i.order_id === o.id);
+          const sellerNames = oItems.map((i) => (sellerMap.get(i.seller_id)?.store_name) || "").join(" ");
+          const prodNames = oItems.map((i) => i.product_name).join(" ");
+          return (o.order_number + " " + o.customer_name + " " + o.customer_phone + " " + prodNames + " " + sellerNames).toLowerCase().includes(q);
+        });
+
+        return `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px">
+            <div>
+              <h1 class="text-h1" style="margin:0;color:var(--kk-forest)">${esc(title)}</h1>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--kk-mist)">${esc(subtitle)}</p>
+            </div>
+          </div>
+
+          <div class="kk-card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;padding:14px">
+            <input type="search" id="adm-ord-search" class="kk-input" style="flex:1;min-width:200px" placeholder="Search Order ID, buyer, phone, product, seller..." value="${esc(orderSearch)}">
+            <select id="adm-ord-st-f" class="kk-select" style="width:auto;min-height:40px" aria-label="Filter order status">
+              <option value="ALL">All Order Statuses</option>
+              ${core.ORDER_STATUSES.map((s) => `<option value="${s}" ${orderStatusFilter === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+            <select id="adm-pay-st-f" class="kk-select" style="width:auto;min-height:40px" aria-label="Filter payment status">
+              <option value="ALL">All Payment Statuses</option>
+              ${core.PAYMENT_STATUSES.map((s) => `<option value="${s}" ${payStatusFilter === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+            <input type="date" id="adm-ord-date-f" class="kk-input" style="width:auto;min-height:40px" value="${esc(dateFilter)}" aria-label="Filter by date">
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px">
+            ${filtered.length ? filtered.map((o) => {
+              const oItems = itemsAll.filter((i) => i.order_id === o.id);
+              const oSplits = sellerOrdersAll.filter((so) => so.order_id === o.id);
+              const addr = o.shipping_address_json || {};
+              const stMeta = core.STATUS_META[o.order_status] || { label: o.order_status, tone: "grey" };
+              const payMeta = core.STATUS_META[o.payment_status] || { label: o.payment_status, tone: "grey" };
+              const waCust = core.buildAdminToCustomerWhatsAppURL(o);
+              const isPending = o.order_status === "PENDING_APPROVAL";
+              const isExpanded = expandedOrderId === o.id;
+
+              return `
+                <article class="kk-card">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--kk-linen);padding-bottom:12px">
+                    <div>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                        <strong class="font-display" style="font-size:24px;color:var(--kk-forest)">${esc(o.order_number)}</strong>
+                        <span class="kk-status-pill kk-tone-${stMeta.tone}">${esc(stMeta.label)}</span>
+                        <span class="kk-status-pill kk-tone-${payMeta.tone}">${esc(payMeta.label)}</span>
+                      </div>
+                      <div style="font-size:13px;color:var(--kk-mist);margin-top:4px">
+                        <strong>${esc(o.customer_name)}</strong> · Mobile: ${esc(o.customer_phone)}${o.customer_whatsapp ? ` · WA: ${esc(o.customer_whatsapp)}` : ""}${o.customer_email ? ` · ${esc(o.customer_email)}` : ""}
+                      </div>
+                      <div style="font-size:12px;color:var(--kk-mist)">${core.formatISTDateTime(o.created_at)}</div>
+                    </div>
+                    <div style="text-align:right">
+                      <div class="text-price" style="font-size:20px;color:var(--kk-forest)">${core.formatINR(o.grand_total_paise)}</div>
+                      <div style="font-size:12px;color:var(--kk-mist)">Subtotal ${core.formatINR(o.subtotal_paise)} + Delivery ${core.formatINR(o.delivery_charges_paise)}</div>
+                    </div>
+                  </div>
+
+                  <div style="margin:12px 0;font-size:13px">
+                    <div><strong>Address:</strong> ${[addr.house_flat, addr.building, addr.street, addr.area, addr.landmark, addr.city, addr.district, addr.state, addr.pincode, addr.country].filter(Boolean).map(esc).join(", ")}</div>
+                    ${o.customer_notes ? `<div style="margin-top:4px"><strong>Instructions:</strong> ${esc(o.customer_notes)}</div>` : ""}
+                  </div>
+
+                  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+                    ${oSplits.map((so) => {
+                      const seller = sellerMap.get(so.seller_id);
+                      const sItems = oItems.filter((i) => i.seller_order_id === so.id);
+                      return `
+                        <div style="padding:10px 12px;border-radius:10px;background:var(--kk-ivory);border:1px solid var(--kk-linen);font-size:13px">
+                          <div style="font-weight:600;color:var(--kk-forest);margin-bottom:4px">Seller: ${esc((seller && seller.store_name) || so.seller_id)} (${esc(so.seller_id)}) — ${esc(so.fulfilment_status)}</div>
+                          ${sItems.map((it) => `
+                            <div style="display:flex;align-items:center;gap:10px;padding:4px 0">
+                              ${it.product_image ? `<img src="${esc(it.product_image)}" alt="" style="width:36px;height:44px;object-fit:cover">` : ""}
+                              <div style="flex:1">
+                                <strong>${esc(it.product_name)}</strong> (${esc(it.product_id)}) · ${[it.size, it.colour, it.variant_label].filter(Boolean).map(esc).join(" · ")} × ${it.quantity}
+                              </div>
+                              <strong>${core.formatINR(it.subtotal_paise)}</strong>
+                            </div>
+                          `).join("")}
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+
+                  ${isExpanded ? `
+                    <div style="padding:10px 12px;border-radius:8px;background:var(--kk-cream);font-size:12px;margin-bottom:12px">
+                      <div><strong>Order UUID:</strong> ${esc(o.id)} · <strong>Idempotency Key:</strong> ${esc(o.idempotency_key)}</div>
+                      <div><strong>Reservation Expires:</strong> ${o.reservation_expires_at ? core.formatISTDateTime(o.reservation_expires_at) : "—"}</div>
+                      ${o.rejection_reason ? `<div><strong>Rejection Reason:</strong> ${esc(o.rejection_reason)}</div>` : ""}
+                    </div>
+                  ` : ""}
+
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-adm-expand="${esc(o.id)}">${isExpanded ? "Hide Details" : "View Full Order"}</button>
+                    ${waCust.valid ? `<a href="${esc(waCust.url)}" target="_blank" rel="noopener noreferrer" class="kk-btn kk-btn-whatsapp kk-btn-sm">Contact Customer on WhatsApp</a>` : ""}
+                    ${isPending ? `
+                      <button type="button" class="kk-btn kk-btn-forest kk-btn-sm" data-adm-approve="${esc(o.id)}">Payment Received &amp; Approve</button>
+                      <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" style="color:#991B1B" data-adm-reject="${esc(o.id)}">Reject Order</button>
+                      <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-adm-cancel="${esc(o.id)}">Cancel Request</button>
+                    ` : ""}
+                  </div>
+                </article>
+              `;
+            }).join("") : `<div class="kk-card" style="text-align:center;padding:32px;color:var(--kk-mist)">No orders match this view.</div>`}
+          </div>
+        `;
+      }
+
+      function wireOrderEvents(main) {
+        const sInp = document.getElementById("adm-ord-search");
+        if (sInp) sInp.addEventListener("input", (e) => { orderSearch = e.target.value; render(); });
+        const stF = document.getElementById("adm-ord-st-f");
+        if (stF) stF.addEventListener("change", (e) => { orderStatusFilter = e.target.value; render(); });
+        const pF = document.getElementById("adm-pay-st-f");
+        if (pF) pF.addEventListener("change", (e) => { payStatusFilter = e.target.value; render(); });
+        const dF = document.getElementById("adm-ord-date-f");
+        if (dF) dF.addEventListener("change", (e) => { dateFilter = e.target.value; render(); });
+
+        main.querySelectorAll("[data-adm-expand]").forEach((b) => b.addEventListener("click", () => {
+          const id = b.getAttribute("data-adm-expand");
+          expandedOrderId = expandedOrderId === id ? null : id;
+          render();
+        }));
+        main.querySelectorAll("[data-adm-approve]").forEach((b) => b.addEventListener("click", () => {
+          const ord = (data.orders || []).find((o) => o.id === b.getAttribute("data-adm-approve"));
+          if (ord) openPaymentModal(ord);
+        }));
+        main.querySelectorAll("[data-adm-reject]").forEach((b) => b.addEventListener("click", () => {
+          const oid = b.getAttribute("data-adm-reject");
+          confirmDialog("Reject Order Request?", "Rejecting releases all reserved stock and notifies the buyer.", "Reject Order", async () => {
+            const reason = window.prompt("Enter rejection reason for buyer:", "Unable to confirm stock/payment.") || "Rejected by administrator.";
+            await svc.adminRejectOrCancelOrder(oid, "REJECTED", reason);
+            data = await svc.getAdminDashboardData();
+            showToast("Order rejected and stock released");
+            render();
+          });
+        }));
+        main.querySelectorAll("[data-adm-cancel]").forEach((b) => b.addEventListener("click", () => {
+          const oid = b.getAttribute("data-adm-cancel");
+          confirmDialog("Cancel Order Request?", "Cancelling releases all reserved stock.", "Cancel Request", async () => {
+            await svc.adminRejectOrCancelOrder(oid, "CANCELLED", "Cancelled by administrator");
+            data = await svc.getAdminDashboardData();
+            showToast("Order cancelled");
+            render();
+          });
+        }));
+      }
+
       function render() {
-        const tabs = [
+        const orders = data.orders || [];
+        const pendingOrders = orders.filter((o) => o.order_status === "PENDING_APPROVAL");
+        const pendingApps = (data.sellerApplications || []).filter((a) => a.status === "PENDING_VERIFICATION");
+        const pendingProds = (data.products || []).filter((p) => p.publication_status === "PENDING_REVIEW");
+
+        const navItems = [
           { id: "dashboard", label: "Dashboard" },
-          { id: "approvals", label: "Artisan Approvals" },
-          { id: "moderation", label: "Product Moderation" },
-          { id: "categories", label: "Categories" },
-          { id: "reports", label: "Reports & CSV" },
-          { id: "site", label: "Site Content" }
+          { id: "order-requests", label: `Order Requests (${pendingOrders.length})` },
+          { id: "payment-verification", label: "Payment Verification" },
+          { id: "confirmed-orders", label: "Confirmed Orders" },
+          { id: "processing-orders", label: "Processing Orders" },
+          { id: "shipped-orders", label: "Shipped Orders" },
+          { id: "delivered-orders", label: "Delivered Orders" },
+          { id: "cancelled-orders", label: "Cancelled Orders" },
+          { id: "rejected-orders", label: "Rejected Orders" },
+          { id: "buyers", label: "All Buyers" },
+          { id: "sellers", label: "All Sellers" },
+          { id: "seller-applications", label: `Seller Applications (${pendingApps.length})` },
+          { id: "product-approvals", label: `Product Approvals (${pendingProds.length})` },
+          { id: "all-products", label: "All Products" },
+          { id: "inventory", label: "Inventory" },
+          { id: "seller-earnings", label: "Seller Earnings" },
+          { id: "seller-settlements", label: "Seller Settlements" },
+          { id: "revenue-analytics", label: "Revenue Analytics" },
+          { id: "whatsapp-actions", label: "WhatsApp Actions" },
+          { id: "activity-logs", label: "Activity Logs" },
+          { id: "settings", label: "Settings" },
         ];
-        document.getElementById("adm-nav").innerHTML = tabs.map((t) => `
-          <button type="button" data-adtab="${t.id}" class="kk-btn kk-btn-sm" style="justify-content:flex-start;color:var(--kk-ivory);background:${activeTab === t.id ? "var(--kk-terracotta-deep)" : "transparent"}">${t.label}</button>
-        `).join("");
-        document.getElementById("adm-nav-m").innerHTML = tabs.map((t) => `
-          <button type="button" data-adtab="${t.id}" class="kk-btn kk-btn-sm ${activeTab === t.id ? "kk-btn-primary" : "kk-btn-ghost"}">${t.label}</button>
-        `).join("");
+
+        document.getElementById("adm-actor-badge").innerHTML = `<strong>${esc(user.fullName || "Administrator")}</strong><br><span style="opacity:0.8">${esc(user.email)}</span>`;
+        document.getElementById("adm-nav").innerHTML = navItems.map((t) => `<button type="button" data-adtab="${t.id}" class="kk-dash-nav-btn ${activeTab === t.id ? "active" : ""}">${esc(t.label)}</button>`).join("");
+        document.getElementById("adm-nav-m").innerHTML = navItems.map((t) => `<button type="button" data-adtab="${t.id}" class="kk-btn kk-btn-sm ${activeTab === t.id ? "kk-btn-primary" : "kk-btn-ghost"}">${esc(t.label)}</button>`).join("");
         document.querySelectorAll("[data-adtab]").forEach((b) => b.addEventListener("click", () => { activeTab = b.getAttribute("data-adtab"); render(); }));
 
         const main = document.getElementById("adm-main");
+        const payments = data.payments || [];
+        const totalReceived = payments.filter((p) => p.status === "PAID").reduce((s, p) => s + (p.received_amount_paise || 0), 0);
+        const earnings = data.sellerEarnings || [];
+        const grossSales = earnings.reduce((s, e) => s + (e.gross_sales_paise || 0), 0);
+        const commissionRev = earnings.reduce((s, e) => s + (e.commission_paise || 0), 0);
+        const totalNetEarn = earnings.reduce((s, e) => s + (e.net_earnings_paise || 0), 0);
+        const payouts = (data.sellerSettlements || []).reduce((s, x) => s + (x.amount_paise || 0), 0);
+        const outstandingSettle = Math.max(0, totalNetEarn - payouts);
+
         if (activeTab === "dashboard") {
-          const pending = st.applications.filter((a) => a.status === "PENDING").length;
-          const filteredLogs = st.auditLogs.filter((l) => !logFilter || (l.actor + " " + l.action + " " + l.target).toLowerCase().includes(logFilter.toLowerCase()));
           main.innerHTML = `
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px">
-              <h1 class="text-h1" style="color:var(--kk-forest)">Admin Dashboard</h1>
-              <span class="kk-tag">Demo Governance Console</span>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px">
+              <h1 class="text-h1" style="margin:0;color:var(--kk-forest)">Marketplace Governance</h1>
+              <button type="button" id="adm-refresh-btn" class="kk-btn kk-btn-secondary kk-btn-sm">Refresh Live Data</button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin-bottom:28px">
-              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Artisan Approvals</span><div class="font-display" style="font-size:34px">${pending}</div><span class="kk-badge ${pending ? "kk-badge-ochre" : "kk-badge-sage"}">${pending} pending</span></div>
-              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Moderated Pieces</span><div class="font-display" style="font-size:34px">${modState.length}</div><span class="kk-badge kk-badge-loom">Checklist active</span></div>
-              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Flagged Reviews</span><div class="font-display" style="font-size:34px">0</div><span class="kk-badge kk-badge-sage">Healthy</span></div>
-              <div class="kk-stat-card"><span style="font-size:12px;text-transform:uppercase;color:var(--kk-mist)">Test Orders</span><div class="font-display" style="font-size:34px">${st.orders.length}</div><span class="kk-badge kk-badge-sage">Operational</span></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-bottom:24px">
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">PENDING ORDER REQUESTS</span><div class="font-display" style="font-size:34px">${pendingOrders.length}</div><span class="kk-status-pill kk-tone-amber">Needs verification</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">BUYERS / SELLERS</span><div class="font-display" style="font-size:34px">${(data.profiles || []).length} / ${(data.sellerProfiles || []).length}</div><span class="kk-status-pill kk-tone-blue">${pendingApps.length} seller apps pending</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">PRODUCTS / PENDING</span><div class="font-display" style="font-size:34px">${(data.products || []).length} / ${pendingProds.length}</div><span class="kk-status-pill kk-tone-purple">${pendingProds.length} awaiting approval</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">PAYMENTS RECEIVED</span><div class="font-display text-price" style="font-size:30px">${core.formatINR(totalReceived)}</div><span class="kk-status-pill kk-tone-green">Gross: ${core.formatINR(grossSales)}</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">COMMISSION REVENUE</span><div class="font-display text-price" style="font-size:30px">${core.formatINR(commissionRev)}</div><span class="kk-status-pill kk-tone-teal">${((data.settings?.default_commission_bps || 0) / 100).toFixed(2)}% rate</span></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">SETTLEMENTS DUE / PAID</span><div class="font-display text-price" style="font-size:28px">${core.formatINR(outstandingSettle)} / ${core.formatINR(payouts)}</div></div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
-              <h2 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">Audit Log</h2>
-              <input type="search" id="adm-log-filter" class="kk-input" style="max-width:260px" placeholder="Filter audit log..." value="${logFilter}">
-            </div>
+            <h2 class="font-display" style="margin:0 0 12px;font-size:24px;color:var(--kk-forest)">Recent Activity</h2>
             <div class="kk-table-wrap">
               <table class="kk-table">
-                <thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Date</th></tr></thead>
-                <tbody>${filteredLogs.length ? filteredLogs.map((l) => `<tr><td>${l.actor}</td><td><span class="kk-badge kk-badge-loom">${l.action}</span></td><td>${l.target}</td><td>${l.time}</td></tr>`).join("") : `<tr><td colspan="4" style="text-align:center;color:var(--kk-mist);padding:24px">No audit entries match "${logFilter}".</td></tr>`}</tbody>
+                <thead><tr><th>Action</th><th>Target</th><th>Actor</th><th>Time</th></tr></thead>
+                <tbody>${(data.activityLogs || []).slice(0, 12).map((l) => `<tr><td>${esc(l.action)}</td><td>${esc(l.target_id)}</td><td>${esc(l.actor_email || l.actor_id || "admin")}</td><td>${core.formatISTDateTime(l.created_at)}</td></tr>`).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--kk-mist)">No activity logged yet.</td></tr>`}</tbody>
               </table>
             </div>
           `;
-          document.getElementById("adm-log-filter").addEventListener("input", (e) => { logFilter = e.target.value; render(); });
-        } else if (activeTab === "approvals") {
+          document.getElementById("adm-refresh-btn").addEventListener("click", async () => { data = await svc.getAdminDashboardData(); render(); });
+        } else if (activeTab === "order-requests" || activeTab === "payment-verification") {
+          main.innerHTML = renderOrderList(pendingOrders, "Order Requests", "Verify payment receipt via WhatsApp before approving any order.");
+          wireOrderEvents(main);
+        } else if (activeTab === "confirmed-orders") {
+          main.innerHTML = renderOrderList(orders.filter((o) => o.order_status === "CONFIRMED"), "Confirmed Orders", "Payment verified and sent to sellers for fulfilment.");
+          wireOrderEvents(main);
+        } else if (activeTab === "processing-orders") {
+          main.innerHTML = renderOrderList(orders.filter((o) => ["PROCESSING", "PACKED"].includes(o.order_status)), "Processing Orders", "Being packed by artisan studios.");
+          wireOrderEvents(main);
+        } else if (activeTab === "shipped-orders") {
+          main.innerHTML = renderOrderList(orders.filter((o) => ["SHIPPED", "OUT_FOR_DELIVERY"].includes(o.order_status)), "Shipped Orders", "In transit to buyers.");
+          wireOrderEvents(main);
+        } else if (activeTab === "delivered-orders") {
+          main.innerHTML = renderOrderList(orders.filter((o) => o.order_status === "DELIVERED"), "Delivered Orders", "Completed multi-vendor orders.");
+          wireOrderEvents(main);
+        } else if (activeTab === "cancelled-orders") {
+          main.innerHTML = renderOrderList(orders.filter((o) => ["CANCELLED", "EXPIRED"].includes(o.order_status)), "Cancelled & Expired Orders", "Reserved stock released.");
+          wireOrderEvents(main);
+        } else if (activeTab === "rejected-orders") {
+          main.innerHTML = renderOrderList(orders.filter((o) => o.order_status === "REJECTED"), "Rejected Orders", "Closed requests with released stock.");
+          wireOrderEvents(main);
+        } else if (activeTab === "buyers") {
           main.innerHTML = `
-            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Artisan Approvals</h1>
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">All Buyers</h1>
+            <div class="kk-table-wrap"><table class="kk-table"><thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Joined</th></tr></thead><tbody>
+              ${(data.profiles || []).map((p) => `<tr><td><strong>${esc(p.full_name)}</strong></td><td>${esc(p.email)}</td><td>${esc(p.phone || "—")}</td><td>${core.formatISTDateTime(p.created_at)}</td></tr>`).join("")}
+            </tbody></table></div>
+          `;
+        } else if (activeTab === "sellers") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">All Sellers &amp; Studios</h1>
+            <div class="kk-table-wrap"><table class="kk-table"><thead><tr><th>Store</th><th>Artisan</th><th>Craft</th><th>Origin</th><th>Status</th></tr></thead><tbody>
+              ${(data.sellerProfiles || []).map((s) => `<tr><td><strong>${esc(s.store_name)}</strong></td><td>${esc(s.artisan_name)}</td><td>${esc(s.craft)}</td><td>${esc(s.town)}, ${esc(s.state)}</td><td><span class="kk-status-pill ${s.status === "ACTIVE" ? "kk-tone-green" : "kk-tone-red"}">${esc(s.status)}</span></td></tr>`).join("")}
+            </tbody></table></div>
+          `;
+        } else if (activeTab === "seller-applications") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Seller Applications</h1>
             <div style="display:flex;flex-direction:column;gap:14px">
-              ${st.applications.map((a, i) => `
-                <div class="kk-card">
-                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
-                    <div><h2 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">${a.studioName}</h2><p style="margin:2px 0;font-size:13px;color:var(--kk-mist)">${a.name} · ${a.craft} · ${a.town}</p></div>
-                    <span class="kk-badge ${a.status === "APPROVED" ? "kk-badge-sage" : a.status === "REJECTED" ? "kk-badge-brick" : "kk-badge-ochre"}">${a.status}</span>
+              ${(data.sellerApplications || []).map((a) => `
+                <article class="kk-card">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
+                    <div><strong class="font-display" style="font-size:24px;color:var(--kk-forest)">${esc(a.store_name)}</strong><p style="margin:2px 0;font-size:13px;color:var(--kk-mist)">${esc(a.full_name)} (${esc(a.email)} · ${esc(a.phone)}) · ${esc(a.craft_type)} · ${esc(a.city)}, ${esc(a.state)}</p></div>
+                    <span class="kk-status-pill ${a.status === "APPROVED" ? "kk-tone-green" : a.status === "PENDING_VERIFICATION" ? "kk-tone-amber" : "kk-tone-red"}">${esc(a.status)}</span>
                   </div>
-                  <p style="margin:10px 0 14px;font-size:14px">${a.story}</p>
+                  <p style="margin:10px 0 14px;font-size:14px">${esc(a.store_description)}</p>
                   <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button type="button" class="kk-btn kk-btn-forest kk-btn-sm" data-app="${i}|APPROVED">Approve</button>
-                    <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-app="${i}|CHANGES_REQUESTED">Request changes</button>
-                    <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-brick-text)" data-app="${i}|REJECTED">Reject</button>
+                    <button type="button" class="kk-btn kk-btn-forest kk-btn-sm" data-sa-act="${esc(a.id)}|APPROVED" ${a.status === "APPROVED" ? "disabled" : ""}>Approve Seller</button>
+                    <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-sa-act="${esc(a.id)}|REJECTED">Reject</button>
+                    <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#991B1B" data-sa-act="${esc(a.id)}|SUSPENDED">Suspend</button>
                   </div>
-                </div>
-              `).join("")}
+                </article>
+              `).join("") || `<div class="kk-card"><p style="margin:0;color:var(--kk-mist)">No seller applications yet.</p></div>`}
             </div>
           `;
-          main.querySelectorAll("[data-app]").forEach((b) => b.addEventListener("click", () => {
-            const [idx, status] = b.getAttribute("data-app").split("|");
-            const app = st.applications[Number(idx)];
-            const applyStatus = () => {
-              app.status = status;
-              st.auditLogs.unshift({ actor: st.user.email, action: "ARTISAN_" + status, target: app.studioName, time: new Date().toISOString().slice(0, 10) });
-              saveState();
-              showToast(app.studioName + " marked " + status);
-              render();
-            };
-            if (status === "REJECTED") {
-              confirmDialog("Reject Studio Application?", `Reject "${app.studioName}"? This action is logged in the audit trail.`, "Reject application", applyStatus);
-            } else {
-              applyStatus();
-            }
-          }));
-        } else if (activeTab === "moderation") {
-          const rows = modState.filter((m) => !modSearch || (m.name + " " + m.artisan + " " + m.craft).toLowerCase().includes(modSearch.toLowerCase()));
-          main.innerHTML = `
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
-              <h1 class="text-h1" style="color:var(--kk-forest)">Product Moderation</h1>
-              <input type="search" id="mod-search" class="kk-input" style="max-width:260px" placeholder="Search listings..." value="${modSearch}">
-            </div>
-            <div style="display:flex;flex-direction:column;gap:14px">
-              ${rows.map((p) => {
-                const idx = modState.indexOf(p);
-                return `
-                  <div class="kk-card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
-                    <img src="${p.img}" alt="${p.name}" style="width:76px;height:90px;object-fit:cover;background:var(--kk-cream)">
-                    <div style="flex:1;min-width:200px">
-                      <strong class="font-display" style="font-size:22px;color:var(--kk-forest)">${p.name}</strong>
-                      <p style="margin:2px 0;font-size:13px;color:var(--kk-mist)">${p.artisan} · ${p.craft} · Handmade provenance checklist ready</p>
-                    </div>
-                    <span class="kk-badge ${p.status === "APPROVED" ? "kk-badge-sage" : "kk-badge-ochre"}">${p.status}</span>
-                    <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" data-mod="${idx}">${p.status === "APPROVED" ? "Flag for review" : "Approve"}</button>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          `;
-          document.getElementById("mod-search").addEventListener("input", (e) => { modSearch = e.target.value; render(); });
-          main.querySelectorAll("[data-mod]").forEach((b) => b.addEventListener("click", () => {
-            const item = modState[Number(b.getAttribute("data-mod"))];
-            item.status = item.status === "APPROVED" ? "CHANGES_REQUESTED" : "APPROVED";
-            st.auditLogs.unshift({ actor: st.user.email, action: "PRODUCT_" + item.status, target: item.name, time: new Date().toISOString().slice(0, 10) });
-            saveState();
+          main.querySelectorAll("[data-sa-act]").forEach((b) => b.addEventListener("click", async () => {
+            const [id, st] = b.getAttribute("data-sa-act").split("|");
+            const reason = st !== "APPROVED" ? (window.prompt("Reason:") || "Needs review") : "";
+            await svc.adminReviewSellerApplication(id, st, reason);
+            data = await svc.getAdminDashboardData();
+            showToast("Seller application marked " + st);
             render();
           }));
-        } else if (activeTab === "categories") {
+        } else if (activeTab === "product-approvals" || activeTab === "all-products") {
+          const list = activeTab === "product-approvals" ? pendingProds : (data.products || []);
+          const sMap = new Map((data.sellerProfiles || []).map((s) => [s.id, s]));
           main.innerHTML = `
-            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Craft Categories</h1>
-            <div class="kk-table-wrap">
-              <table class="kk-table">
-                <thead><tr><th>Craft Tradition</th><th>Sub-Crafts</th><th>Active Pieces</th></tr></thead>
-                <tbody>
-                  ${CRAFTS.map((c) => `<tr><td><strong>${c.name}</strong></td><td>${c.subCrafts.join(", ")}</td><td>${PRODUCTS.filter((p) => p.craftSlug === c.slug).length}</td></tr>`).join("")}
-                </tbody>
-              </table>
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">${activeTab === "product-approvals" ? "Product Approvals" : "All Products"}</h1>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              ${list.map((p) => `
+                <article class="kk-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+                  <div>
+                    <strong class="font-display" style="font-size:22px;color:var(--kk-forest)">${esc(p.name)}</strong>
+                    <div style="font-size:13px;color:var(--kk-mist)">${esc((sMap.get(p.seller_id) || {}).store_name || p.seller_id)} · ${esc(p.craft)} · ${core.formatINR(p.price_paise)}</div>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <span class="kk-status-pill ${p.publication_status === "PUBLISHED" ? "kk-tone-green" : p.publication_status === "PENDING_REVIEW" ? "kk-tone-amber" : "kk-tone-red"}">${esc(p.publication_status)}</span>
+                    ${p.publication_status !== "PUBLISHED" ? `<button type="button" class="kk-btn kk-btn-forest kk-btn-sm" data-pa-act="${esc(p.id)}|PUBLISHED">Approve &amp; Publish</button>` : ""}
+                    ${p.publication_status !== "REJECTED" ? `<button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#991B1B" data-pa-act="${esc(p.id)}|REJECTED">Reject</button>` : ""}
+                  </div>
+                </article>
+              `).join("") || `<div class="kk-card"><p style="margin:0;color:var(--kk-mist)">No products in this queue.</p></div>`}
             </div>
           `;
-        } else if (activeTab === "reports") {
+          main.querySelectorAll("[data-pa-act]").forEach((b) => b.addEventListener("click", async () => {
+            const [pid, st] = b.getAttribute("data-pa-act").split("|");
+            const reason = st === "REJECTED" ? (window.prompt("Rejection reason:") || "Does not meet guidelines") : "";
+            await svc.adminReviewProduct(pid, st, reason);
+            data = await svc.getAdminDashboardData();
+            showToast("Product " + st);
+            render();
+          }));
+        } else if (activeTab === "inventory") {
+          const pMap = new Map((data.products || []).map((p) => [p.id, p]));
           main.innerHTML = `
-            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Reports &amp; CSV Export</h1>
-            <div class="kk-card" style="max-width:560px">
-              <p style="margin-top:0">Download demonstration order &amp; studio summary CSV (${st.orders.length} order(s) recorded).</p>
-              <button type="button" id="csv-btn" class="kk-btn kk-btn-primary">Export CSV report</button>
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Marketplace Inventory</h1>
+            <div class="kk-table-wrap"><table class="kk-table"><thead><tr><th>Product</th><th>Variant</th><th>Original</th><th>Available</th><th>Reserved</th><th>Sold</th></tr></thead><tbody>
+              ${(data.inventory || []).map((inv) => `<tr><td>${esc((pMap.get(inv.product_id) || {}).name || inv.product_id)}</td><td>${esc(inv.variant_id)}</td><td>${inv.original_stock}</td><td><strong>${inv.available_stock}</strong></td><td>${inv.reserved_stock}</td><td><strong>${inv.sold_stock}</strong></td></tr>`).join("")}
+            </tbody></table></div>
+          `;
+        } else if (activeTab === "seller-earnings" || activeTab === "seller-settlements") {
+          const bySeller = new Map();
+          for (const sp of (data.sellerProfiles || [])) {
+            const earn = earnings.filter((e) => e.seller_id === sp.id);
+            const sett = (data.sellerSettlements || []).filter((s) => s.seller_id === sp.id);
+            const gross = earn.reduce((s, e) => s + e.gross_sales_paise, 0);
+            const comm = earn.reduce((s, e) => s + e.commission_paise, 0);
+            const net = earn.reduce((s, e) => s + e.net_earnings_paise, 0);
+            const paid = sett.reduce((s, x) => s + x.amount_paise, 0);
+            if (gross > 0 || paid > 0) bySeller.set(sp.id, { sp, gross, comm, net, paid, out: Math.max(0, net - paid) });
+          }
+          const rows = Array.from(bySeller.values());
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Seller Earnings &amp; Manual Settlements</h1>
+            <div class="kk-table-wrap"><table class="kk-table"><thead><tr><th>Studio</th><th>Gross Sales</th><th>Commission</th><th>Net Earnings</th><th>Paid</th><th>Outstanding</th><th>Action</th></tr></thead><tbody>
+              ${rows.length ? rows.map((r) => `
+                <tr>
+                  <td><strong>${esc(r.sp.store_name)}</strong></td>
+                  <td>${core.formatINR(r.gross)}</td>
+                  <td>${core.formatINR(r.comm)}</td>
+                  <td><strong>${core.formatINR(r.net)}</strong></td>
+                  <td>${core.formatINR(r.paid)}</td>
+                  <td><strong>${core.formatINR(r.out)}</strong></td>
+                  <td>${r.out > 0 ? `<button type="button" class="kk-btn kk-btn-forest kk-btn-sm" data-settle="${esc(r.sp.id)}|${r.out}">Record Payout</button>` : `<span class="kk-status-pill kk-tone-green">Settled</span>`}</td>
+                </tr>
+              `).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--kk-mist);padding:24px">No confirmed seller earnings yet.</td></tr>`}
+            </tbody></table></div>
+          `;
+          main.querySelectorAll("[data-settle]").forEach((b) => b.addEventListener("click", async () => {
+            const [sid, outStr] = b.getAttribute("data-settle").split("|");
+            const amtRupees = window.prompt(`Enter payout amount in INR (Max ₹${Number(outStr) / 100}):`, String(Number(outStr) / 100));
+            if (!amtRupees) return;
+            const ref = window.prompt("Enter bank/UPI settlement reference:", "PAYOUT-" + Date.now()) || "MANUAL";
+            await svc.adminRecordSellerSettlement({ sellerId: sid, amountPaise: Math.round(Number(amtRupees) * 100), reference: ref, method: "BANK_TRANSFER" });
+            data = await svc.getAdminDashboardData();
+            showToast("Seller settlement recorded");
+            render();
+          }));
+        } else if (activeTab === "revenue-analytics") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Revenue Analytics</h1>
+            <div class="kk-card">
+              <p><strong>Total Customer Payments Received:</strong> ${core.formatINR(totalReceived)}</p>
+              <p><strong>Gross Confirmed Marketplace Sales:</strong> ${core.formatINR(grossSales)}</p>
+              <p><strong>Platform Commission Revenue:</strong> ${core.formatINR(commissionRev)}</p>
+              <p><strong>Total Seller Payouts Recorded:</strong> ${core.formatINR(payouts)}</p>
             </div>
           `;
-          document.getElementById("csv-btn").addEventListener("click", () => {
-            const csv = "OrderNumber,Status,TotalINR\n" + st.orders.map((o) => `${o.orderNumber},${o.paymentStatus},${Math.round(o.totalPaise / 100)}`).join("\n");
-            const blob = new Blob([csv], { type: "text/csv" });
-            const a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
-            a.download = "tapy-store-report.csv";
-            a.click();
-          });
-        } else if (activeTab === "site") {
+        } else if (activeTab === "whatsapp-actions") {
           main.innerHTML = `
-            <h1 class="text-h1" style="margin-bottom:20px;color:var(--kk-forest)">Site Content</h1>
-            <form id="site-form" class="kk-card" style="max-width:580px;display:flex;flex-direction:column;gap:14px">
-              <div class="kk-field"><label class="kk-label" for="sc-ann">Announcement message</label><input id="sc-ann" class="kk-input" value="${st.siteContent.announcement}" required></div>
-              <div class="kk-field"><label class="kk-label" for="sc-foot">Footer project note</label><input id="sc-foot" class="kk-input" value="${st.siteContent.footerLine}" required></div>
-              <button type="submit" class="kk-btn kk-btn-primary">Save site content</button>
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">WhatsApp Customer Outreach</h1>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              ${pendingOrders.map((o) => {
+                const waCust = core.buildAdminToCustomerWhatsAppURL(o);
+                return `<div class="kk-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+                  <div><strong>${esc(o.order_number)}</strong> — ${esc(o.customer_name)} (${esc(o.customer_phone)}) · ${core.formatINR(o.grand_total_paise)}</div>
+                  ${waCust.valid ? `<a href="${esc(waCust.url)}" target="_blank" rel="noopener noreferrer" class="kk-btn kk-btn-whatsapp kk-btn-sm">Contact on WhatsApp</a>` : ""}
+                </div>`;
+              }).join("") || `<div class="kk-card"><p style="margin:0;color:var(--kk-mist)">No pending orders awaiting WhatsApp follow-up.</p></div>`}
+            </div>
+          `;
+        } else if (activeTab === "activity-logs") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Administrator Audit Log</h1>
+            <div class="kk-table-wrap"><table class="kk-table"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>
+              ${(data.activityLogs || []).map((l) => `<tr><td>${core.formatISTDateTime(l.created_at)}</td><td>${esc(l.actor_email || l.actor_id || "admin")}</td><td>${esc(l.action)}</td><td>${esc(l.target_id)}</td><td style="font-size:12px">${esc(JSON.stringify(l.details || {}))}</td></tr>`).join("")}
+            </tbody></table></div>
+          `;
+        } else if (activeTab === "settings") {
+          const cfg = data.settings || {};
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Marketplace Settings</h1>
+            <form id="adm-set-form" class="kk-card" style="max-width:520px;display:flex;flex-direction:column;gap:14px">
+              <div class="kk-field">
+                <label class="kk-label" for="ms-comm">Platform commission (%) — default 0%</label>
+                <input id="ms-comm" type="number" min="0" max="50" step="0.1" class="kk-input" value="${((cfg.default_commission_bps || 0) / 100)}">
+              </div>
+              <div class="kk-field">
+                <label class="kk-label" for="ms-exp">Pending reservation expiry (minutes)</label>
+                <input id="ms-exp" type="number" min="15" max="10080" class="kk-input" value="${cfg.reservation_expiry_minutes || 1440}">
+              </div>
+              <div class="kk-field">
+                <label class="kk-label" for="ms-low">Low stock alert threshold</label>
+                <input id="ms-low" type="number" min="0" max="100" class="kk-input" value="${cfg.low_stock_threshold ?? 5}">
+              </div>
+              <button type="submit" class="kk-btn kk-btn-primary">Save Settings</button>
             </form>
           `;
-          document.getElementById("site-form").addEventListener("submit", (e) => {
+          document.getElementById("adm-set-form").addEventListener("submit", async (e) => {
             e.preventDefault();
-            st.siteContent.announcement = document.getElementById("sc-ann").value.trim() || st.siteContent.announcement;
-            st.siteContent.footerLine = document.getElementById("sc-foot").value.trim() || st.siteContent.footerLine;
-            st.auditLogs.unshift({ actor: st.user.email, action: "SITE_CONTENT_UPDATED", target: "Banner & Footer", time: new Date().toISOString().slice(0, 10) });
-            saveState();
-            showToast("Site content saved");
+            await svc.adminUpdateMarketplaceSettings({
+              default_commission_bps: Math.round(Number(document.getElementById("ms-comm").value) * 100),
+              reservation_expiry_minutes: Math.max(15, Math.floor(Number(document.getElementById("ms-exp").value) || 1440)),
+              low_stock_threshold: Math.max(0, Math.floor(Number(document.getElementById("ms-low").value) || 5)),
+            });
+            data = await svc.getAdminDashboardData();
+            showToast("Marketplace settings saved");
           });
+        }
+
+        if (activeTab.includes("order") || activeTab === "payment-verification") {
+          wireOrderEvents(main);
         }
       }
 
-      if (checkAuth()) render();
+      render();
+      svc.subscribeRealtime(async () => {
+        data = await svc.getAdminDashboardData();
+        render();
+      });
     });
   </script>
 </body>

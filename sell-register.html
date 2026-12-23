@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Artisan Registration | Tapy store</title>
+  <title>Seller Registration | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -17,86 +17,289 @@
   <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
 </head>
 <body class="collection page-sell-register" data-shell="public">
-  <main id="main-content" style="padding:48px 0 80px">
-    <div class="kk-container" style="max-width:740px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+  <main id="main-content" style="padding:48px 0 84px">
+    <div class="kk-container" style="max-width:780px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
         <div>
-          <p class="text-eyebrow">Artisan Onboarding · Autosaved</p>
+          <p class="text-eyebrow">Artisan &amp; Studio Onboarding</p>
           <h1 class="text-h1" style="margin-top:4px;color:var(--kk-forest)">Register your studio</h1>
         </div>
-        <span class="kk-tag">Demo</span>
+        <a href="seller-login.html" class="kk-btn kk-btn-ghost kk-btn-sm">Already approved? Seller sign in →</a>
       </div>
-      <div id="reg-root" class="kk-card"></div>
+      <div id="reg-root" class="kk-card kk-fade-in"></div>
     </div>
   </main>
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const DRAFT_KEY = "tapy_static_artisan_reg";
-      const { CRAFTS } = window.TapyData;
-      const { getState, saveState } = window.TapyApp;
-      let step = 0;
-      let form = { fullName: "", email: "", studioName: "", craft: CRAFTS[0].name, town: "", state: "", story: "", businessType: "Individual / Family Workshop (Demo)", dispatchPin: "" };
-      try { const s = localStorage.getItem(DRAFT_KEY); if (s) form = { ...form, ...JSON.parse(s) }; } catch {}
 
-      function persist() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); } catch {} }
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      const DRAFT_KEY = "tapy_seller_reg_draft_v2";
+      const { CRAFTS } = window.TapyData;
+      const { showToast, getState, saveState } = window.TapyApp;
+      const svc = window.TapyService;
+      const core = window.TapyCore;
+
+      let currentUser = await svc.getSessionUser();
+      let step = 0;
+      let profilePhotoFile = null;
+      let storeLogoFile = null;
+
+      let form = {
+        fullName: (currentUser && currentUser.fullName) || "",
+        email: (currentUser && currentUser.email) || "",
+        phone: (currentUser && currentUser.phone) || "",
+        password: "",
+        city: "",
+        state: "",
+        storeName: "",
+        storeDescription: "",
+        craftType: CRAFTS[0].name,
+        categories: [CRAFTS[0].name],
+        workshopLocation: "",
+        yearsExperience: "5",
+        dispatchTime: "3–5 business days",
+        packagingInfo: "Plastic-free kraft & corrugated cushioning",
+        productionCapacity: "15–30 handcrafted pieces / month",
+        returnPolicy: "7-day replacement for transit damage or manufacturing defects",
+        additionalInfo: "",
+        termsAccepted: false,
+      };
+
+      try {
+        const saved = localStorage.getItem(DRAFT_KEY);
+        if (saved) form = { ...form, ...JSON.parse(saved), password: "" };
+      } catch {}
+
+      if (currentUser && currentUser.sellerApplication && currentUser.sellerApplication.status === "REJECTED") {
+        const a = currentUser.sellerApplication;
+        form = {
+          ...form,
+          fullName: a.full_name || form.fullName,
+          email: a.email || form.email,
+          phone: a.phone || form.phone,
+          city: a.city || form.city,
+          state: a.state || form.state,
+          storeName: a.store_name || form.storeName,
+          storeDescription: a.store_description || form.storeDescription,
+          craftType: a.craft_type || form.craftType,
+          categories: a.product_categories || form.categories,
+          workshopLocation: a.workshop_location || form.workshopLocation,
+          yearsExperience: String(a.years_experience ?? form.yearsExperience),
+          dispatchTime: a.dispatch_time || form.dispatchTime,
+          packagingInfo: a.packaging_info || form.packagingInfo,
+          productionCapacity: a.production_capacity || form.productionCapacity,
+          returnPolicy: a.return_policy || form.returnPolicy,
+          additionalInfo: a.additional_business_info || form.additionalInfo,
+        };
+      }
+
+      function persistDraft() {
+        try {
+          const { password, ...safeCopy } = form;
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(safeCopy));
+        } catch {}
+      }
+
+      function validateStep(s) {
+        if (s === 0) {
+          if (!core.cleanStr(form.fullName) || form.fullName.trim().length < 2) return "Full name is required.";
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) return "Valid email address is required.";
+          if (!core.normalizeIndianMobile(form.phone)) return "Valid 10-digit Indian mobile number is required.";
+          if (!currentUser && (!form.password || form.password.length < 8)) return "Create a password (min 8 characters) for your seller account.";
+          if (!core.cleanStr(form.city) || !core.cleanStr(form.state)) return "City and State are required.";
+        } else if (s === 1) {
+          if (!core.cleanStr(form.storeName) || form.storeName.trim().length < 2) return "Store name is required.";
+          if (!core.cleanStr(form.storeDescription) || form.storeDescription.trim().length < 10) return "Please write a short store description (min 10 characters).";
+          if (!core.cleanStr(form.workshopLocation)) return "Workshop location is required.";
+        } else if (s === 2) {
+          if (!core.cleanStr(form.dispatchTime) || !core.cleanStr(form.packagingInfo) || !core.cleanStr(form.returnPolicy)) {
+            return "Dispatch time, packaging info, and return policy are required.";
+          }
+        }
+        return "";
+      }
 
       function render() {
         const root = document.getElementById("reg-root");
-        const stepLabels = ["1. Account", "2. Craft & story", "3. Business (Demo)", "4. Review"];
+        const esc = core.escHtml;
+        const stepLabels = ["1. Personal Info", "2. Store Info", "3. Business Info", "4. Review & Submit"];
+
         root.innerHTML = `
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px">
-            ${stepLabels.map((l, i) => `<span class="kk-badge ${i === step ? "kk-badge-loom" : i < step ? "kk-badge-sage" : "kk-badge-neutral"}">${l}</span>`).join("")}
+            ${stepLabels.map((l, i) => `<span class="kk-status-pill ${i === step ? "kk-tone-blue" : i < step ? "kk-tone-green" : "kk-tone-grey"}">${l}</span>`).join("")}
           </div>
+
+          <div id="reg-err" class="kk-tone-red" style="display:none;padding:12px;border-radius:8px;font-size:13px;margin-bottom:16px" role="alert"></div>
+
           ${step === 0 ? `
             <div style="display:flex;flex-direction:column;gap:14px">
-              <div class="kk-field"><label class="kk-label">Artisan name</label><input data-k="fullName" class="kk-input" value="${form.fullName}"></div>
-              <div class="kk-field"><label class="kk-label">Email address</label><input data-k="email" type="email" class="kk-input" value="${form.email}"></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="sr-name">Full name *</label><input id="sr-name" data-k="fullName" class="kk-input" value="${esc(form.fullName)}" placeholder="Artisan / founder name" required></div>
+                <div class="kk-field"><label class="kk-label" for="sr-phone">Mobile number *</label><input id="sr-phone" data-k="phone" type="tel" inputmode="numeric" class="kk-input" value="${esc(form.phone)}" placeholder="10-digit mobile" required></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="sr-email">Email address *</label><input id="sr-email" data-k="email" type="email" class="kk-input" value="${esc(form.email)}" ${currentUser ? "readonly" : ""} placeholder="studio@example.com" required></div>
+                ${!currentUser ? `<div class="kk-field"><label class="kk-label" for="sr-pass">Account password (min 8 chars) *</label><input id="sr-pass" data-k="password" type="password" class="kk-input" value="${esc(form.password)}" placeholder="Password for seller portal" required></div>` : `<div class="kk-field"><label class="kk-label">Account status</label><div class="kk-input" style="background:var(--kk-ivory)">Signed in as ${esc(currentUser.email)}</div></div>`}
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="sr-city">City / Town *</label><input id="sr-city" data-k="city" class="kk-input" value="${esc(form.city)}" placeholder="e.g. Bagru" required></div>
+                <div class="kk-field"><label class="kk-label" for="sr-state">State *</label><input id="sr-state" data-k="state" class="kk-input" value="${esc(form.state)}" placeholder="e.g. Rajasthan" required></div>
+              </div>
+              <div class="kk-field">
+                <label class="kk-label" for="sr-photo">Profile photograph (optional, JPG/PNG/WebP max 5 MB)</label>
+                <input id="sr-photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="kk-input">
+              </div>
             </div>
           ` : step === 1 ? `
             <div style="display:flex;flex-direction:column;gap:14px">
-              <div class="kk-field"><label class="kk-label">Studio name</label><input data-k="studioName" class="kk-input" value="${form.studioName}"></div>
-              <div class="kk-field"><label class="kk-label">Primary craft</label><select data-k="craft" class="kk-select">${CRAFTS.map((c) => `<option ${c.name === form.craft ? "selected" : ""}>${c.name}</option>`).join("")}</select></div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-                <div class="kk-field"><label class="kk-label">Town</label><input data-k="town" class="kk-input" value="${form.town}"></div>
-                <div class="kk-field"><label class="kk-label">State</label><input data-k="state" class="kk-input" value="${form.state}"></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="sr-store">Store name *</label><input id="sr-store" data-k="storeName" class="kk-input" value="${esc(form.storeName)}" placeholder="e.g. Bagru Vat & Block Studio" required></div>
+                <div class="kk-field"><label class="kk-label" for="sr-craft">Primary craftsmanship *</label><select id="sr-craft" data-k="craftType" class="kk-select">${CRAFTS.map((c) => `<option ${c.name === form.craftType ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
               </div>
-              <div class="kk-field"><label class="kk-label">Workshop story</label><textarea data-k="story" class="kk-textarea">${form.story}</textarea></div>
+              <div class="kk-field"><label class="kk-label" for="sr-desc">Store description *</label><textarea id="sr-desc" data-k="storeDescription" class="kk-textarea" rows="3" placeholder="Describe your craft tradition, techniques, and handmade process">${esc(form.storeDescription)}</textarea></div>
+              <div class="kk-field">
+                <span class="kk-label">Product categories</span>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+                  ${CRAFTS.map((c) => {
+                    const checked = form.categories.includes(c.name);
+                    return `<label class="kk-chip" style="cursor:pointer"><input type="checkbox" data-cat="${esc(c.name)}" ${checked ? "checked" : ""} style="margin-right:6px">${esc(c.name)}</label>`;
+                  }).join("")}
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="sr-loc">Workshop location *</label><input id="sr-loc" data-k="workshopLocation" class="kk-input" value="${esc(form.workshopLocation)}" placeholder="Village / Craft cluster / Town"></div>
+                <div class="kk-field"><label class="kk-label" for="sr-yrs">Years of experience</label><input id="sr-yrs" data-k="yearsExperience" type="number" min="0" max="100" class="kk-input" value="${esc(form.yearsExperience)}"></div>
+              </div>
+              <div class="kk-field">
+                <label class="kk-label" for="sr-logo">Store logo (optional, JPG/PNG/WebP max 5 MB)</label>
+                <input id="sr-logo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="kk-input">
+              </div>
             </div>
           ` : step === 2 ? `
             <div style="display:flex;flex-direction:column;gap:14px">
-              <div style="padding:12px 14px;border-radius:10px;background:#F6EBD8;color:var(--kk-ochre-text);font-size:13px">
-                Academic notice: Do not enter Aadhaar, PAN, or real bank account numbers.
+              <div class="kk-tone-amber" style="padding:12px 14px;border-radius:8px;font-size:13px">
+                Privacy Policy: Do not enter Aadhaar, PAN, or bank account credentials here. Settlements are coordinated securely after verification.
               </div>
-              <div class="kk-field"><label class="kk-label">Workshop structure (Demo)</label><select data-k="businessType" class="kk-select"><option>Individual / Family Workshop (Demo)</option><option>Artisan Self-Help Group (Demo)</option></select></div>
-              <div class="kk-field"><label class="kk-label">Dispatch pincode (Demo)</label><input data-k="dispatchPin" class="kk-input" value="${form.dispatchPin}"></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="sr-disp">Product dispatch time *</label><input id="sr-disp" data-k="dispatchTime" class="kk-input" value="${esc(form.dispatchTime)}"></div>
+                <div class="kk-field"><label class="kk-label" for="sr-cap">Estimated production capacity</label><input id="sr-cap" data-k="productionCapacity" class="kk-input" value="${esc(form.productionCapacity)}"></div>
+              </div>
+              <div class="kk-field"><label class="kk-label" for="sr-pack">Packaging information *</label><input id="sr-pack" data-k="packagingInfo" class="kk-input" value="${esc(form.packagingInfo)}"></div>
+              <div class="kk-field"><label class="kk-label" for="sr-ret">Return policy *</label><input id="sr-ret" data-k="returnPolicy" class="kk-input" value="${esc(form.returnPolicy)}"></div>
+              <div class="kk-field"><label class="kk-label" for="sr-add">Additional business information (optional)</label><textarea id="sr-add" data-k="additionalInfo" class="kk-textarea" rows="2">${esc(form.additionalInfo)}</textarea></div>
             </div>
           ` : `
-            <div style="font-size:15px">
-              <p><strong>Maker:</strong> ${form.fullName || "—"}</p>
-              <p><strong>Studio:</strong> ${form.studioName || "—"}</p>
-              <p><strong>Craft &amp; Origin:</strong> ${form.craft} · ${form.town}, ${form.state}</p>
+            <div style="display:flex;flex-direction:column;gap:14px;font-size:14px">
+              <div class="kk-card" style="background:var(--kk-ivory)">
+                <div style="display:flex;justify-content:space-between;align-items:center"><h2 class="font-display" style="margin:0;font-size:22px">1. Personal Information</h2><button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-edit-step="0">Edit</button></div>
+                <p style="margin:8px 0 0">${esc(form.fullName)} · ${esc(form.email)} · ${esc(form.phone)}<br>${esc(form.city)}, ${esc(form.state)}</p>
+              </div>
+              <div class="kk-card" style="background:var(--kk-ivory)">
+                <div style="display:flex;justify-content:space-between;align-items:center"><h2 class="font-display" style="margin:0;font-size:22px">2. Store Information</h2><button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-edit-step="1">Edit</button></div>
+                <p style="margin:8px 0 0"><strong>${esc(form.storeName)}</strong> · ${esc(form.craftType)} (${esc(form.yearsExperience)} yrs)<br>Workshop: ${esc(form.workshopLocation)}<br>Categories: ${esc(form.categories.join(", "))}<br>${esc(form.storeDescription)}</p>
+              </div>
+              <div class="kk-card" style="background:var(--kk-ivory)">
+                <div style="display:flex;justify-content:space-between;align-items:center"><h2 class="font-display" style="margin:0;font-size:22px">3. Business Information</h2><button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-edit-step="2">Edit</button></div>
+                <p style="margin:8px 0 0">Dispatch: ${esc(form.dispatchTime)} · Capacity: ${esc(form.productionCapacity)}<br>Packaging: ${esc(form.packagingInfo)}<br>Returns: ${esc(form.returnPolicy)}</p>
+              </div>
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">
+                <input type="checkbox" id="sr-terms" ${form.termsAccepted ? "checked" : ""} style="margin-top:3px">
+                <span>I confirm that all products listed will be authentic handcrafted items and accept Tapy Store’s seller terms.</span>
+              </label>
             </div>
           `}
+
           <div style="display:flex;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid var(--kk-linen)">
             <button type="button" id="reg-back" class="kk-btn kk-btn-secondary" ${step === 0 ? "disabled" : ""}>Back</button>
-            ${step < 3 ? `<button type="button" id="reg-next" class="kk-btn kk-btn-primary">Continue</button>` : `<button type="button" id="reg-sub" class="kk-btn kk-btn-primary">Submit demo application</button>`}
+            ${step < 3 ? `<button type="button" id="reg-next" class="kk-btn kk-btn-primary">Continue</button>` : `<button type="button" id="reg-sub" class="kk-btn kk-btn-forest">Submit Seller Application</button>`}
           </div>
         `;
-        root.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("input", () => { form[el.getAttribute("data-k")] = el.value; persist(); }));
-        root.querySelector("#reg-back").addEventListener("click", () => { if (step > 0) { step--; render(); } });
-        const nxt = root.querySelector("#reg-next");
-        if (nxt) nxt.addEventListener("click", () => { step++; render(); });
-        const sub = root.querySelector("#reg-sub");
-        if (sub) sub.addEventListener("click", () => {
-          const st = getState();
-          st.applications.unshift({ id: "app-" + Date.now(), name: form.fullName || "Applicant", studioName: form.studioName || "New Studio", craft: form.craft, town: form.town || "India", state: form.state || "", story: form.story || "Submitted via registration.", status: "PENDING" });
-          saveState();
-          try { localStorage.removeItem(DRAFT_KEY); } catch {}
-          root.innerHTML = `<div style="text-align:center;padding:28px"><span class="kk-tag">Demo</span><h2 class="font-display" style="font-size:32px;color:var(--kk-forest)">Application Recorded</h2><p>Queued for coordinator review in Admin Console.</p><a href="artisan.html" class="kk-btn kk-btn-primary">View onboarding checklist</a></div>`;
+
+        const errBox = document.getElementById("reg-err");
+        const showErr = (m) => { errBox.style.display = m ? "block" : "none"; errBox.textContent = m || ""; };
+
+        root.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("input", () => {
+          form[el.getAttribute("data-k")] = el.value;
+          persistDraft();
+        }));
+        root.querySelectorAll("[data-cat]").forEach((el) => el.addEventListener("change", () => {
+          const cat = el.getAttribute("data-cat");
+          if (el.checked && !form.categories.includes(cat)) form.categories.push(cat);
+          if (!el.checked) form.categories = form.categories.filter((c) => c !== cat);
+          persistDraft();
+        }));
+        const photoEl = document.getElementById("sr-photo");
+        if (photoEl) photoEl.addEventListener("change", (e) => { profilePhotoFile = e.target.files[0] || null; });
+        const logoEl = document.getElementById("sr-logo");
+        if (logoEl) logoEl.addEventListener("change", (e) => { storeLogoFile = e.target.files[0] || null; });
+        const termsEl = document.getElementById("sr-terms");
+        if (termsEl) termsEl.addEventListener("change", (e) => { form.termsAccepted = e.target.checked; persistDraft(); });
+        root.querySelectorAll("[data-edit-step]").forEach((b) => b.addEventListener("click", () => { step = Number(b.getAttribute("data-edit-step")); render(); }));
+
+        document.getElementById("reg-back").addEventListener("click", () => { if (step > 0) { step--; render(); } });
+        const nxt = document.getElementById("reg-next");
+        if (nxt) nxt.addEventListener("click", () => {
+          const msg = validateStep(step);
+          if (msg) return showErr(msg);
+          step++;
+          render();
+        });
+
+        const sub = document.getElementById("reg-sub");
+        if (sub) sub.addEventListener("click", async () => {
+          if (!form.termsAccepted) return showErr("Please accept the marketplace seller terms before submitting.");
+          sub.disabled = true;
+          sub.textContent = "Submitting application…";
+          try {
+            if (!currentUser) {
+              const regRes = await svc.signUpBuyer({
+                fullName: form.fullName,
+                email: form.email,
+                phone: core.normalizeIndianMobile(form.phone),
+                password: form.password,
+              });
+              if (regRes.needsEmailVerification) {
+                showToast("Check your email to verify your account before signing in.");
+                window.location.href = "seller-login.html";
+                return;
+              }
+              currentUser = regRes.user;
+            }
+            const app = await svc.submitSellerApplication(
+              { ...form, phone: core.normalizeIndianMobile(form.phone) },
+              profilePhotoFile,
+              storeLogoFile
+            );
+            const st = getState();
+            st.user = { id: currentUser.id, email: currentUser.email, name: form.fullName, role: "artisan", artisanApproved: false };
+            saveState();
+            try { localStorage.removeItem(DRAFT_KEY); } catch {}
+
+            root.innerHTML = `
+              <div style="text-align:center;padding:32px">
+                <span class="kk-status-pill kk-tone-amber">Pending Verification</span>
+                <h2 class="font-display" style="margin:14px 0 8px;font-size:34px;color:var(--kk-forest)">Application Submitted</h2>
+                <p style="max-width:520px;margin:0 auto 20px;color:var(--kk-mist)">
+                  Your studio <strong>${esc(app.store_name)}</strong> has been queued for administrator verification. You can sign in anytime to check your application status.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+                  <a href="artisan.html" class="kk-btn kk-btn-forest">View Application Status</a>
+                  <a href="index.html" class="kk-btn kk-btn-secondary">Return to Marketplace</a>
+                </div>
+              </div>
+            `;
+          } catch (err) {
+            showErr(err.message || "Could not submit application.");
+            sub.disabled = false;
+            sub.textContent = "Submit Seller Application";
+          }
         });
       }
+
       render();
     });
   </script>

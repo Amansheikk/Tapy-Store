@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout (Test Mode) | Tapy store</title>
+  <title>Checkout via WhatsApp | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -17,9 +17,12 @@
   <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
 </head>
 <body class="collection page-checkout" data-shell="public">
-  <main id="main-content" style="padding:48px 0 80px">
+  <main id="main-content" style="padding:48px 0 84px">
     <div class="kk-container" id="co-root"></div>
   </main>
 
@@ -30,15 +33,131 @@
   </style>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const { getState, saveState, formatPaise } = window.TapyApp;
-      const st = getState();
-      if (!st.user) {
+    document.addEventListener("DOMContentLoaded", async function () {
+      const { getState, getParam, formatPaise } = window.TapyApp;
+      const svc = window.TapyService;
+      const core = window.TapyCore;
+      const esc = core.escHtml;
+      const root = document.getElementById("co-root");
+
+      const user = await svc.getSessionUser();
+      if (!user) {
         window.location.href = "auth.html?next=checkout.html";
         return;
       }
 
-      const root = document.getElementById("co-root");
+      await svc.syncPublicCatalog();
+      const st = getState();
+      const IDEM_KEY = "tapy_checkout_idem_v2";
+      const RETURN_ORDER_PARAM = getParam("order");
+
+      const WHATSAPP_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.84 11.84 0 0 0 5.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42Zm-8.45 18.3h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.24c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.9a9.8 9.8 0 0 1 2.9 6.97c0 5.45-4.43 9.88-9.85 9.88Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.09 3.19 5.06 4.47.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/></svg>`;
+
+      function getOrCreateIdempotencyKey() {
+        const fp = (st.cart || []).map((c) => `${c.productId}:${c.variantId}:${c.quantity}`).sort().join("|") + "::" + user.id;
+        try {
+          const raw = sessionStorage.getItem(IDEM_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.fp === fp && p.key) return p.key;
+          }
+          const key = "tapy_" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2));
+          sessionStorage.setItem(IDEM_KEY, JSON.stringify({ fp, key }));
+          return key;
+        } catch {
+          return "tapy_" + Date.now();
+        }
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(text); return true; } catch {}
+        }
+        return false;
+      }
+
+      function renderSavedOrderPanel(savedOrder) {
+        const waInfo = core.buildBuyerWhatsAppURL(savedOrder, svc.getConfig().storeWhatsAppNumber);
+        const stMeta = core.STATUS_META[savedOrder.order_status] || { label: savedOrder.order_status, tone: "amber" };
+        const payMeta = core.STATUS_META[savedOrder.payment_status] || { label: savedOrder.payment_status, tone: "amber" };
+        const isClosed = ["CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "REJECTED", "CANCELLED", "EXPIRED", "RETURNED"].includes(savedOrder.order_status);
+
+        root.innerHTML = `
+          <div class="kk-card kk-fade-in" style="max-width:720px;margin:0 auto;padding:32px;border-top:4px solid #128C7E">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+              <span class="kk-status-pill kk-tone-${stMeta.tone}">${esc(stMeta.label)}</span>
+              <span class="kk-status-pill kk-tone-${payMeta.tone}">${esc(payMeta.label)}</span>
+            </div>
+            <h1 class="text-h2" style="margin:0 0 8px;color:var(--kk-forest)">
+              ${savedOrder.order_status === "PENDING_APPROVAL"
+                ? "Request saved · Pending approval."
+                : `Order ${esc(stMeta.label)}`}
+            </h1>
+            <p style="margin:0 0 18px;font-size:15px;color:var(--kk-mist)">
+              ${savedOrder.order_status === "PENDING_APPROVAL"
+                ? "If you haven’t sent your WhatsApp message, reopen it and press Send. Your bag and request remain safely recorded."
+                : "Live status from the marketplace database. Reordering through this closed request link is disabled."}
+            </p>
+
+            <div style="padding:16px;border-radius:10px;background:var(--kk-ivory);border:1px solid var(--kk-linen);margin-bottom:18px;font-size:14px">
+              <div style="display:flex;justify-content:space-between;padding:4px 0"><span style="color:var(--kk-mist)">Order ID</span><strong>${esc(savedOrder.order_number)}</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0"><span style="color:var(--kk-mist)">Total Payable</span><strong class="text-price">${core.formatINR(savedOrder.grand_total_paise)}</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0"><span style="color:var(--kk-mist)">Store WhatsApp</span><strong>${core.STORE_WHATSAPP_DISPLAY}</strong></div>
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--kk-linen)">
+                ${(savedOrder.items || []).map((it) => `<div>• ${esc(it.product_name)} (${esc(it.variant_label)}) × ${it.quantity} — <strong>${core.formatINR(it.subtotal_paise)}</strong></div>`).join("")}
+              </div>
+            </div>
+
+            ${waInfo.isLongCart ? `
+              <div class="kk-tone-amber" style="padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px">
+                This cart has many items. The WhatsApp link uses a short draft with your Order ID (${esc(savedOrder.order_number)}) and total; use <strong>Copy Order Details</strong> below to paste the full list.
+              </div>
+            ` : ""}
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px">
+              ${isClosed
+                ? `<button type="button" class="kk-btn kk-btn-whatsapp kk-btn-sm" disabled title="Order is closed">WhatsApp Closed (${esc(stMeta.label)})</button>`
+                : `<a href="${esc(waInfo.url)}" id="co-reopen-wa" class="kk-btn kk-btn-whatsapp kk-btn-sm">${WHATSAPP_ICON}<span>Open WhatsApp Again</span></a>`}
+              <button type="button" id="co-copy-draft" class="kk-btn kk-btn-secondary kk-btn-sm">Copy Order Details</button>
+              <a href="account.html?tab=orders" class="kk-btn kk-btn-forest kk-btn-sm">View My Orders</a>
+              <a href="shop.html" class="kk-btn kk-btn-ghost kk-btn-sm">Continue Shopping</a>
+            </div>
+
+            <div id="co-manual-copy-box" style="display:none;margin-top:14px">
+              <label class="kk-label" for="co-manual-text">Copy manually if clipboard access was blocked:</label>
+              <textarea id="co-manual-text" class="kk-textarea" rows="6" readonly>${esc(waInfo.fullDraft)}</textarea>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("co-copy-draft").addEventListener("click", async () => {
+          const ok = await copyText(waInfo.fullDraft);
+          if (ok) {
+            window.TapyApp.showToast("Full order details copied!");
+          } else {
+            const box = document.getElementById("co-manual-copy-box");
+            box.style.display = "block";
+            const ta = document.getElementById("co-manual-text");
+            ta.focus();
+            ta.select();
+          }
+        });
+      }
+
+      if (RETURN_ORDER_PARAM) {
+        try {
+          const existing = await svc.getOrderById(RETURN_ORDER_PARAM);
+          if (existing) {
+            renderSavedOrderPanel(existing);
+            svc.subscribeRealtime(async () => {
+              const refreshed = await svc.getOrderById(RETURN_ORDER_PARAM);
+              if (refreshed) renderSavedOrderPanel(refreshed);
+            });
+            return;
+          }
+        } catch {}
+      }
+
       if (!st.cart.length) {
         root.innerHTML = `<div class="kk-card" style="text-align:center;padding:48px">
           <h1 class="font-display" style="margin:0;font-size:32px;color:var(--kk-forest)">Your bag is empty</h1>
@@ -47,148 +166,217 @@
         return;
       }
 
-      const map = new Map();
-      for (const item of st.cart) {
-        const g = map.get(item.artisanId) || { artisanId: item.artisanId, artisanName: item.artisanName, artisanTown: item.artisanTown, subtotalPaise: 0, items: [] };
-        g.subtotalPaise += item.pricePaise * item.quantity;
-        g.items.push(item);
-        map.set(item.artisanId, g);
+      const savedAddresses = await svc.getAddresses();
+      const catalogById = new Map(window.TapyData.PRODUCTS.map((p) => [p.id, p]));
+      const lineItems = st.cart.map((c) => {
+        const prod = catalogById.get(c.productId);
+        const v = prod && prod.variants.find((x) => x.id === c.variantId);
+        const unitPrice = (v && v.pricePaise) || c.pricePaise;
+        return {
+          ...c,
+          rawProductId: c.productId,
+          sku: (prod && prod.sku) || c.productId.toUpperCase(),
+          category: (prod && prod.craft) || "Handicraft",
+          size: (v && v.size) || "",
+          colour: (v && v.colour) || "",
+          material: (prod && prod.materials ? prod.materials.join(", ") : ""),
+          unitPricePaise: unitPrice,
+          subtotalPaise: unitPrice * c.quantity,
+        };
+      });
+
+      const studioMap = new Map();
+      for (const it of lineItems) {
+        const g = studioMap.get(it.artisanId) || { artisanId: it.artisanId, artisanName: it.artisanName, artisanTown: it.artisanTown, items: [] };
+        g.items.push(it);
+        studioMap.set(it.artisanId, g);
       }
-      const groups = Array.from(map.values());
-      const subtotal = st.cart.reduce((s, i) => s + i.pricePaise * i.quantity, 0);
+      const groups = Array.from(studioMap.values());
+      const subtotal = lineItems.reduce((s, i) => s + i.subtotalPaise, 0);
       const shipping = groups.length * 10000;
-      const total = subtotal + shipping;
+      const grandTotal = subtotal + shipping;
+      const defaultAddr = savedAddresses.find((a) => a.is_default) || savedAddresses[0] || null;
 
       root.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
           <div>
-            <p class="text-eyebrow">Academic Test-Mode Checkout</p>
+            <p class="text-eyebrow">Verified Multi-Vendor Checkout</p>
             <h1 class="text-h1" style="margin-top:4px;color:var(--kk-forest)">Checkout</h1>
           </div>
-          <span class="kk-tag kk-tag-warn">Test mode</span>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px" aria-label="Checkout progress">
-          <span class="kk-badge kk-badge-loom">1. Delivery Address</span>
-          <span class="kk-badge kk-badge-loom">2. Studio Shipping</span>
-          <span class="kk-badge kk-badge-ochre">3. Test-Mode Payment</span>
+          <span class="kk-status-pill kk-tone-blue">Signed in: ${esc(user.fullName || user.email)}</span>
         </div>
 
         <div id="co-grid" style="display:grid;grid-template-columns:1fr;gap:32px">
           <form id="co-form" style="display:flex;flex-direction:column;gap:18px" novalidate>
-            <section class="kk-card">
-              <h2 class="font-display" style="margin:0 0 16px;font-size:26px;color:var(--kk-forest)">1. Delivery Address</h2>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px">
-                <div class="kk-field"><label class="kk-label" for="co-name">Recipient name *</label><input id="co-name" class="kk-input" value="Ananya Rao" required></div>
-                <div class="kk-field"><label class="kk-label" for="co-phone">Mobile number *</label><input id="co-phone" class="kk-input" value="9845012345" required></div>
-              </div>
-              <div class="kk-field" style="margin-top:14px"><label class="kk-label" for="co-line1">Street / House address *</label><input id="co-line1" class="kk-input" value="42, 3rd Cross, Malleshwaram" required></div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:14px;margin-top:14px">
-                <div class="kk-field"><label class="kk-label" for="co-city">City *</label><input id="co-city" class="kk-input" value="Bengaluru" required></div>
-                <div class="kk-field"><label class="kk-label" for="co-state">State *</label><input id="co-state" class="kk-input" value="Karnataka" required></div>
-                <div class="kk-field"><label class="kk-label" for="co-pin">Pincode *</label><input id="co-pin" class="kk-input" maxlength="6" value="560003" required></div>
-              </div>
-            </section>
+            ${savedAddresses.length ? `
+              <section class="kk-card">
+                <h2 class="font-display" style="margin:0 0 10px;font-size:22px;color:var(--kk-forest)">Saved Addresses</h2>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  ${savedAddresses.map((a) => `<button type="button" class="kk-chip" data-pick-addr="${esc(a.id)}">${esc(a.label)} — ${esc(a.city)} (${esc(a.pincode)})</button>`).join("")}
+                </div>
+              </section>
+            ` : ""}
 
             <section class="kk-card">
-              <h2 class="font-display" style="margin:0 0 14px;font-size:26px;color:var(--kk-forest)">2. Studio Delivery</h2>
-              ${groups.map((g) => `<div style="display:flex;justify-content:space-between;padding:10px 14px;border:1px solid var(--kk-linen);border-radius:10px;background:var(--kk-ivory);margin-bottom:8px;font-size:14px">
-                <span><strong>${g.artisanName}</strong> · ${g.artisanTown} (3–6 days)</span>
-                <span class="text-price">₹100</span>
-              </div>`).join("")}
+              <h2 class="font-display" style="margin:0 0 16px;font-size:26px;color:var(--kk-forest)">1. Customer &amp; Delivery Address</h2>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+                <div class="kk-field"><label class="kk-label" for="co-name">Full name *</label><input id="co-name" class="kk-input" value="${esc((defaultAddr && defaultAddr.full_name) || user.fullName || "")}" required></div>
+                <div class="kk-field"><label class="kk-label" for="co-phone">Mobile number *</label><input id="co-phone" type="tel" inputmode="numeric" class="kk-input" value="${esc((defaultAddr && defaultAddr.phone) || user.phone || "")}" required maxlength="14"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:12px">
+                <div class="kk-field"><label class="kk-label" for="co-whatsapp">WhatsApp number (if different)</label><input id="co-whatsapp" type="tel" inputmode="numeric" class="kk-input" value="${esc((defaultAddr && defaultAddr.whatsapp_phone) || user.whatsappPhone || "")}" placeholder="Leave blank if same" maxlength="14"></div>
+                <div class="kk-field"><label class="kk-label" for="co-email">Email address</label><input id="co-email" type="email" class="kk-input" value="${esc(user.email || "")}"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:12px">
+                <div class="kk-field"><label class="kk-label" for="co-house">House / Flat No.</label><input id="co-house" class="kk-input" value="${esc((defaultAddr && defaultAddr.house_flat) || "")}"></div>
+                <div class="kk-field"><label class="kk-label" for="co-building">Building</label><input id="co-building" class="kk-input" value="${esc((defaultAddr && defaultAddr.building) || "")}"></div>
+              </div>
+              <div class="kk-field" style="margin-top:12px"><label class="kk-label" for="co-line1">Street address *</label><input id="co-line1" class="kk-input" value="${esc((defaultAddr && defaultAddr.street) || "")}" required></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:12px">
+                <div class="kk-field"><label class="kk-label" for="co-area">Area / Locality</label><input id="co-area" class="kk-input" value="${esc((defaultAddr && defaultAddr.area) || "")}"></div>
+                <div class="kk-field"><label class="kk-label" for="co-landmark">Landmark</label><input id="co-landmark" class="kk-input" value="${esc((defaultAddr && defaultAddr.landmark) || "")}"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin-top:12px">
+                <div class="kk-field"><label class="kk-label" for="co-city">City *</label><input id="co-city" class="kk-input" value="${esc((defaultAddr && defaultAddr.city) || "")}" required></div>
+                <div class="kk-field"><label class="kk-label" for="co-district">District</label><input id="co-district" class="kk-input" value="${esc((defaultAddr && defaultAddr.district) || "")}"></div>
+                <div class="kk-field"><label class="kk-label" for="co-state">State *</label><input id="co-state" class="kk-input" value="${esc((defaultAddr && defaultAddr.state) || "")}" required></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:12px">
+                <div class="kk-field"><label class="kk-label" for="co-pin">Pincode *</label><input id="co-pin" inputmode="numeric" maxlength="6" class="kk-input" value="${esc((defaultAddr && defaultAddr.pincode) || "")}" required></div>
+                <div class="kk-field"><label class="kk-label" for="co-country">Country</label><input id="co-country" class="kk-input" value="${esc((defaultAddr && defaultAddr.country) || "India")}"></div>
+              </div>
+              <div class="kk-field" style="margin-top:12px"><label class="kk-label" for="co-notes">Delivery instructions (optional)</label><textarea id="co-notes" class="kk-textarea" rows="2" placeholder="Optional delivery notes"></textarea></div>
+              <label style="display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;cursor:pointer">
+                <input type="checkbox" id="co-save-addr" ${savedAddresses.length === 0 ? "checked" : ""}>
+                <span>Save this address to my buyer profile</span>
+              </label>
             </section>
 
             <section class="kk-card" style="display:flex;flex-direction:column;gap:14px">
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <h2 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">3. Payment (Test Mode)</h2>
-                <span class="kk-tag kk-tag-warn">Test mode</span>
+              <h2 class="font-display" style="margin:0;font-size:26px;color:var(--kk-forest)">2. Review &amp; Submit via WhatsApp</h2>
+              <div class="kk-tone-amber" style="padding:12px 14px;border-radius:8px;font-size:13px">
+                We’ll save your request and open WhatsApp with your order details and delivery address. Review the message and press <strong>Send</strong>. No payment is taken now.
               </div>
-              <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--kk-linen);border-radius:10px;cursor:pointer">
-                <input type="radio" name="paymethod" value="razorpay_test" checked>
-                <span>Razorpay Gateway (Test Mode)</span>
-              </label>
-              <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--kk-linen);border-radius:10px;cursor:pointer">
-                <input type="radio" name="paymethod" value="cod">
-                <span>Cash on Delivery (Demo)</span>
-              </label>
-
-              <div style="padding:14px;border-radius:10px;border:1px solid rgba(47,124,116,0.3);background:rgba(220,237,232,0.45)">
-                <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-forest)">Test-mode verification simulator</p>
-                <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px">
-                  <label><input type="radio" name="outcome" value="VERIFIED" checked> Verified Signature</label>
-                  <label><input type="radio" name="outcome" value="PENDING"> Pending Webhook</label>
-                  <label><input type="radio" name="outcome" value="FAILED"> Declined Payment</label>
-                </div>
-              </div>
-
-              <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer">
-                <input type="checkbox" id="co-terms" style="width:18px;height:18px">
-                <span>I understand this is an academic test-mode checkout and no real money moves.</span>
-              </label>
-
-              <p id="co-err" class="kk-error" style="margin:0"></p>
-              <button type="submit" class="kk-btn kk-btn-primary kk-btn-lg kk-btn-full">Place test order · ${formatPaise(total)}</button>
+              <p id="co-err" class="kk-error" style="margin:0" role="alert"></p>
+              <button type="submit" id="co-wa-btn" class="kk-btn kk-btn-lg kk-btn-full kk-btn-whatsapp">
+                ${WHATSAPP_ICON}
+                <span id="co-wa-btn-text">Place Order via WhatsApp · ${formatPaise(grandTotal)}</span>
+              </button>
             </section>
           </form>
 
           <aside class="kk-card" style="position:sticky;top:96px">
-            <h2 class="font-display" style="margin:0 0 16px;font-size:26px;color:var(--kk-forest)">Summary by Studio</h2>
+            <h2 class="font-display" style="margin:0 0 16px;font-size:26px;color:var(--kk-forest)">Order Preview</h2>
             ${groups.map((g) => `
               <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--kk-linen)">
-                <p style="margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-mist)">${g.artisanName}</p>
-                ${g.items.map((i) => `<div style="display:flex;justify-content:space-between;font-size:14px"><span>${i.name} × ${i.quantity}</span><span class="text-price">${formatPaise(i.pricePaise * i.quantity)}</span></div>`).join("")}
+                <p style="margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--kk-mist)">${esc(g.artisanName)}</p>
+                ${g.items.map((i) => `<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><span>${esc(i.name)} (${esc(i.variantLabel)}) × ${i.quantity}</span><span class="text-price">${formatPaise(i.subtotalPaise)}</span></div>`).join("")}
               </div>
             `).join("")}
             <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--kk-mist)">Subtotal</span><span class="text-price">${formatPaise(subtotal)}</span></div>
             <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="color:var(--kk-mist)">Studio shipping (${groups.length})</span><span class="text-price">${formatPaise(shipping)}</span></div>
             <div style="display:flex;justify-content:space-between;border-top:1px solid var(--kk-linen);padding-top:12px;font-size:18px;font-weight:700;color:var(--kk-forest)">
-              <span>Total</span><span class="text-price">${formatPaise(total)}</span>
+              <span>Total Payable</span><span class="text-price">${formatPaise(grandTotal)}</span>
             </div>
           </aside>
         </div>
       `;
 
-      document.getElementById("co-form").addEventListener("submit", (e) => {
+      root.querySelectorAll("[data-pick-addr]").forEach((btn) => btn.addEventListener("click", () => {
+        const a = savedAddresses.find((x) => x.id === btn.getAttribute("data-pick-addr"));
+        if (!a) return;
+        document.getElementById("co-name").value = a.full_name || "";
+        document.getElementById("co-phone").value = a.phone || "";
+        document.getElementById("co-whatsapp").value = a.whatsapp_phone || "";
+        document.getElementById("co-house").value = a.house_flat || "";
+        document.getElementById("co-building").value = a.building || "";
+        document.getElementById("co-line1").value = a.street || "";
+        document.getElementById("co-area").value = a.area || "";
+        document.getElementById("co-landmark").value = a.landmark || "";
+        document.getElementById("co-city").value = a.city || "";
+        document.getElementById("co-district").value = a.district || "";
+        document.getElementById("co-state").value = a.state || "";
+        document.getElementById("co-pin").value = a.pincode || "";
+        document.getElementById("co-country").value = a.country || "India";
+      }));
+
+      const form = document.getElementById("co-form");
+      const errEl = document.getElementById("co-err");
+      const btn = document.getElementById("co-wa-btn");
+      const btnText = document.getElementById("co-wa-btn-text");
+      let isSubmitting = false;
+
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const err = document.getElementById("co-err");
-        err.textContent = "";
-        const fullName = document.getElementById("co-name").value.trim();
-        const phone = document.getElementById("co-phone").value.trim();
-        const line1 = document.getElementById("co-line1").value.trim();
-        const city = document.getElementById("co-city").value.trim();
-        const stateName = document.getElementById("co-state").value.trim();
-        const pincode = document.getElementById("co-pin").value.trim();
+        if (isSubmitting) return;
 
-        if (!fullName || !/^\d{10}$/.test(phone) || !line1 || !city || !stateName || !/^\d{6}$/.test(pincode)) {
-          err.textContent = "Please complete all address fields with a 10-digit mobile and 6-digit pincode.";
+        form.querySelectorAll(".kk-input-invalid").forEach((el) => el.classList.remove("kk-input-invalid"));
+        errEl.textContent = "";
+
+        const customer = {
+          fullName: document.getElementById("co-name").value.trim(),
+          phone: core.normalizeIndianMobile(document.getElementById("co-phone").value),
+          rawWhatsappPhone: document.getElementById("co-whatsapp").value.trim(),
+          whatsappPhone: core.normalizeIndianMobile(document.getElementById("co-whatsapp").value),
+          email: document.getElementById("co-email").value.trim(),
+          houseFlat: document.getElementById("co-house").value.trim(),
+          building: document.getElementById("co-building").value.trim(),
+          street: document.getElementById("co-line1").value.trim(),
+          area: document.getElementById("co-area").value.trim(),
+          landmark: document.getElementById("co-landmark").value.trim(),
+          city: document.getElementById("co-city").value.trim(),
+          district: document.getElementById("co-district").value.trim(),
+          state: document.getElementById("co-state").value.trim(),
+          pincode: document.getElementById("co-pin").value.trim(),
+          country: document.getElementById("co-country").value.trim() || "India",
+          notes: document.getElementById("co-notes").value.trim(),
+        };
+
+        const val = core.validateCheckoutForm(customer, lineItems);
+        if (!val.valid) {
+          val.errors.forEach((er) => {
+            const el = document.getElementById(er.fieldId);
+            if (el) el.classList.add("kk-input-invalid");
+          });
+          errEl.textContent = val.errors[0].message;
+          const first = document.getElementById(val.errors[0].fieldId);
+          if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
-        if (!document.getElementById("co-terms").checked) {
-          err.textContent = "Please confirm the academic demo checkout terms.";
-          return;
+
+        isSubmitting = true;
+        btn.disabled = true;
+        btnText.textContent = "Saving order request…";
+
+        try {
+          if (document.getElementById("co-save-addr").checked) {
+            await svc.saveAddress({ ...customer, label: "Delivery" }).catch(() => {});
+          }
+
+          const idempotencyKey = getOrCreateIdempotencyKey();
+          const res = await svc.createOrderAtomic({
+            idempotencyKey,
+            customer,
+            items: lineItems,
+          });
+          const savedOrder = res.order;
+          const waInfo = core.buildBuyerWhatsAppURL(savedOrder, svc.getConfig().storeWhatsAppNumber);
+
+          try {
+            window.history.replaceState(null, "", "checkout.html?order=" + encodeURIComponent(savedOrder.id));
+          } catch {}
+
+          // Render saved pending order panel immediately (cart remains intact)
+          renderSavedOrderPanel(savedOrder);
+
+          // Reliable same-tab handoff avoids browser popup blocking
+          window.location.assign(waInfo.url);
+        } catch (err) {
+          isSubmitting = false;
+          btn.disabled = false;
+          btnText.textContent = `Place Order via WhatsApp · ${formatPaise(grandTotal)}`;
+          errEl.textContent = err.message || "Could not save your order request. Your details are preserved — please retry.";
         }
-
-        const payMethod = document.querySelector("input[name='paymethod']:checked").value;
-        const outcome = payMethod === "cod" ? "VERIFIED" : document.querySelector("input[name='outcome']:checked").value;
-        const orderId = "ord-" + Date.now();
-        const orderNumber = "TAPY-2026-" + String(1000 + st.orders.length + 1);
-
-        st.orders.unshift({
-          id: orderId,
-          orderNumber,
-          userEmail: st.user.email,
-          totalPaise: total,
-          shippingPaise: shipping,
-          paymentMethod: payMethod,
-          paymentStatus: outcome,
-          failureReason: outcome === "FAILED" ? "Payment declined during test-mode check." : undefined,
-          address: { fullName, phone, line1, city, state: stateName, pincode },
-          groups: groups.map((g) => ({ ...g, status: outcome === "VERIFIED" ? "CONFIRMED" : "PLACED" })),
-          createdAt: new Date().toISOString()
-        });
-        if (outcome !== "FAILED") st.cart = [];
-        saveState();
-        window.location.href = "checkout-result.html?id=" + encodeURIComponent(orderId);
       });
     });
   </script>

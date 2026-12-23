@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Customer Account &amp; Orders | Tapy store</title>
+  <title>Buyer Dashboard &amp; Orders | Tapy store</title>
   <link rel="icon" href="assets/images/brand/jali.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/js/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -17,84 +17,300 @@
   <script defer src="assets/js/vendor/lenis.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/marketplace-core.js"></script>
+  <script defer src="assets/js/supabase-service.js"></script>
 </head>
-<body class="collection page-account" data-shell="public">
-  <main id="main-content" style="padding:48px 0 80px">
-    <div class="kk-container" id="acc-root"></div>
-  </main>
+<body class="collection page-account" data-shell="none">
+  <div id="buyer-mob-bar">
+    <div class="kk-dash-topbar-mobile" style="background:var(--kk-forest);color:var(--kk-ivory)">
+      <a href="index.html" class="kk-wordmark kk-wordmark-dark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
+      <button type="button" id="acc-logout-m" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-gold-light)">Logout</button>
+    </div>
+    <nav class="kk-dash-mobile-pills" id="acc-nav-m" aria-label="Buyer navigation"></nav>
+  </div>
+
+  <div class="kk-dash-shell">
+    <aside class="kk-dash-sidebar forest">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <a href="index.html" class="kk-wordmark kk-wordmark-dark"><span class="kk-wordmark-main">Tapy</span><span class="kk-wordmark-sub">store</span></a>
+          <span class="kk-tag" style="color:var(--kk-forest)">Buyer</span>
+        </div>
+        <div id="acc-user-badge" style="font-size:12px;color:var(--kk-gold-light);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.12)"></div>
+        <nav id="acc-nav" style="display:flex;flex-direction:column;gap:2px" aria-label="Buyer dashboard"></nav>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;display:flex;flex-direction:column;gap:4px">
+        <a href="shop.html" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:var(--kk-gold-light);justify-content:flex-start;width:100%">← Continue Shopping</a>
+        <button type="button" id="acc-logout" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#F5C2B8;justify-content:flex-start;width:100%">Logout</button>
+      </div>
+    </aside>
+    <main class="kk-dash-main" id="acc-main"></main>
+  </div>
+
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const { getState, saveState, formatPaise } = window.TapyApp;
-      const st = getState();
-      if (!st.user) {
+    document.addEventListener("DOMContentLoaded", async function () {
+      const { getState, saveState, getParam, showToast, confirmDialog } = window.TapyApp;
+      const svc = window.TapyService;
+      const core = window.TapyCore;
+      const esc = core.escHtml;
+
+      const user = await svc.getSessionUser();
+      if (!user) {
         window.location.href = "auth.html?next=account.html";
         return;
       }
 
-      const steps = ["Placed", "Confirmed", "Packed", "Shipped", "Delivered"];
-      document.getElementById("acc-root").innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;border-bottom:1px solid var(--kk-linen);padding-bottom:20px;margin-bottom:32px">
-          <div>
-            <span class="kk-tag">Demo</span>
-            <h1 class="text-h1" style="margin-top:8px;color:var(--kk-forest)">${st.user.name}</h1>
-            <p style="margin:4px 0 0;color:var(--kk-mist)">${st.user.email}</p>
-          </div>
-          <button type="button" id="acc-logout" class="kk-btn kk-btn-secondary">Sign out</button>
-        </div>
-
-        <h2 class="text-h2" style="margin-bottom:20px;color:var(--kk-forest)">Your Orders &amp; Tracking</h2>
-        <div style="display:flex;flex-direction:column;gap:20px">
-          ${st.orders.map((o) => `
-            <article class="kk-card">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--kk-linen);padding-bottom:14px">
-                <div>
-                  <span class="kk-tag kk-tag-warn">Test mode</span>
-                  <h3 class="font-display" style="margin:6px 0 2px;font-size:26px;color:var(--kk-forest)">${o.orderNumber}</h3>
-                  <p style="margin:0;font-size:13px;color:var(--kk-mist)">Delivering to ${o.address.fullName}, ${o.address.city} — ${o.address.pincode}</p>
-                </div>
-                <div style="text-align:right">
-                  <span class="kk-badge ${o.paymentStatus === "VERIFIED" ? "kk-badge-sage" : o.paymentStatus === "FAILED" ? "kk-badge-brick" : "kk-badge-ochre"}">${o.paymentStatus}</span>
-                  <p class="text-price" style="margin:6px 0 0;font-size:18px">${formatPaise(o.totalPaise)}</p>
-                </div>
-              </div>
-
-              ${o.groups.map((g) => {
-                const idx = Math.max(0, steps.findIndex((s) => s.toUpperCase() === g.status));
-                return `
-                  <div style="margin-top:16px">
-                    <p style="margin:0 0 8px;font-weight:600;color:var(--kk-forest)">Shipment from ${g.artisanName} (${g.artisanTown})</p>
-                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-                      ${steps.map((s, si) => `<span class="kk-badge ${si <= idx ? "kk-badge-sage" : "kk-badge-neutral"}">${si + 1}. ${s}</span>`).join("")}
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:8px">
-                      ${(g.items || []).map((it) => `
-                        <div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;border:1px solid var(--kk-linen);background:var(--kk-ivory)">
-                          <img src="${it.image}" alt="${it.name}" style="width:44px;height:54px;object-fit:cover">
-                          <div style="flex:1;min-width:0">
-                            <div class="font-display" style="font-size:18px;color:var(--kk-forest)">${it.name}</div>
-                            <div style="font-size:12px;color:var(--kk-mist)">${it.variantLabel} · Qty ${it.quantity}</div>
-                          </div>
-                          <span class="text-price">${formatPaise(it.pricePaise * it.quantity)}</span>
-                        </div>
-                      `).join("")}
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-
-              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--kk-linen)">
-                <button type="button" class="kk-btn kk-btn-secondary kk-btn-sm" disabled>Cancel order · Connects in backend phase</button>
-                <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" disabled>Request return · Connects in backend phase</button>
-              </div>
-            </article>
-          `).join("")}
-        </div>
-      `;
-
-      document.getElementById("acc-logout").addEventListener("click", () => {
+      const doLogout = async () => {
+        await svc.signOut();
+        const st = getState();
         st.user = null;
         saveState();
         window.location.href = "index.html";
+      };
+      document.getElementById("acc-logout").addEventListener("click", doLogout);
+      document.getElementById("acc-logout-m").addEventListener("click", doLogout);
+
+      let activeTab = getParam("tab") || "overview";
+      let orderFilter = "ALL";
+      let expandedOrderId = null;
+      let orders = await svc.getMyOrders();
+      let addresses = await svc.getAddresses();
+      let notifications = await svc.getNotifications("buyer");
+
+      const navItems = [
+        { id: "overview", label: "Overview" },
+        { id: "orders", label: "My Orders" },
+        { id: "pending", label: "Pending Orders" },
+        { id: "wishlist", label: "Wishlist" },
+        { id: "bag", label: "Shopping Bag" },
+        { id: "addresses", label: "Saved Addresses" },
+        { id: "notifications", label: "Notifications" },
+        { id: "profile", label: "Profile Settings" },
+        { id: "help", label: "Help & Support" },
+      ];
+
+      function renderOrderCard(o) {
+        const stMeta = core.STATUS_META[o.order_status] || { label: o.order_status, tone: "amber" };
+        const payMeta = core.STATUS_META[o.payment_status] || { label: o.payment_status, tone: "amber" };
+        const addr = o.shipping_address_json || {};
+        const isOpen = expandedOrderId === o.id;
+        const timelineSteps = ["PENDING_APPROVAL", "CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED"];
+        const waInfo = o.order_status === "PENDING_APPROVAL" ? core.buildBuyerWhatsAppURL(o, svc.getConfig().storeWhatsAppNumber) : null;
+
+        return `
+          <article class="kk-card kk-fade-in">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--kk-linen);padding-bottom:12px">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                  <strong class="font-display" style="font-size:24px;color:var(--kk-forest)">${esc(o.order_number)}</strong>
+                  <span class="kk-status-pill kk-tone-${stMeta.tone}">${esc(stMeta.label)}</span>
+                  <span class="kk-status-pill kk-tone-${payMeta.tone}">${esc(payMeta.label)}</span>
+                </div>
+                <p style="margin:4px 0 0;font-size:13px;color:var(--kk-mist)">
+                  ${core.formatISTDateTime(o.created_at)} · Deliver to ${esc(o.customer_name)}, ${esc(addr.city || "")} ${esc(addr.pincode || "")}
+                </p>
+              </div>
+              <div style="text-align:right">
+                <div class="text-price" style="font-size:20px;color:var(--kk-forest)">${core.formatINR(o.grand_total_paise)}</div>
+                <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" data-expand-ord="${esc(o.id)}">${isOpen ? "Hide details ▲" : "View details ▼"}</button>
+              </div>
+            </div>
+
+            ${(o.seller_orders || []).map((so) => {
+              const soStepIdx = timelineSteps.indexOf(so.fulfilment_status);
+              return `
+                <div style="margin-top:14px">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">
+                    <strong style="font-size:14px;color:var(--kk-forest)">Seller: ${esc((so.seller && so.seller.store_name) || "Studio")} (${esc(so.seller_order_number)})</strong>
+                    <span class="kk-status-pill kk-tone-${(core.STATUS_META[so.fulfilment_status] || { tone: "grey" }).tone}">${esc((core.STATUS_META[so.fulfilment_status] || { label: so.fulfilment_status }).label)}</span>
+                  </div>
+                  <div class="kk-timeline">
+                    ${timelineSteps.map((step, i) => `
+                      <span class="kk-timeline-step ${soStepIdx > i ? "done" : soStepIdx === i ? "current" : ""}">${esc((core.STATUS_META[step] || { label: step }).label)}</span>
+                    `).join("")}
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    ${(so.items || []).map((it) => `
+                      <div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;border:1px solid var(--kk-linen);background:var(--kk-ivory)">
+                        ${it.product_image ? `<img src="${esc(it.product_image)}" alt="${esc(it.product_name)}" style="width:46px;height:56px;object-fit:cover">` : ""}
+                        <div style="flex:1;min-width:0">
+                          <div class="font-display" style="font-size:18px;color:var(--kk-forest)">${esc(it.product_name)}</div>
+                          <div style="font-size:12px;color:var(--kk-mist)">${[it.size, it.colour, it.variant_label].filter(Boolean).map(esc).join(" · ")} · Qty ${it.quantity} × ${core.formatINR(it.unit_price_paise)}</div>
+                        </div>
+                        <strong class="text-price">${core.formatINR(it.subtotal_paise)}</strong>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+
+            ${o.rejection_reason ? `<p class="kk-tone-red" style="margin:12px 0 0;padding:10px 12px;border-radius:8px;font-size:13px"><strong>Rejection reason:</strong> ${esc(o.rejection_reason)}</p>` : ""}
+
+            ${isOpen ? `
+              <div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--kk-ivory);border:1px solid var(--kk-linen);font-size:13px">
+                <div><strong>Shipping Address:</strong> ${[addr.house_flat, addr.building, addr.street, addr.area, addr.landmark, addr.city, addr.district, addr.state, addr.pincode, addr.country].filter(Boolean).map(esc).join(", ")}</div>
+                <div style="margin-top:6px"><strong>Subtotal:</strong> ${core.formatINR(o.subtotal_paise)} · <strong>Delivery:</strong> ${core.formatINR(o.delivery_charges_paise)} · <strong>Discount:</strong> ${core.formatINR(o.discount_paise)} · <strong>Total:</strong> ${core.formatINR(o.grand_total_paise)}</div>
+                ${o.customer_notes ? `<div style="margin-top:6px"><strong>Notes:</strong> ${esc(o.customer_notes)}</div>` : ""}
+              </div>
+            ` : ""}
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--kk-linen)">
+              ${waInfo ? `<a href="${esc(waInfo.url)}" class="kk-btn kk-btn-whatsapp kk-btn-sm">Reopen WhatsApp Draft</a>` : ""}
+              ${o.order_status === "PENDING_APPROVAL" ? `<button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#991B1B" data-cancel-ord="${esc(o.id)}">Cancel Pending Request</button>` : ""}
+            </div>
+          </article>
+        `;
+      }
+
+      function render() {
+        const initials = (user.fullName || user.email || "B").split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+        document.getElementById("acc-user-badge").innerHTML = `<strong>${esc(user.fullName || "Buyer")}</strong><br><span style="opacity:0.8">${esc(user.email)}</span>`;
+        document.getElementById("acc-nav").innerHTML = navItems.map((t) => `<button type="button" data-atab="${t.id}" class="kk-dash-nav-btn ${activeTab === t.id ? "active" : ""}">${t.label}</button>`).join("");
+        document.getElementById("acc-nav-m").innerHTML = navItems.map((t) => `<button type="button" data-atab="${t.id}" class="kk-btn kk-btn-sm ${activeTab === t.id ? "kk-btn-primary" : "kk-btn-ghost"}">${t.label}</button>`).join("");
+        document.querySelectorAll("[data-atab]").forEach((b) => b.addEventListener("click", () => {
+          activeTab = b.getAttribute("data-atab");
+          if (activeTab === "pending") orderFilter = "PENDING_APPROVAL";
+          if (activeTab === "orders") orderFilter = "ALL";
+          render();
+        }));
+
+        const st = getState();
+        const main = document.getElementById("acc-main");
+        const pendingOrders = orders.filter((o) => o.order_status === "PENDING_APPROVAL");
+        const confirmedOrders = orders.filter((o) => ["CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY"].includes(o.order_status));
+        const deliveredOrders = orders.filter((o) => o.order_status === "DELIVERED");
+        const completedSpent = orders.filter((o) => o.payment_status === "PAID").reduce((s, o) => s + (o.grand_total_paise || 0), 0);
+
+        if (activeTab === "overview") {
+          main.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:24px">
+              <div style="width:54px;height:54px;border-radius:50%;background:var(--kk-forest);color:var(--kk-ivory);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">${esc(initials)}</div>
+              <div>
+                <h1 class="text-h1" style="margin:0;color:var(--kk-forest)">Welcome, ${esc(user.fullName || "Buyer")}</h1>
+                <p style="margin:2px 0 0;font-size:14px;color:var(--kk-mist)">${esc(user.email)}</p>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:14px;margin-bottom:26px">
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">TOTAL ORDERS</span><div class="font-display" style="font-size:34px">${orders.length}</div></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">PENDING APPROVAL</span><div class="font-display" style="font-size:34px">${pendingOrders.length}</div></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">CONFIRMED / ACTIVE</span><div class="font-display" style="font-size:34px">${confirmedOrders.length}</div></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">DELIVERED</span><div class="font-display" style="font-size:34px">${deliveredOrders.length}</div></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">COMPLETED PURCHASES</span><div class="font-display text-price" style="font-size:30px">${core.formatINR(completedSpent)}</div></div>
+              <div class="kk-stat-card"><span style="font-size:12px;color:var(--kk-mist)">WISHLIST ITEMS</span><div class="font-display" style="font-size:34px">${(st.wishlist || []).length}</div></div>
+            </div>
+            <h2 class="font-display" style="margin:0 0 14px;font-size:26px;color:var(--kk-forest)">Recent Orders</h2>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              ${orders.length ? orders.slice(0, 3).map(renderOrderCard).join("") : `<div class="kk-card"><p style="margin:0;color:var(--kk-mist)">No orders placed yet. <a href="shop.html" style="text-decoration:underline;color:var(--kk-forest)">Explore handcrafted pieces →</a></p></div>`}
+            </div>
+          `;
+        } else if (activeTab === "orders" || activeTab === "pending") {
+          const filters = [
+            { id: "ALL", label: "All orders" },
+            { id: "PENDING_APPROVAL", label: "Pending approval" },
+            { id: "CONFIRMED", label: "Confirmed" },
+            { id: "PROCESSING", label: "Processing" },
+            { id: "SHIPPED", label: "Shipped" },
+            { id: "DELIVERED", label: "Delivered" },
+            { id: "REJECTED", label: "Rejected" },
+            { id: "CANCELLED", label: "Cancelled" },
+            { id: "REFUNDED", label: "Refunded" },
+          ];
+          const filtered = orders.filter((o) =>
+            orderFilter === "ALL" ||
+            o.order_status === orderFilter ||
+            (orderFilter === "REFUNDED" && ["REFUNDED", "PARTIALLY_REFUNDED"].includes(o.payment_status))
+          );
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:14px;color:var(--kk-forest)">${activeTab === "pending" ? "Pending Approval Orders" : "My Orders"}</h1>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
+              ${filters.map((f) => `<button type="button" data-ordf="${f.id}" class="kk-btn kk-btn-sm ${orderFilter === f.id ? "kk-btn-primary" : "kk-btn-secondary"}">${f.label}</button>`).join("")}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px">
+              ${filtered.length ? filtered.map(renderOrderCard).join("") : `<div class="kk-card" style="text-align:center;padding:36px"><p style="margin:0;color:var(--kk-mist)">No orders found for this status.</p></div>`}
+            </div>
+          `;
+          main.querySelectorAll("[data-ordf]").forEach((b) => b.addEventListener("click", () => { orderFilter = b.getAttribute("data-ordf"); render(); }));
+        } else if (activeTab === "wishlist") {
+          main.innerHTML = `<h1 class="text-h1" style="margin-bottom:16px;color:var(--kk-forest)">Wishlist</h1><p>View and manage your saved craft pieces on the <a href="wishlist.html" class="kk-btn kk-btn-primary kk-btn-sm">Wishlist Page →</a></p>`;
+        } else if (activeTab === "bag") {
+          main.innerHTML = `<h1 class="text-h1" style="margin-bottom:16px;color:var(--kk-forest)">Shopping Bag</h1><p>You currently have <strong>${st.cart.reduce((s, i) => s + i.quantity, 0)}</strong> item(s) in your bag. <a href="bag.html" class="kk-btn kk-btn-primary kk-btn-sm">Open Bag &amp; Checkout →</a></p>`;
+        } else if (activeTab === "addresses") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Saved Addresses</h1>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px">
+              ${addresses.length ? addresses.map((a) => `
+                <div class="kk-card">
+                  <strong>${esc(a.label)}</strong> · ${esc(a.full_name)}
+                  <p style="margin:6px 0;font-size:13px;color:var(--kk-mist)">${[a.house_flat, a.building, a.street, a.area, a.city, a.state, a.pincode].filter(Boolean).map(esc).join(", ")}</p>
+                  <button type="button" class="kk-btn kk-btn-ghost kk-btn-sm" style="color:#991B1B" data-del-addr="${esc(a.id)}">Remove</button>
+                </div>
+              `).join("") : `<div class="kk-card"><p style="margin:0;color:var(--kk-mist)">No saved addresses yet. Your next checkout address can be saved automatically.</p></div>`}
+            </div>
+          `;
+          main.querySelectorAll("[data-del-addr]").forEach((b) => b.addEventListener("click", async () => {
+            await svc.deleteAddress(b.getAttribute("data-del-addr"));
+            addresses = await svc.getAddresses();
+            render();
+          }));
+        } else if (activeTab === "notifications") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Notifications</h1>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              ${notifications.length ? notifications.map((n) => `<div class="kk-card"><strong>${esc(n.title)}</strong><p style="margin:4px 0 0;font-size:14px;color:var(--kk-mist)">${esc(n.body)}</p></div>`).join("") : `<div class="kk-card"><p style="margin:0;color:var(--kk-mist)">No notifications yet.</p></div>`}
+            </div>
+          `;
+        } else if (activeTab === "profile") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Profile Settings</h1>
+            <form id="bp-form" class="kk-card" style="max-width:520px;display:flex;flex-direction:column;gap:14px">
+              <div class="kk-field"><label class="kk-label" for="bp-name">Full name</label><input id="bp-name" class="kk-input" value="${esc(user.fullName)}" required></div>
+              <div class="kk-field"><label class="kk-label" for="bp-phone">Mobile number</label><input id="bp-phone" class="kk-input" value="${esc(user.phone)}"></div>
+              <div class="kk-field"><label class="kk-label" for="bp-wa">WhatsApp number</label><input id="bp-wa" class="kk-input" value="${esc(user.whatsappPhone)}"></div>
+              <button type="submit" class="kk-btn kk-btn-primary">Save Profile</button>
+            </form>
+          `;
+          document.getElementById("bp-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            await svc.updateBuyerProfile({
+              fullName: document.getElementById("bp-name").value.trim(),
+              phone: document.getElementById("bp-phone").value.trim(),
+              whatsappPhone: document.getElementById("bp-wa").value.trim(),
+            });
+            showToast("Profile updated");
+          });
+        } else if (activeTab === "help") {
+          main.innerHTML = `
+            <h1 class="text-h1" style="margin-bottom:18px;color:var(--kk-forest)">Help &amp; Support</h1>
+            <div class="kk-card" style="max-width:600px">
+              <p style="margin-top:0">Need help with an order request, payment confirmation, or studio dispatch?</p>
+              <a href="https://wa.me/${core.STORE_WHATSAPP_NUMBER}" target="_blank" rel="noopener noreferrer" class="kk-btn kk-btn-whatsapp kk-btn-sm">Chat with Tapy Store (${core.STORE_WHATSAPP_DISPLAY})</a>
+            </div>
+          `;
+        }
+
+        main.querySelectorAll("[data-expand-ord]").forEach((b) => b.addEventListener("click", () => {
+          const id = b.getAttribute("data-expand-ord");
+          expandedOrderId = expandedOrderId === id ? null : id;
+          render();
+        }));
+        main.querySelectorAll("[data-cancel-ord]").forEach((b) => b.addEventListener("click", () => {
+          const oid = b.getAttribute("data-cancel-ord");
+          confirmDialog("Cancel Pending Request?", "This releases reserved stock and cancels your pending order request.", "Yes, Cancel Request", async () => {
+            await svc.cancelPendingOrder(oid, "Cancelled by buyer");
+            orders = await svc.getMyOrders();
+            showToast("Order request cancelled");
+            render();
+          });
+        }));
+      }
+
+      render();
+      svc.subscribeRealtime(async () => {
+        orders = await svc.getMyOrders();
+        notifications = await svc.getNotifications("buyer");
+        render();
       });
     });
   </script>
